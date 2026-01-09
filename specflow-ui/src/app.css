@@ -1,0 +1,614 @@
+@import "tailwindcss";
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=PT+Mono&display=fallback");
+
+@layer base {
+    @font-face {
+        font-family: "Aspekta";
+        font-weight: 500;
+        font-style: normal;
+        font-display: fallback;
+        src: url("/fonts/Aspekta-500.woff2") format("woff2");
+    }
+    @font-face {
+        font-family: "Aspekta";
+        font-weight: 650;
+        font-style: normal;
+        font-display: fallback;
+        src: url("/fonts/Aspekta-650.woff2") format("woff2");
+    }
+}
+
+@theme {
+    /* Primary Brand Color - Sky (from devspace-html) */
+    --color-sky-50: oklch(0.977 0.013 236.62);
+    --color-sky-100: oklch(0.951 0.026 236.824);
+    --color-sky-200: oklch(0.901 0.058 230.902);
+    --color-sky-300: oklch(0.828 0.111 230.318);
+    --color-sky-400: oklch(0.746 0.16 232.661);
+    --color-sky-500: oklch(0.685 0.169 237.323);
+    --color-sky-600: oklch(0.588 0.158 241.966);
+    --color-sky-700: oklch(0.5 0.134 242.749);
+    --color-sky-800: oklch(0.443 0.11 240.79);
+    --color-sky-900: oklch(0.391 0.09 240.876);
+
+    /* Neutral Colors - Slate (from devspace-html) */
+    --color-slate-50: oklch(0.984 0.003 247.858);
+    --color-slate-100: oklch(0.968 0.007 247.896);
+    --color-slate-200: oklch(0.929 0.013 255.508);
+    --color-slate-300: oklch(0.869 0.022 252.894);
+    --color-slate-400: oklch(0.704 0.04 256.788);
+    --color-slate-500: oklch(0.554 0.046 257.417);
+    --color-slate-600: oklch(0.446 0.043 257.281);
+    --color-slate-700: oklch(0.372 0.044 257.287);
+    --color-slate-800: oklch(0.279 0.041 260.031);
+    --color-slate-900: oklch(0.208 0.042 265.755);
+    --color-slate-950: oklch(0.129 0.042 264.695);
+
+    /* Success Colors - Green (from devspace-html) */
+    --color-green-50: oklch(0.982 0.018 155.826);
+    --color-green-100: oklch(0.962 0.044 156.743);
+    --color-green-200: oklch(0.925 0.084 155.995);
+    --color-green-300: oklch(0.871 0.15 154.449);
+    --color-green-400: oklch(0.792 0.209 151.711);
+    --color-green-500: oklch(0.723 0.219 149.579);
+    --color-green-600: oklch(0.627 0.194 149.214);
+    --color-green-700: oklch(0.527 0.154 150.069);
+    --color-green-800: oklch(0.448 0.119 151.328);
+    --color-green-900: oklch(0.393 0.095 152.535);
+
+    /* Error Colors - Red (from devspace-html) */
+    --color-red-50: oklch(0.971 0.013 17.38);
+    --color-red-100: oklch(0.936 0.032 17.717);
+    --color-red-200: oklch(0.885 0.062 18.334);
+    --color-red-300: oklch(0.808 0.114 19.571);
+    --color-red-400: oklch(0.704 0.191 22.216);
+    --color-red-500: oklch(0.637 0.237 25.331);
+    --color-red-600: oklch(0.577 0.245 27.325);
+    --color-red-700: oklch(0.505 0.213 27.518);
+    --color-red-800: oklch(0.444 0.177 26.899);
+    --color-red-900: oklch(0.396 0.141 25.723);
+
+    /* Warning Colors - Amber (from devspace-html) */
+    --color-amber-50: oklch(0.987 0.022 95.277);
+    --color-amber-100: oklch(0.962 0.059 95.617);
+    --color-amber-200: oklch(0.924 0.12 95.746);
+    --color-amber-300: oklch(0.879 0.169 91.605);
+    --color-amber-400: oklch(0.828 0.189 84.429);
+    --color-amber-500: oklch(0.769 0.188 70.08);
+    --color-amber-600: oklch(0.666 0.179 58.318);
+    --color-amber-700: oklch(0.555 0.163 48.998);
+    --color-amber-800: oklch(0.473 0.137 46.201);
+    --color-amber-900: oklch(0.414 0.112 45.904);
+
+    /* Purple Colors (from devspace-html - for secondary) */
+    --color-purple-50: oklch(0.977 0.014 305.034);
+    --color-purple-100: oklch(0.946 0.033 307.174);
+    --color-purple-200: oklch(0.905 0.06 307.214);
+    --color-purple-300: oklch(0.85 0.116 306.703);
+    --color-purple-400: oklch(0.76 0.165 303.714);
+    --color-purple-500: oklch(0.683 0.182 303.386);
+    --color-purple-600: oklch(0.588 0.161 302.321);
+    --color-purple-700: oklch(0.498 0.13 301.924);
+    --color-purple-800: oklch(0.422 0.105 303.714);
+    --color-purple-900: oklch(0.367 0.084 303.386);
+
+    /* Stage Colors - Custom RGB for specific workflow stages */
+    --color-stages-draft: rgb(107 114 128);
+    --color-stages-todo: rgb(59 130 246);
+    --color-stages-inprogress: rgb(245 158 11);
+    --color-stages-testing: rgb(139 92 246);
+    --color-stages-review: rgb(249 115 22);
+    --color-stages-done: rgb(16 185 129);
+    --color-stages-closed: rgb(107 114 128);
+
+    /* Typography */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono:
+        "PT Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+    --font-aspekta: "Aspekta", sans-serif;
+
+    /* Shadows (from devspace-html) */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md:
+        0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg:
+        0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl:
+        0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+    /* Transitions (from devspace-html) */
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+    * {
+        border-color: var(--color-slate-200);
+    }
+
+    body {
+        background-color: var(--color-slate-50);
+        color: var(--color-slate-800);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        tracking-tight: -0.01em;
+    }
+
+    /* Dark mode support */
+    .dark body {
+        background-color: var(--color-slate-900);
+        color: var(--color-slate-200);
+    }
+}
+
+@layer components {
+    /* Custom scrollbar (from devspace-html) */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* Enhanced custom scrollbar for better UX */
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-slate-400) var(--color-slate-100);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background-color: var(--color-slate-100);
+        border-radius: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: var(--color-slate-400);
+        border-radius: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-slate-500);
+    }
+
+    .dark .custom-scrollbar {
+        scrollbar-color: var(--color-slate-600) var(--color-slate-800);
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-track {
+        background-color: var(--color-slate-800);
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: var(--color-slate-600);
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-slate-500);
+    }
+
+    /* Form inputs (from devspace-html) */
+    .form-input,
+    .form-textarea,
+    .form-multiselect,
+    .form-select {
+        width: 100%;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        border-radius: 0.375rem;
+        border-width: 1px;
+        border-color: var(--color-slate-200);
+        background-color: rgb(255 255 255);
+        font-size: 0.875rem;
+        line-height: 1.5rem;
+        transition-property:
+            color, background-color, border-color, text-decoration-color, fill,
+            stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-duration: 150ms;
+        transition-timing-function: var(--ease-in-out);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-multiselect:focus,
+    .form-select:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        border-color: var(--color-sky-500);
+        box-shadow: 0 0 0 1px var(--color-sky-500);
+    }
+
+    .dark .form-input,
+    .dark .form-textarea,
+    .dark .form-multiselect,
+    .dark .form-select {
+        background-color: var(--color-slate-800);
+        border-color: var(--color-slate-700);
+        color: var(--color-slate-100);
+    }
+
+    .dark .form-input:focus,
+    .dark .form-textarea:focus,
+    .dark .form-multiselect:focus,
+    .dark .form-select:focus {
+        border-color: var(--color-sky-500);
+        box-shadow: 0 0 0 1px var(--color-sky-500);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+        color: var(--color-slate-400);
+    }
+
+    .dark .form-input::placeholder,
+    .dark .form-textarea::placeholder {
+        color: var(--color-slate-500);
+    }
+
+    /* Buttons (from devspace-html patterns) */
+    .btn,
+    .btn-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.5rem;
+        border-radius: 0.375rem;
+        border: 1px solid transparent;
+        transition: all 150ms var(--ease-in-out);
+        cursor: pointer;
+    }
+
+    .btn-sm {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+
+    /* Primary button - Sky */
+    .btn-primary {
+        background-color: var(--color-sky-500);
+        color: rgb(255 255 255);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--color-sky-600);
+    }
+
+    .btn-primary:active {
+        background-color: var(--color-sky-700);
+    }
+
+    /* Secondary button - White/Gray */
+    .btn-secondary {
+        background-color: rgb(255 255 255);
+        color: var(--color-slate-800);
+        border-color: var(--color-slate-200);
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--color-slate-50);
+        border-color: var(--color-slate-300);
+    }
+
+    .dark .btn-secondary {
+        background-color: var(--color-slate-800);
+        color: var(--color-slate-100);
+        border-color: var(--color-slate-700);
+    }
+
+    .dark .btn-secondary:hover {
+        background-color: var(--color-slate-700);
+        border-color: var(--color-slate-600);
+    }
+
+    /* Kanban board specific styles */
+    .kanban-column {
+        min-width: 300px;
+        width: 300px;
+        flex-shrink: 0;
+        background-color: var(--color-slate-100);
+        border-radius: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        max-height: 100vh;
+        border: 1px solid var(--color-slate-200);
+    }
+
+    .dark .kanban-column {
+        background-color: var(--color-slate-800);
+        border-color: var(--color-slate-700);
+    }
+
+    .task-card {
+        background-color: rgb(255 255 255);
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--color-slate-200);
+        padding: 1rem;
+        cursor: grab;
+        transition: all 150ms var(--ease-in-out);
+    }
+
+    .dark .task-card {
+        background-color: var(--color-slate-800);
+        border-color: var(--color-slate-700);
+    }
+
+    .task-card:active {
+        cursor: grabbing;
+    }
+
+    .task-card:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-sky-200);
+    }
+
+    .dark .task-card:hover {
+        border-color: var(--color-slate-600);
+    }
+
+    .stage-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    /* Loading spinner */
+    .spinner {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        border-radius: 50%;
+        border: 2px solid var(--color-slate-200);
+        border-top-color: var(--color-sky-500);
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgb(0 0 0 / 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 50;
+    }
+
+    /* Modal content */
+    .modal-content {
+        background-color: rgb(255 255 255);
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow-xl);
+        max-width: 42rem;
+        width: 100%;
+        margin-left: 1rem;
+        margin-right: 1rem;
+        overflow: hidden;
+    }
+
+    .dark .modal-content {
+        background-color: var(--color-slate-800);
+    }
+
+    /* Drawer styles */
+    .drawer {
+        position: fixed;
+        inset-y: 0;
+        right: 0;
+        width: 100%;
+        background-color: rgb(255 255 255);
+        box-shadow: var(--shadow-2xl);
+        transform: translateX(100%);
+        transition: transform 300ms var(--ease-in-out);
+        z-index: 50;
+    }
+
+    .dark .drawer {
+        background-color: var(--color-slate-800);
+    }
+
+    .drawer-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgb(0 0 0 / 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 40;
+    }
+
+    @media (min-width: 768px) {
+        .drawer {
+            width: 600px;
+        }
+    }
+
+    /* Progress bar (from devspace-html) */
+    .progress-bar {
+        position: relative;
+        overflow: hidden;
+        background-color: var(--color-slate-200);
+        border-radius: 9999px;
+    }
+
+    .dark .progress-bar {
+        background-color: var(--color-slate-700);
+    }
+
+    .progress-bar-fill {
+        background-color: var(--color-sky-500);
+        transition: width 300ms var(--ease-in-out);
+    }
+
+    /* Conic gradient for circular progress */
+    .conic-progress {
+        background-image: conic-gradient(
+            var(--color-sky-500) var(--progress),
+            0,
+            var(--color-slate-200) 0
+        );
+    }
+
+    .dark .conic-progress {
+        background-image: conic-gradient(
+            var(--color-sky-500) var(--progress),
+            0,
+            var(--color-slate-700) 0
+        );
+    }
+
+    /* Card hover effect */
+    .card-hover {
+        transition: all 150ms var(--ease-in-out);
+    }
+
+    .card-hover:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+
+    /* Link styles */
+    .link {
+        color: var(--color-sky-500);
+        transition: color 150ms var(--ease-in-out);
+    }
+
+    .link:hover {
+        color: var(--color-sky-600);
+    }
+
+    .dark .link:hover {
+        color: var(--color-sky-400);
+    }
+
+    /* Badge styles */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .badge-sky {
+        background-color: var(--color-sky-100);
+        color: var(--color-sky-800);
+    }
+
+    .dark .badge-sky {
+        background-color: var(--color-sky-900);
+        color: var(--color-sky-100);
+    }
+
+    .badge-green {
+        background-color: var(--color-green-100);
+        color: var(--color-green-800);
+    }
+
+    .dark .badge-green {
+        background-color: var(--color-green-900);
+        color: var(--color-green-100);
+    }
+
+    .badge-amber {
+        background-color: var(--color-amber-100);
+        color: var(--color-amber-800);
+    }
+
+    .dark .badge-amber {
+        background-color: var(--color-amber-900);
+        color: var(--color-amber-100);
+    }
+
+    .badge-red {
+        background-color: var(--color-red-100);
+        color: var(--color-red-800);
+    }
+
+    .dark .badge-red {
+        background-color: var(--color-red-900);
+        color: var(--color-red-100);
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    /* Truncate text */
+    .line-clamp-1 {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Glassmorphism effect */
+    .glass {
+        background-color: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+    }
+
+    .dark .glass {
+        background-color: rgba(15, 23, 42, 0.95);
+    }
+
+    /* Focus ring */
+    .focus-ring:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            0 0 0 2px var(--color-white),
+            0 0 0 4px var(--color-sky-500);
+    }
+
+    .dark .focus-ring:focus {
+        box-shadow:
+            0 0 0 2px var(--color-slate-900),
+            0 0 0 4px var(--color-sky-500);
+    }
+}
