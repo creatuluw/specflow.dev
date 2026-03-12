@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Component Library</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1, h2, h3, h4, h5, h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(12px);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .spec-card-list:hover {
+                border-color: #d4d4d4;
+                transform: scale(0.98);
+            }
+            .filter-item {
+                opacity: 0;
+                transform: scale(0.95) translateY(8px);
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            }
+            .filter-item-visible {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            }
+            .filter-item.filtering {
+                opacity: 0;
+                transform: scale(0.95) translateY(8px);
+                pointer-events: none;
+            }
+            .filter-item-hidden {
+                opacity: 0;
+                transform: scale(0.95) translateY(8px);
+                position: absolute;
+                pointer-events: none;
+            }
+                width: 48px;
+                height: 48px;
+                border-radius: 8px;
+                border: 1px solid #e4e4e7;
+            }
+            code {
+                background: #f4f4f5;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 0.85em;
+            }
+            pre {
+                background: #18181b;
+                color: #a1a1aa;
+                padding: 1rem;
+                border-radius: 8px;
+                overflow-x: auto;
+                font-size: 0.75rem;
+                line-height: 1.6;
+            }
+            pre code {
+                background: none;
+                padding: 0;
+            }
+            .copy-btn {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                padding: 4px 8px;
+                background: #27272a;
+                border-radius: 4px;
+                color: #a1a1aa;
+                font-size: 0.7rem;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .copy-btn:hover {
+                background: #3f3f46;
+                color: white;
+            }
+        </style>
+    </head>
+    <body class="bg-white text-zinc-900 min-h-screen">
+        <div class="flex">
+            <aside class="w-64 h-screen sticky top-0 border-r border-zinc-200 bg-zinc-50 p-6 overflow-auto">
+                <a href="#" class="flex items-center gap-2 mb-8">
+                    <div class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                    </div>
+                    <span class="font-semibold tracking-tight">specflow</span>
+                </a>
+                <nav class="space-y-1">
+                    <a href="#typography" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Typography</a>
+                    <a href="#colors" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Colors</a>
+                    <a href="#buttons" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Buttons</a>
+                    <a href="#cards" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Cards</a>
+                    <a href="#tabs" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Tabs</a>
+                    <a href="#filter" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Filter</a>
+                    <a href="#accordion" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Accordion</a>
+                    <a href="#labels" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Labels</a>
+                    <a href="#badges" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Badges</a>
+                    <a href="#forms" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Forms</a>
+                    <a href="#dropdown" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Dropdown</a>
+                    <a href="#breadcrumbs" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Breadcrumbs</a>
+                    <a href="#alerts" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Alerts</a>
+                    <a href="#toasts" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Toasts</a>
+                    <a href="#progress" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Progress</a>
+                    <a href="#chat" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Chat Bubbles</a>
+                    <a href="#options" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Option Cards</a>
+                    <a href="#tasks" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Task Items</a>
+                    <a href="#headers" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Headers</a>
+                    <a href="#icons" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Icons</a>
+                    <a href="#nav" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Navigation</a>
+                    <a href="#animations" class="block text-sm text-zinc-600 hover:text-zinc-900 py-1">Animations</a>
+                </nav>
+            </aside>
+
+            <main class="flex-1 p-8 max-w-5xl">
+                <header class="mb-12">
+                    <h1 class="text-4xl font-bold mb-2">Component Library</h1>
+                    <p class="text-zinc-500">UI components and styles for Specflow applications</p>
+                </header>
+
+                <section id="typography" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Typography</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-2">Headings</p>
+                            <h1 class="text-3xl font-semibold mb-2">Heading 1</h1>
+                            <h2 class="text-2xl font-semibold mb-2">Heading 2</h2>
+                            <h3 class="text-xl font-semibold mb-2">Heading 3</h3>
+                            <h4 class="text-lg font-semibold mb-2">Heading 4</h4>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-2">Body Text</p>
+                            <p class="text-sm text-zinc-600 mb-1">Primary text - <code>text-zinc-900</code></p>
+                            <p class="text-sm text-zinc-500 mb-1">Secondary text - <code>text-zinc-500</code></p>
+                            <p class="text-sm text-zinc-400 mb-1">Tertiary text - <code>text-zinc-400</code></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-2">Labels</p>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Form Label</label>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="colors" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Colors</h2>
+                    <div class="component-box">
+                        <p class="text-xs text-zinc-400 uppercase tracking-wider mb-4">Primary Palette</p>
+                        <div class="flex gap-4 mb-6">
+                            <div class="text-center">
+                                <div class="color-swatch bg-zinc-900 mb-2"></div>
+                                <span class="text-xs text-zinc-500">zinc-900</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-zinc-700 mb-2"></div>
+                                <span class="text-xs text-zinc-500">zinc-700</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-zinc-500 mb-2"></div>
+                                <span class="text-xs text-zinc-500">zinc-500</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-zinc-200 border-zinc-300 mb-2"></div>
+                                <span class="text-xs text-zinc-500">zinc-200</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-zinc-50 border-zinc-200 mb-2"></div>
+                                <span class="text-xs text-zinc-500">zinc-50</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-400 uppercase tracking-wider mb-4">Accent Colors</p>
+                        <div class="flex gap-4">
+                            <div class="text-center">
+                                <div class="color-swatch bg-blue-500 mb-2"></div>
+                                <span class="text-xs text-zinc-500">blue-500</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-green-500 mb-2"></div>
+                                <span class="text-xs text-zinc-500">green-500</span>
+                            </div>
+                            <div class="text-center">
+                                <div class="color-swatch bg-green-600 mb-2"></div>
+                                <span class="text-xs text-zinc-500">green-600</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="buttons" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Buttons</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Primary Buttons</p>
+                            <div class="flex gap-3 flex-wrap">
+                                <button class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors">
+                                    Default
+                                </button>
+                                <button class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                                    <span class="iconify" data-icon="mdi:plus"></span>
+                                    With Icon
+                                </button>
+                                <button class="px-6 py-2.5 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors">
+                                    Larger
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Secondary Buttons</p>
+                            <div class="flex gap-3 flex-wrap">
+                                <button class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors">
+                                    Default
+                                </button>
+                                <button class="px-4 py-2 border border-zinc-300 rounded-lg text-sm font-medium hover:bg-zinc-100 transition-colors">
+                                    Outlined
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Action Buttons</p>
+                            <div class="flex gap-3 flex-wrap">
+                                <button class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                                    Approve & Continue
+                                </button>
+                                <button class="px-8 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors">
+                                    Submit to Project
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Icon Buttons</p>
+                            <button class="p-2 bg-zinc-900 rounded-lg text-white hover:bg-zinc-700 transition-colors">
+                                <span class="iconify" data-icon="mdi:arrow-up"></span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="cards" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Cards</h2>
+                    <div class="component-box space-y-6">
+                        <div data-filter-target="items">
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Filterable Items</p>
+                            <div class="filter-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="filter-item filter-item-visible bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="design" data-priority="high" data-title="Dashboard Redesign">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-blue-600" data-icon="mdi:palette"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">Dashboard Redesign</div>
+                                            <div class="text-xs text-zinc-500">Design • High Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-item bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="development" data-priority="high" data-title="API Integration">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-green-600" data-icon="mdi:code-braces"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">API Integration</div>
+                                            <div class="text-xs text-zinc-500">Development • High Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-item bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="research" data-priority="medium" data-title="User Interviews">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-purple-600" data-icon="mdi:account-voice"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">User Interviews</div>
+                                            <div class="text-xs text-zinc-500">Research • Medium Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-item bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="design" data-priority="low" data-title="Icon Library">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-blue-600" data-icon="mdi:shape"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">Icon Library</div>
+                                            <div class="text-xs text-zinc-500">Design • Low Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-item bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="development" data-priority="medium" data-title="Database Migration">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-green-600" data-icon="mdi:database"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">Database Migration</div>
+                                            <div class="text-xs text-zinc-500">Development • Medium Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-item bg-white p-4 rounded-xl border border-zinc-200 transition-all duration-300" data-category="research" data-priority="low" data-title="Competitor Analysis">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                            <span class="iconify text-purple-600" data-icon="mdi:chart-bar"></span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="font-medium text-sm mb-1">Competitor Analysis</div>
+                                            <div class="text-xs text-zinc-500">Research • Low Priority</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="accordion" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Accordion</h2>
+                    <div class="component-box space-y-3">
+                        <div class="border border-zinc-200 rounded-xl overflow-hidden">
+                            <button class="w-full flex items-center justify-between p-4 bg-white hover:bg-zinc-50 transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden'); this.querySelector('.accordion-icon').classList.toggle('rotate-180')">
+                                <span class="font-medium text-sm">What is Specflow?</span>
+                                <span class="iconify accordion-icon transition-transform" data-icon="mdi:chevron-down"></span>
+                            </button>
+                            <div class="hidden mx-4 mb-4 p-4 text-sm text-zinc-600 bg-zinc-50 rounded-lg">
+                                Specflow is a specification-driven development tool that helps teams create, manage, and track feature specifications through an intelligent interview process.
+                            </div>
+                        </div>
+                        <div class="border border-zinc-200 rounded-xl overflow-hidden">
+                            <button class="w-full flex items-center justify-between p-4 bg-white hover:bg-zinc-50 transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden'); this.querySelector('.accordion-icon').classList.toggle('rotate-180')">
+                                <span class="font-medium text-sm">How does the interview process work?</span>
+                                <span class="iconify accordion-icon transition-transform" data-icon="mdi:chevron-down"></span>
+                            </button>
+                            <div class="hidden mx-4 mb-4 p-4 text-sm text-zinc-600 bg-zinc-50 rounded-lg">
+                                The interview process uses an AI agent to ask clarifying questions about your feature, gathering context to generate comprehensive specifications.
+                            </div>
+                        </div>
+                        <div class="border border-zinc-200 rounded-xl overflow-hidden">
+                            <button class="w-full flex items-center justify-between p-4 bg-white hover:bg-zinc-50 transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden'); this.querySelector('.accordion-icon').classList.toggle('rotate-180')">
+                                <span class="font-medium text-sm">Expanded by Default</span>
+                                <span class="iconify accordion-icon transition-transform rotate-180" data-icon="mdi:chevron-down"></span>
+                            </button>
+                            <div class="mx-4 mb-4 p-4 text-sm text-zinc-600 bg-zinc-50 rounded-lg">
+                                This accordion item is expanded by default to show its content.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="labels" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Labels</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Status Labels</p>
+                            <div class="flex gap-2 flex-wrap">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">In Progress</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Completed</span>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">Pending</span>
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">Blocked</span>
+                                <span class="px-3 py-1 bg-zinc-100 text-zinc-700 rounded-full text-xs font-medium">Draft</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Outlined Labels</p>
+                            <div class="flex gap-2 flex-wrap">
+                                <span class="px-3 py-1 border border-blue-500 text-blue-600 rounded-full text-xs font-medium">Feature</span>
+                                <span class="px-3 py-1 border border-green-500 text-green-600 rounded-full text-xs font-medium">Enhancement</span>
+                                <span class="px-3 py-1 border border-red-500 text-red-600 rounded-full text-xs font-medium">Bug</span>
+                                <span class="px-3 py-1 border border-zinc-500 text-zinc-600 rounded-full text-xs font-medium">Documentation</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Form Labels</p>
+                            <div class="space-y-3">
+                                <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">Required Field</label>
+                                <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">Optional Field <span class="text-zinc-400 normal-case">Optional</span></label>
+                                <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider">With Helper <span class="block text-zinc-400 normal-case font-normal">Helper text goes here</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="badges" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Badges</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Count Badges</p>
+                            <div class="flex gap-4 items-center">
+                                <div class="relative">
+                                    <span class="iconify text-2xl" data-icon="mdi:bell"></span>
+                                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                                </div>
+                                <div class="relative">
+                                    <span class="iconify text-2xl" data-icon="mdi:message"></span>
+                                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 text-white text-xs rounded-full flex items-center justify-center">✓</span>
+                                </div>
+                                <div class="relative">
+                                    <span class="iconify text-2xl" data-icon="mdi:cart"></span>
+                                    <span class="absolute -top-1 -right-1 min-w-4 h-4 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center px-1">12</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Icon Badges</p>
+                            <div class="flex gap-4">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-blue-600" data-icon="mdi:shield-account"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-green-600" data-icon="mdi:cart"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Inline Badges</p>
+                            <div class="flex gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 bg-zinc-900 text-white text-xs rounded">New</span>
+                                <span class="px-2 py-0.5 bg-green-600 text-white text-xs rounded">Active</span>
+                                <span class="px-2 py-0.5 bg-zinc-200 text-zinc-700 text-xs rounded">Default</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Status Text</p>
+                            <div class="flex gap-4">
+                                <span class="text-xs text-zinc-400">Generated by Agent</span>
+                                <span class="text-xs text-zinc-500">Draft</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="forms" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Forms</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Text Input</label>
+                            <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400" placeholder="e.g. Dark Mode Implementation">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Input States</label>
+                            <div class="space-y-3">
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400" placeholder="Default state">
+                                <input type="text" class="w-full border border-zinc-400 rounded-xl px-4 py-3 text-sm" placeholder="Focused state" value="Focused">
+                                <input type="text" class="w-full border border-red-300 rounded-xl px-4 py-3 text-sm bg-red-50" placeholder="Error state" value="Invalid input">
+                                <input type="text" class="w-full border border-green-300 rounded-xl px-4 py-3 text-sm bg-green-50" placeholder="Success state" value="Valid input">
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm bg-zinc-100 cursor-not-allowed" placeholder="Disabled state" disabled>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Input Sizes</label>
+                            <div class="space-y-3">
+                                <input type="text" class="w-full border border-zinc-200 rounded-lg px-3 py-1.5 text-xs" placeholder="Small input">
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm" placeholder="Medium input (default)">
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-4 text-base" placeholder="Large input">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Textarea</label>
+                            <textarea rows="3" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400 resize-none" placeholder="Brief overview of the feature..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Chat Input</label>
+                            <div class="relative">
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400 pr-12 bg-white" placeholder="Type your answer...">
+                                <button class="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-zinc-900 rounded-lg text-white">
+                                    <span class="iconify text-sm" data-icon="mdi:arrow-up"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Select Dropdown</label>
+                            <select class="px-4 py-2 bg-zinc-100 rounded-lg text-sm font-medium border-none outline-none cursor-pointer">
+                                <option value="0.5">0.5x Speed</option>
+                                <option value="1" selected>1x Speed</option>
+                                <option value="1.5">1.5x Speed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Select (Bordered)</label>
+                            <select class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:border-zinc-400">
+                                <option value="">Select an option...</option>
+                                <option value="1">Option 1</option>
+                                <option value="2">Option 2</option>
+                                <option value="3">Option 3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Number Input</label>
+                            <input type="number" class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400" placeholder="0" value="42">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Input with Icon Left</label>
+                            <div class="relative">
+                                <span class="iconify absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" data-icon="mdi:magnify"></span>
+                                <input type="text" class="w-full border border-zinc-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-zinc-400" placeholder="Search...">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Input with Button</label>
+                            <div class="flex gap-2">
+                                <input type="text" class="flex-1 border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-zinc-400" placeholder="Enter value...">
+                                <button class="px-4 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="dropdown" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Dropdown Select</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Default Select</label>
+                            <select class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:border-zinc-400 cursor-pointer">
+                                <option value="">Select an option...</option>
+                                <option value="1">Option 1</option>
+                                <option value="2">Option 2</option>
+                                <option value="3">Option 3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Pill Select</label>
+                            <select class="px-4 py-2 bg-zinc-100 rounded-full text-sm font-medium border-none outline-none cursor-pointer">
+                                <option value="1">Option 1</option>
+                                <option value="2" selected>Option 2</option>
+                                <option value="3">Option 3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">Select States</label>
+                            <div class="space-y-3">
+                                <select class="w-full border border-zinc-400 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none">
+                                    <option>Focused state</option>
+                                </select>
+                                <select class="w-full border border-red-300 rounded-xl px-4 py-3 text-sm bg-red-50 cursor-pointer">
+                                    <option>Error state</option>
+                                </select>
+                                <select class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm bg-zinc-100 cursor-not-allowed" disabled>
+                                    <option>Disabled state</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2">With Pre-selected Value</label>
+                            <select class="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:border-zinc-400 cursor-pointer">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate" selected>Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="breadcrumbs" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Breadcrumbs</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Default Breadcrumbs</p>
+                            <nav class="flex items-center gap-2 text-sm">
+                                <a href="#" class="text-zinc-500 hover:text-zinc-900 transition-colors">Home</a>
+                                <span class="iconify text-zinc-300" data-icon="mdi:chevron-right"></span>
+                                <a href="#" class="text-zinc-500 hover:text-zinc-900 transition-colors">Projects</a>
+                                <span class="iconify text-zinc-300" data-icon="mdi:chevron-right"></span>
+                                <span class="text-zinc-900 font-medium">Specflow</span>
+                            </nav>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">With Icons</p>
+                            <nav class="flex items-center gap-2 text-sm">
+                                <a href="#" class="flex items-center gap-1 text-zinc-500 hover:text-zinc-900 transition-colors">
+                                    <span class="iconify" data-icon="mdi:home"></span>
+                                    <span>Home</span>
+                                </a>
+                                <span class="iconify text-zinc-300" data-icon="mdi:chevron-right"></span>
+                                <a href="#" class="flex items-center gap-1 text-zinc-500 hover:text-zinc-900 transition-colors">
+                                    <span class="iconify" data-icon="mdi:folder"></span>
+                                    <span>Components</span>
+                                </a>
+                                <span class="iconify text-zinc-300" data-icon="mdi:chevron-right"></span>
+                                <span class="flex items-center gap-1 text-zinc-900 font-medium">
+                                    <span class="iconify" data-icon="mdi:navigation"></span>
+                                    <span>Breadcrumbs</span>
+                                </span>
+                            </nav>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Compact Style</p>
+                            <nav class="flex items-center gap-1 text-xs">
+                                <a href="#" class="text-blue-600 hover:underline">Dashboard</a>
+                                <span class="text-zinc-400">/</span>
+                                <a href="#" class="text-blue-600 hover:underline">Settings</a>
+                                <span class="text-zinc-400">/</span>
+                                <span class="text-zinc-600">Profile</span>
+                            </nav>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="alerts" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Alerts</h2>
+                    <div class="component-box space-y-4">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Info Alert</p>
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+                                <span class="iconify text-blue-600 text-xl flex-shrink-0 mt-0.5" data-icon="mdi:information"></span>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-blue-900">Information</p>
+                                    <p class="text-sm text-blue-700 mt-1">This is an informational alert with some helpful details.</p>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-900 transition-colors">
+                                    <span class="iconify text-xl" data-icon="mdi:close"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Success Alert</p>
+                            <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
+                                <span class="iconify text-green-600 text-xl flex-shrink-0 mt-0.5" data-icon="mdi:check-circle"></span>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-green-900">Success!</p>
+                                    <p class="text-sm text-green-700 mt-1">Your changes have been saved successfully.</p>
+                                </div>
+                                <button class="text-green-600 hover:text-green-900 transition-colors">
+                                    <span class="iconify text-xl" data-icon="mdi:close"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Warning Alert</p>
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-start gap-3">
+                                <span class="iconify text-yellow-600 text-xl flex-shrink-0 mt-0.5" data-icon="mdi:alert"></span>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-yellow-900">Warning</p>
+                                    <p class="text-sm text-yellow-700 mt-1">This action cannot be undone. Please proceed with caution.</p>
+                                </div>
+                                <button class="text-yellow-600 hover:text-yellow-900 transition-colors">
+                                    <span class="iconify text-xl" data-icon="mdi:close"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Error Alert</p>
+                            <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+                                <span class="iconify text-red-600 text-xl flex-shrink-0 mt-0.5" data-icon="mdi:alert-circle"></span>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-red-900">Error</p>
+                                    <p class="text-sm text-red-700 mt-1">Something went wrong. Please try again or contact support.</p>
+                                </div>
+                                <button class="text-red-600 hover:text-red-900 transition-colors">
+                                    <span class="iconify text-xl" data-icon="mdi:close"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Simple Alert</p>
+                            <div class="bg-zinc-100 rounded-xl p-4 flex items-center justify-between">
+                                <p class="text-sm text-zinc-700">Your session will expire in 5 minutes.</p>
+                                <button class="px-4 py-1.5 bg-zinc-900 text-white text-sm rounded-lg hover:bg-zinc-700 transition-colors">
+                                    Extend Session
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="toasts" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Toasts</h2>
+                    <div class="component-box space-y-4">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Toast Examples</p>
+                            <div class="space-y-3">
+                                <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-lg flex items-center gap-3 max-w-sm">
+                                    <span class="iconify text-green-400 text-xl flex-shrink-0" data-icon="mdi:check-circle"></span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium">Success</p>
+                                        <p class="text-xs text-zinc-400">File uploaded successfully</p>
+                                    </div>
+                                    <button class="text-zinc-400 hover:text-white transition-colors">
+                                        <span class="iconify" data-icon="mdi:close"></span>
+                                    </button>
+                                </div>
+                                <div class="bg-white border border-zinc-200 rounded-xl p-4 shadow-lg flex items-center gap-3 max-w-sm">
+                                    <span class="iconify text-red-500 text-xl flex-shrink-0" data-icon="mdi:alert-circle"></span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-zinc-900">Error</p>
+                                        <p class="text-xs text-zinc-500">Failed to save changes</p>
+                                    </div>
+                                    <button class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                                        <span class="iconify" data-icon="mdi:close"></span>
+                                    </button>
+                                </div>
+                                <div class="bg-white border border-zinc-200 rounded-xl p-4 shadow-lg flex items-center gap-3 max-w-sm">
+                                    <span class="iconify text-blue-500 text-xl flex-shrink-0" data-icon="mdi:information"></span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-zinc-900">New Update Available</p>
+                                        <p class="text-xs text-zinc-500">Refresh to get the latest version</p>
+                                    </div>
+                                    <button class="px-3 py-1 bg-blue-500 text-white text-xs rounded-lg hover:bg-blue-600 transition-colors">
+                                        Refresh
+                                    </button>
+                                </div>
+                                <div class="bg-white border border-zinc-200 rounded-xl p-4 shadow-lg flex items-center gap-3 max-w-sm">
+                                    <span class="iconify text-yellow-500 text-xl flex-shrink-0" data-icon="mdi:alert"></span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-zinc-900">Warning</p>
+                                        <p class="text-xs text-zinc-500">Your subscription expires in 3 days</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="px-3 py-1 text-xs text-zinc-600 hover:text-zinc-900 transition-colors">
+                                            Dismiss
+                                        </button>
+                                        <button class="px-3 py-1 bg-zinc-900 text-white text-xs rounded-lg hover:bg-zinc-700 transition-colors">
+                                            Renew
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Toast with Progress</p>
+                            <div class="bg-zinc-900 text-white rounded-xl p-4 shadow-lg max-w-sm">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <span class="iconify text-green-400 text-xl" data-icon="mdi:check-circle"></span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium">File saved</p>
+                                    </div>
+                                    <button class="text-zinc-400 hover:text-white transition-colors">
+                                        <span class="iconify" data-icon="mdi:close"></span>
+                                    </button>
+                                </div>
+                                <div class="w-full bg-zinc-700 h-1 rounded-full overflow-hidden">
+                                    <div class="bg-green-400 h-full transition-all duration-300" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </section>
+
+                    <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Progress Bar</p>
+                            <div class="space-y-3">
+                        <div class="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-zinc-500 h-full" style="width: 25%"></div>
+                        <div class="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-blue-500 h-full" style="width: 80%"></div>
+                        <div class="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-green-500 h-full" style="width: 100%"></div>
+                    </div>
+                </section>
+                <section id="filter" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Filter</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Filter Controls</p>
+                            <div class="flex gap-2 mb-4" id="filter-controls">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="[data-category='development']">Development</button>
+                                <button class="filter-btn" data-filter="[data-category='design']">Design</button>
+                                <button class="filter-btn" data-filter="[data-category='marketing']">Marketing</button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Sort Controls</p>
+                            <div class="flex gap-2 mb-4" id="sort-controls">
+                                <button class="sort-btn active" data-sort="priority,asc">Priority</button>
+                                <button class="sort-btn" data-sort="priority,desc">Priority (desc)</button>
+                                <button class="sort-btn" data-sort="priority,name">Name</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4" id="filter-list">
+                            <div class="spec-card-list filter-item" data-category="development" data-priority="high">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-blue-600" data-icon="mdi:code-braces"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Authentication</div>
+                                        <div class="text-xs text-zinc-400">High Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">development</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="design" data-priority="medium">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-purple-600" data-icon="mdi:palette"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">UI Design System</div>
+                                        <div class="text-xs text-zinc-400">Medium Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">design</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="development" data-priority="medium">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-green-600" data-icon="mdi:database"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Database Schema</div>
+                                        <div class="text-xs text-zinc-400">Medium Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">development</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="marketing" data-priority="low">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-orange-600" data-icon="mdi:chart-bar"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Analytics Dashboard</div>
+                                        <div class="text-xs text-zinc-400">Low Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">marketing</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="marketing" data-priority="low">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-pink-600" data-icon="mdi:megaphone"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Campaign Manager</div>
+                                        <div class="text-xs text-zinc-400">Low Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-xs font-medium">marketing</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="design" data-priority="medium">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-teal-600" data-icon="mdi:brush"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Theme Customizer</div>
+                                        <div class="text-xs text-zinc-400">Medium Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs font-medium">design</span>
+                                </div>
+                            </div>
+                            <div class="spec-card-list filter-item" data-category="design" data-priority="low">
+                                <div class="p-4 rounded-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-indigo-600" data-icon="mdi:format-text"></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">Icon Library</div>
+                                        <div class="text-xs text-zinc-400">Low Priority</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-medium">design</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>
+                    <h2 class="text-2xl font-semibold mb-4">Progress Indicators</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Progress Bars</p>
+                            <div class="space-y-4">
+                                <div class="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-blue-500 h-full" style="width: 80%"></div>
+                                </div>
+                                <div class="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-green-500 h-full" style="width: 100%"></div>
+                                </div>
+                                <div class="w-24 bg-zinc-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-green-500 h-full" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Step Dots</p>
+                            <div class="flex gap-2">
+                                <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-medium">1</div>
+                                <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-xs">
+                                    <span class="iconify" data-icon="mdi:check"></span>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-zinc-200 text-zinc-500 flex items-center justify-center text-xs">3</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="chat" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Chat Bubbles</h2>
+                    <div class="component-box">
+                        <div class="max-w-xl mx-auto space-y-4">
+                            <div class="flex justify-start">
+                                <div class="max-w-md px-4 py-2 rounded-xl text-sm bg-zinc-100 text-zinc-900">
+                                    Hello! I'm ready to clarify the feature requirements. Who is the primary user?
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <div class="max-w-md px-4 py-2 rounded-xl text-sm bg-zinc-900 text-white">
+                                    Project managers and developers.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="options" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Option Selection Cards</h2>
+                    <div class="component-box space-y-3">
+                        <div class="bg-white p-5 rounded-xl border border-zinc-200 cursor-pointer hover:border-zinc-400 transition-all">
+                            <div class="flex items-start gap-3">
+                                <div class="flex-1">
+                                    <div class="font-medium text-sm mb-1">WebSocket Stream</div>
+                                    <div class="text-xs text-zinc-500">Direct socket connection for instant updates.</div>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border border-zinc-300 flex items-center justify-center">
+                                    <span class="iconify text-xs text-transparent" data-icon="mdi:check"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-zinc-900 bg-zinc-50 cursor-pointer hover:border-zinc-400 transition-all">
+                            <div class="flex items-start gap-3">
+                                <div class="flex-1">
+                                    <div class="font-medium text-sm mb-1">Polling Fallback</div>
+                                    <div class="text-xs text-zinc-500">Interval-based checks if sockets fail.</div>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border border-zinc-900 flex items-center justify-center">
+                                    <span class="iconify text-xs text-zinc-900" data-icon="mdi:check"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tasks" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Task Items</h2>
+                    <div class="component-box space-y-3">
+                        <div class="flex items-center gap-3 p-4 bg-zinc-50 rounded-xl">
+                            <div class="w-5 h-5 rounded border border-zinc-300 flex items-center justify-center">
+                                <span class="iconify text-xs text-transparent" data-icon="mdi:check"></span>
+                            </div>
+                            <span class="text-sm">Setup WebSocket Server</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-4 bg-zinc-50 rounded-xl">
+                            <div class="w-5 h-5 rounded bg-green-500 text-white flex items-center justify-center">
+                                <span class="iconify text-xs" data-icon="mdi:check"></span>
+                            </div>
+                            <span class="text-sm line-through text-zinc-400">Create Notification DB Schema</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="headers" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Headers & Glass Panels</h2>
+                    <div class="component-box">
+                        <div class="glass-panel border border-zinc-100 rounded-xl p-4">
+                            <nav class="flex items-center justify-between">
+                                <a href="#" class="flex items-center gap-2">
+                                    <div class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                        <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                                    </div>
+                                    <span class="font-semibold tracking-tight">specflow</span>
+                                </a>
+                                <div class="flex items-center gap-8">
+                                    <a href="#" class="text-sm text-zinc-900 font-medium">Dashboard</a>
+                                    <a href="#" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors">Specs</a>
+                                    <a href="#" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors">Settings</a>
+                                </div>
+                            </nav>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="icons" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Icons</h2>
+                    <div class="component-box">
+                        <p class="text-sm text-zinc-500 mb-4">Using Iconify - <code>&lt;span class="iconify" data-icon="mdi:icon-name"&gt;&lt;/span&gt;</code></p>
+                        <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Common Icons</p>
+                        <div class="flex gap-4 flex-wrap">
+                            <span class="iconify text-xl" data-icon="mdi:plus"></span>
+                            <span class="iconify text-xl" data-icon="mdi:check"></span>
+                            <span class="iconify text-xl" data-icon="mdi:arrow-up"></span>
+                            <span class="iconify text-xl" data-icon="mdi:restart"></span>
+                            <span class="iconify text-xl" data-icon="mdi:pause"></span>
+                            <span class="iconify text-xl" data-icon="mdi:shield-account"></span>
+                            <span class="iconify text-xl" data-icon="mdi:cart"></span>
+                            <span class="iconify text-xl" data-icon="mdi:bell-ring"></span>
+                            <span class="iconify text-xl" data-icon="mdi:code-tags"></span>
+                            <span class="iconify text-xl" data-icon="mdi:plus-circle-outline"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="nav" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Navigation Links</h2>
+                    <div class="component-box space-y-4">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Primary Nav</p>
+                            <div class="flex gap-8">
+                                <a href="#" class="text-sm text-[#0000EE] font-medium">Active Link</a>
+                                <a href="#" class="text-sm text-[#0000EE] hover:text-[#551A8B] transition-colors">Inactive Link</a>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Buttons with Icons</p>
+                            <div class="flex gap-4 items-center">
+                                <button class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                                    <span class="iconify" data-icon="mdi:restart"></span> Restart
+                                </button>
+                                <button class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                                    <span class="iconify" data-icon="mdi:pause"></span> Pause
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="animations" class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Animations</h2>
+                    <div class="component-box space-y-6">
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Fade In</p>
+                            <div class="bg-white p-4 rounded-xl border border-zinc-200 fade-in">
+                                Animated with .fade-in class
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Transitions</p>
+                            <p class="text-sm text-zinc-500">Many elements use <code>transition-colors</code> or <code>transition-all</code> for smooth state changes.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mb-3">Hover States</p>
+                            <p class="text-sm text-zinc-500">Cards and buttons have <code>hover:</code> states for visual feedback.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="component-section">
+                    <h2 class="text-2xl font-semibold mb-4">Demo Controls Panel</h2>
+                    <div class="component-box">
+                        <div class="flex gap-3 flex-wrap">
+                            <div class="bg-white p-3 rounded-xl border border-zinc-200 flex gap-3">
+                                <button class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                                    <span class="iconify" data-icon="mdi:restart"></span> Restart
+                                </button>
+                                <button class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                                    <span class="iconify" data-icon="mdi:pause"></span> Pause
+                                </button>
+                                <select class="px-4 py-2 bg-zinc-100 rounded-lg text-sm font-medium border-none outline-none cursor-pointer">
+                                    <option value="0.5">0.5x Speed</option>
+                                    <option value="1" selected>1x Speed</option>
+                                    <option value="1.5">1.5x Speed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="pt-8 border-t border-zinc-200 text-center text-sm text-zinc-400">
+                    <p>Component Library for Specflow</p>
+                </footer>
+            </main>
+        </div>
+        <script>
+            // Default Tabs
+            document.querySelectorAll('.default-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const parent = tab.parentElement;
+                    parent.querySelectorAll('.default-tab').forEach(t => {
+                        t.classList.remove('bg-white', 'shadow-sm', 'font-medium');
+                        t.classList.add('text-zinc-500');
+                    });
+                    tab.classList.add('bg-white', 'shadow-sm', 'font-medium');
+                    tab.classList.remove('text-zinc-500');
+                    
+                    const tabId = tab.dataset.tab;
+                    document.querySelectorAll('.default-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById('tab-' + tabId).classList.remove('hidden');
+                });
+            });
+
+            // Underline Tabs
+            document.querySelectorAll('.underline-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const parent = tab.parentElement;
+                    parent.querySelectorAll('.underline-tab').forEach(t => {
+                        t.classList.remove('font-medium', 'border-zinc-900');
+                        t.classList.add('text-zinc-500', 'border-transparent');
+                    });
+                    tab.classList.add('font-medium', 'border-zinc-900');
+                    tab.classList.remove('text-zinc-500', 'border-transparent');
+                    
+                    const tabId = tab.dataset.tab;
+                    document.querySelectorAll('.underline-panel').forEach(p => p.classList.add('hidden'));
+                    document.getElementById('utab-' + tabId).classList.remove('hidden');
+                });
+            });
+
+            // Filter Controls
+            document.querySelectorAll('.filter-control').forEach(control => {
+                control.addEventListener('click', function() {
+                    const allControls = document.querySelectorAll('.filter-control');
+                    const allItems = document.querySelectorAll('.filter-item');
+                    const filterValue = control.dataset.filter;
+                    
+                    allControls.forEach(c => {
+                        if (c.dataset.filter === filterValue) {
+                            c.classList.add('bg-zinc-900', 'text-white', 'font-medium');
+                            c.classList.remove('bg-zinc-100', 'text-zinc-600');
+                        } else {
+                            c.classList.add('bg-zinc-100', 'text-zinc-600');
+                            c.classList.remove('bg-zinc-900', 'text-white', 'font-medium');
+                        }
+                    });
+                    
+                    allItems.forEach(item => {
+                        const category = item.dataset.category;
+                        
+                        if (filterValue === '*' || category === filterValue) {
+                            item.classList.remove('filter-item-hidden');
+                            item.classList.add('filter-item-visible');
+                        } else {
+                            item.classList.add('filter-item-hidden');
+                            item.classList.remove('filter-item-visible');
+                        }
+                    });
+                });
+            });
+
+            // Sort Controls
+            const priorityOrder = { 'high': 3, 'medium': 2, 'low': 1 };
+            
+            document.querySelectorAll('.sort-control').forEach(control => {
+                control.addEventListener('click', function() {
+                    const allControls = document.querySelectorAll('.sort-control');
+                    const container = document.querySelector('.filter-container');
+                    const sortValue = control.dataset.sort;
+                    
+                    allControls.forEach(c => {
+                        if (c.dataset.sort === sortValue) {
+                            c.classList.add('bg-zinc-900', 'text-white', 'font-medium');
+                            c.classList.remove('bg-zinc-100', 'text-zinc-600');
+                        } else {
+                            c.classList.add('bg-zinc-100', 'text-zinc-600');
+                            c.classList.remove('bg-zinc-900', 'text-white', 'font-medium');
+                        }
+                    });
+                    
+                    const items = Array.from(container.querySelectorAll('.filter-item'));
+                    
+                    items.sort((a, b) => {
+                        if (sortValue === 'title') {
+                            return a.dataset.title.localeCompare(b.dataset.title);
+                        } else if (sortValue === 'priority') {
+                            return priorityOrder[b.dataset.priority] - priorityOrder[a.dataset.priority];
+                        }
+                        return 0;
+                    });
+                    
+                    items.forEach((item, index) => {
+                        item.style.order = index;
+                    });
+                });
+            });
+        </script>
+    </body>
+</html>

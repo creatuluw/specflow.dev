@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Journey Demo</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1, h2, h3, h4, h5, h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(16px);
+            }
+            code {
+                font-family: "JetBrains Mono", "Fira Code", monospace;
+            }
+
+            #cursor {
+                position: fixed;
+                width: 24px;
+                height: 24px;
+                pointer-events: none;
+                z-index: 10000;
+                transition: left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                            top 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.85);
+            }
+
+            .journey-step {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transform: translateX(100px);
+                transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                pointer-events: none;
+            }
+            .journey-step.active {
+                opacity: 1;
+                transform: translateX(0);
+                pointer-events: auto;
+            }
+            .journey-step.exit {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+
+            .progress-track {
+                height: 4px;
+                background: #e4e4e7;
+                border-radius: 2px;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #18181b, #3f3f46);
+                border-radius: 2px;
+                transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            }
+
+            .node-marker {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #e4e4e7;
+                border: 2px solid white;
+                box-shadow: 0 0 0 2px #e4e4e7;
+                transition: all 0.4s ease;
+            }
+            .node-marker.active {
+                background: #18181b;
+                box-shadow: 0 0 0 2px #18181b, 0 0 0 6px rgba(24, 24, 27, 0.15);
+                transform: scale(1.2);
+            }
+            .node-marker.completed {
+                background: #10b981;
+                box-shadow: 0 0 0 2px #10b981;
+            }
+
+            .card-3d {
+                transform-style: preserve-3d;
+                perspective: 1000px;
+            }
+            .card-3d:hover {
+                transform: translateY(-4px);
+            }
+
+            .float-animation {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+            }
+
+            .pulse-ring {
+                animation: pulseRing 2s ease-out infinite;
+            }
+            @keyframes pulseRing {
+                0% { transform: scale(1); opacity: 0.8; }
+                100% { transform: scale(1.5); opacity: 0; }
+            }
+
+            .typing-cursor {
+                display: inline-block;
+                width: 2px;
+                height: 1.2em;
+                background: #18181b;
+                animation: blink 0.7s infinite;
+                vertical-align: text-bottom;
+                margin-left: 2px;
+            }
+            @keyframes blink {
+                0%, 50% { opacity: 1; }
+                51%, 100% { opacity: 0; }
+            }
+
+            .stagger-in > * {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            .stagger-in.animate > * {
+                animation: staggerFadeIn 0.5s ease forwards;
+            }
+            .stagger-in.animate > *:nth-child(1) { animation-delay: 0.1s; }
+            .stagger-in.animate > *:nth-child(2) { animation-delay: 0.2s; }
+            .stagger-in.animate > *:nth-child(3) { animation-delay: 0.3s; }
+            .stagger-in.animate > *:nth-child(4) { animation-delay: 0.4s; }
+            .stagger-in.animate > *:nth-child(5) { animation-delay: 0.5s; }
+            .stagger-in.animate > *:nth-child(6) { animation-delay: 0.6s; }
+            @keyframes staggerFadeIn {
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .shimmer {
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+                background-size: 200% 100%;
+                animation: shimmer 1.5s infinite;
+            }
+            @keyframes shimmer {
+                0% { background-position: -200% 0; }
+                100% { background-position: 200% 0; }
+            }
+
+            .code-line {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            .code-line.visible {
+                animation: codeFadeIn 0.3s ease forwards;
+            }
+            @keyframes codeFadeIn {
+                to { opacity: 1; transform: translateX(0); }
+            }
+
+            .metric-card {
+                transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            }
+            .metric-card:hover {
+                transform: scale(1.02);
+            }
+
+            .arch-node {
+                transition: all 0.4s ease;
+            }
+            .arch-node.highlight {
+                transform: scale(1.05);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            }
+
+            .demo-controls {
+                position: fixed;
+                bottom: 24px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 12px;
+                background: white;
+                padding: 12px 24px;
+                border-radius: 16px;
+                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+                border: 1px solid #e4e4e7;
+            }
+
+            .demo-badge {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                background: linear-gradient(135deg, #18181b, #3f3f46);
+                color: white;
+                padding: 10px 18px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            }
+
+            .check-circle {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                border: 2px solid #e4e4e7;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+            .check-circle.checked {
+                background: #10b981;
+                border-color: #10b981;
+            }
+        </style>
+    </head>
+    <body class="bg-zinc-50 text-zinc-900 min-h-screen overflow-hidden">
+        <div id="cursor">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4L11 21L14 14L21 11L4 4Z" fill="#18181B" stroke="white" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <div class="demo-badge">
+            <span class="iconify text-lg" data-icon="mdi:auto-fix"></span>
+            <span>Auto Demo</span>
+            <div class="flex gap-1" id="step-dots"></div>
+        </div>
+
+        <div class="demo-controls">
+            <button id="restart-btn" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:restart"></span>
+                Restart
+            </button>
+            <button id="pause-btn" class="px-5 py-2 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+            <select id="speed-select" class="px-4 py-2 bg-zinc-100 rounded-xl text-sm font-medium border-none outline-none cursor-pointer">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+            </select>
+        </div>
+
+        <div id="app" class="h-screen flex flex-col">
+            <header class="glass-panel border-b border-zinc-200/50 h-16 flex-shrink-0 px-8 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-zinc-900 rounded-xl flex items-center justify-center">
+                        <span class="iconify text-white text-lg" data-icon="mdi:code-braces"></span>
+                    </div>
+                    <span class="font-semibold text-lg tracking-tight">specflow</span>
+                </div>
+                <div class="flex-1 max-w-2xl mx-8">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-zinc-500">Journey Progress</span>
+                        <span id="progress-label" class="text-xs font-medium">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-zinc-200 rounded-full"></div>
+                </div>
+            </header>
+
+            <main id="journey-container" class="flex-1 relative overflow-hidden">
+                <div id="step-1" class="journey-step active">
+                    <div class="max-w-2xl w-full px-8">
+                        <div class="text-center mb-12 stagger-in" id="step1-content">
+                            <div class="w-24 h-24 bg-zinc-900 rounded-3xl flex items-center justify-center mx-auto mb-8 float-animation">
+                                <span class="iconify text-5xl text-white" data-icon="mdi:lightbulb-on-outline"></span>
+                            </div>
+                            <h1 class="text-4xl font-bold mb-4">What will you build?</h1>
+                            <p class="text-zinc-500 text-lg mb-10">Start with an idea. We'll guide you through the journey.</p>
+                            <div class="relative max-w-lg mx-auto">
+                                <input type="text" id="idea-input" 
+                                    class="w-full px-6 py-5 bg-white border-2 border-zinc-200 rounded-2xl text-lg focus:outline-none focus:border-zinc-400 transition-colors"
+                                    placeholder="Describe your feature idea..." readonly />
+                                <button id="start-btn" class="absolute right-3 top-1/2 -translate-y-1/2 px-6 py-3 bg-zinc-900 text-white rounded-xl font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                                    <span>Begin</span>
+                                    <span class="iconify" data-icon="mdi:arrow-right"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-2" class="journey-step">
+                    <div class="max-w-5xl w-full px-8">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold mb-3">Breaking Down Requirements</h2>
+                            <p class="text-zinc-500">Your idea transformed into actionable specifications</p>
+                        </div>
+                        <div id="requirements-grid" class="grid grid-cols-3 gap-5 stagger-in">
+                            <div class="req-card bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+                                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+                                    <span class="iconify text-2xl text-blue-500" data-icon="mdi:account-key"></span>
+                                </div>
+                                <h3 class="font-semibold mb-2">Authentication</h3>
+                                <p class="text-sm text-zinc-500 mb-4">Secure user login with OAuth providers</p>
+                                <div class="flex items-center gap-2">
+                                    <div class="check-circle" data-check="auth">
+                                        <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">Required</span>
+                                </div>
+                            </div>
+                            <div class="req-card bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+                                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center mb-4">
+                                    <span class="iconify text-2xl text-purple-500" data-icon="mdi:shield-lock"></span>
+                                </div>
+                                <h3 class="font-semibold mb-2">Authorization</h3>
+                                <p class="text-sm text-zinc-500 mb-4">Role-based access control system</p>
+                                <div class="flex items-center gap-2">
+                                    <div class="check-circle" data-check="authz">
+                                        <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">Required</span>
+                                </div>
+                            </div>
+                            <div class="req-card bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
+                                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mb-4">
+                                    <span class="iconify text-2xl text-amber-500" data-icon="mdi:email-lock"></span>
+                                </div>
+                                <h3 class="font-semibold mb-2">Password Reset</h3>
+                                <p class="text-sm text-zinc-500 mb-4">Email-based password recovery</p>
+                                <div class="flex items-center gap-2">
+                                    <div class="check-circle" data-check="reset">
+                                        <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">Required</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-3" class="journey-step">
+                    <div class="max-w-5xl w-full px-8">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold mb-3">System Architecture</h2>
+                            <p class="text-zinc-500">Visual blueprint of your implementation</p>
+                        </div>
+                        <div class="bg-white rounded-3xl border border-zinc-200 p-8 shadow-sm">
+                            <div id="arch-diagram" class="flex items-center justify-between gap-6 stagger-in">
+                                <div class="arch-node flex-1 p-6 bg-blue-50 rounded-2xl text-center" data-node="client">
+                                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                                        <span class="iconify text-3xl text-blue-600" data-icon="mdi:monitor"></span>
+                                    </div>
+                                    <h4 class="font-semibold text-sm">Client App</h4>
+                                    <p class="text-xs text-zinc-500 mt-1">React Frontend</p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="iconify text-2xl text-zinc-300" data-icon="mdi:arrow-right-bold"></span>
+                                </div>
+                                <div class="arch-node flex-1 p-6 bg-purple-50 rounded-2xl text-center" data-node="api">
+                                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                                        <span class="iconify text-3xl text-purple-600" data-icon="mdi:api"></span>
+                                    </div>
+                                    <h4 class="font-semibold text-sm">API Server</h4>
+                                    <p class="text-xs text-zinc-500 mt-1">Node.js Backend</p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="iconify text-2xl text-zinc-300" data-icon="mdi:arrow-right-bold"></span>
+                                </div>
+                                <div class="arch-node flex-1 p-6 bg-amber-50 rounded-2xl text-center" data-node="auth">
+                                    <div class="w-14 h-14 bg-amber-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                                        <span class="iconify text-3xl text-amber-600" data-icon="mdi:shield-check"></span>
+                                    </div>
+                                    <h4 class="font-semibold text-sm">Auth Service</h4>
+                                    <p class="text-xs text-zinc-500 mt-1">OAuth + JWT</p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="iconify text-2xl text-zinc-300" data-icon="mdi:arrow-right-bold"></span>
+                                </div>
+                                <div class="arch-node flex-1 p-6 bg-green-50 rounded-2xl text-center" data-node="db">
+                                    <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                                        <span class="iconify text-3xl text-green-600" data-icon="mdi:database"></span>
+                                    </div>
+                                    <h4 class="font-semibold text-sm">Database</h4>
+                                    <p class="text-xs text-zinc-500 mt-1">PostgreSQL</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-4" class="journey-step">
+                    <div class="max-w-5xl w-full px-8">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold mb-3">Implementation</h2>
+                            <p class="text-zinc-500">Watch your code come to life</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-zinc-900 rounded-2xl p-6 text-white">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                    <span class="ml-3 text-xs text-zinc-400 font-mono">auth.service.ts</span>
+                                </div>
+                                <div id="code-display" class="font-mono text-sm space-y-1 overflow-hidden">
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="font-semibold">Live Metrics</h4>
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 bg-green-500 rounded-full pulse-ring"></div>
+                                            <span class="text-xs text-zinc-500">Active</span>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="metric-card p-4 bg-zinc-50 rounded-xl">
+                                            <div id="lines-count" class="text-2xl font-bold">0</div>
+                                            <div class="text-xs text-zinc-500">Lines Written</div>
+                                        </div>
+                                        <div class="metric-card p-4 bg-zinc-50 rounded-xl">
+                                            <div id="funcs-count" class="text-2xl font-bold">0</div>
+                                            <div class="text-xs text-zinc-500">Functions</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                                    <h4 class="font-semibold mb-4">Build Status</h4>
+                                    <div id="build-stages" class="space-y-3">
+                                        <div class="flex items-center gap-3" data-stage="compile">
+                                            <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                            <span class="text-sm">Compiling TypeScript</span>
+                                        </div>
+                                        <div class="flex items-center gap-3" data-stage="lint">
+                                            <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                            <span class="text-sm">Linting</span>
+                                        </div>
+                                        <div class="flex items-center gap-3" data-stage="bundle">
+                                            <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                            <span class="text-sm">Bundling</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-5" class="journey-step">
+                    <div class="max-w-5xl w-full px-8">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold mb-3">Test Results</h2>
+                            <p class="text-zinc-500">Comprehensive test coverage</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-6 mb-8 stagger-in" id="test-stats">
+                            <div class="bg-white rounded-2xl border border-zinc-200 p-6 text-center">
+                                <div id="test-total" class="text-4xl font-bold text-zinc-900 mb-2">0</div>
+                                <div class="text-sm text-zinc-500">Total Tests</div>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-zinc-200 p-6 text-center">
+                                <div id="test-passed" class="text-4xl font-bold text-green-600 mb-2">0</div>
+                                <div class="text-sm text-zinc-500">Passed</div>
+                            </div>
+                            <div class="bg-white rounded-2xl border border-zinc-200 p-6 text-center">
+                                <div id="test-coverage" class="text-4xl font-bold text-blue-600 mb-2">0%</div>
+                                <div class="text-sm text-zinc-500">Coverage</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                            <h4 class="font-semibold mb-4">Test Suites</h4>
+                            <div id="test-suites" class="space-y-3">
+                                <div class="flex items-center justify-between p-4 bg-zinc-50 rounded-xl" data-suite="auth">
+                                    <div class="flex items-center gap-3">
+                                        <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                        <span class="text-sm font-medium">Authentication</span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">0/12</span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-zinc-50 rounded-xl" data-suite="authorization">
+                                    <div class="flex items-center gap-3">
+                                        <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                        <span class="text-sm font-medium">Authorization</span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">0/8</span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-zinc-50 rounded-xl" data-suite="reset">
+                                    <div class="flex items-center gap-3">
+                                        <div class="check-circle"><span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span></div>
+                                        <span class="text-sm font-medium">Password Reset</span>
+                                    </div>
+                                    <span class="text-xs text-zinc-400">0/6</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-6" class="journey-step">
+                    <div class="max-w-5xl w-full px-8">
+                        <div class="text-center mb-10">
+                            <h2 class="text-3xl font-bold mb-3">Deployment Pipeline</h2>
+                            <p class="text-zinc-500">From code to production</p>
+                        </div>
+                        <div id="pipeline" class="flex items-center gap-4 stagger-in">
+                            <div class="flex-1 bg-white rounded-2xl border border-zinc-200 p-6 text-center" data-pipe="commit">
+                                <div class="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all">
+                                    <span class="iconify text-2xl text-zinc-400" data-icon="mdi:source-commit"></span>
+                                </div>
+                                <h4 class="font-semibold text-sm mb-1">Commit</h4>
+                                <span class="text-xs text-zinc-400">Git</span>
+                            </div>
+                            <span class="iconify text-xl text-zinc-300" data-icon="mdi:chevron-right"></span>
+                            <div class="flex-1 bg-white rounded-2xl border border-zinc-200 p-6 text-center" data-pipe="build">
+                                <div class="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all">
+                                    <span class="iconify text-2xl text-zinc-400" data-icon="mdi:hammer-wrench"></span>
+                                </div>
+                                <h4 class="font-semibold text-sm mb-1">Build</h4>
+                                <span class="text-xs text-zinc-400">CI/CD</span>
+                            </div>
+                            <span class="iconify text-xl text-zinc-300" data-icon="mdi:chevron-right"></span>
+                            <div class="flex-1 bg-white rounded-2xl border border-zinc-200 p-6 text-center" data-pipe="test">
+                                <div class="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all">
+                                    <span class="iconify text-2xl text-zinc-400" data-icon="mdi:test-tube"></span>
+                                </div>
+                                <h4 class="font-semibold text-sm mb-1">Test</h4>
+                                <span class="text-xs text-zinc-400">Automated</span>
+                            </div>
+                            <span class="iconify text-xl text-zinc-300" data-icon="mdi:chevron-right"></span>
+                            <div class="flex-1 bg-white rounded-2xl border border-zinc-200 p-6 text-center" data-pipe="deploy">
+                                <div class="w-12 h-12 bg-zinc-100 rounded-xl flex items-center justify-center mx-auto mb-3 transition-all">
+                                    <span class="iconify text-2xl text-zinc-400" data-icon="mdi:rocket-launch"></span>
+                                </div>
+                                <h4 class="font-semibold text-sm mb-1">Deploy</h4>
+                                <span class="text-xs text-zinc-400">Production</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-7" class="journey-step">
+                    <div class="max-w-3xl w-full px-8 text-center">
+                        <div class="stagger-in" id="complete-content">
+                            <div class="relative w-28 h-28 mx-auto mb-8">
+                                <div class="absolute inset-0 bg-green-100 rounded-full"></div>
+                                <div class="absolute inset-0 bg-green-100 rounded-full pulse-ring"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="iconify text-5xl text-green-600" data-icon="mdi:check-circle"></span>
+                                </div>
+                            </div>
+                            <h1 class="text-4xl font-bold mb-4">Journey Complete!</h1>
+                            <p class="text-zinc-500 text-lg mb-10">Your feature has been successfully built and deployed.</p>
+                            <div class="grid grid-cols-3 gap-4 mb-10">
+                                <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                                    <div class="text-3xl font-bold text-zinc-900">47</div>
+                                    <div class="text-xs text-zinc-500 mt-1">Lines of Code</div>
+                                </div>
+                                <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                                    <div class="text-3xl font-bold text-green-600">26</div>
+                                    <div class="text-xs text-zinc-500 mt-1">Tests Passed</div>
+                                </div>
+                                <div class="bg-white rounded-2xl border border-zinc-200 p-6">
+                                    <div class="text-3xl font-bold text-blue-600">98%</div>
+                                    <div class="text-xs text-zinc-500 mt-1">Coverage</div>
+                                </div>
+                            </div>
+                            <button id="restart-journey-btn" class="px-8 py-4 bg-zinc-900 text-white rounded-2xl font-medium hover:bg-zinc-700 transition-colors inline-flex items-center gap-3">
+                                <span class="iconify" data-icon="mdi:refresh"></span>
+                                Start New Journey
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <script>
+            const cursor = document.getElementById("cursor");
+            const ideaInput = document.getElementById("idea-input");
+            const startBtn = document.getElementById("start-btn");
+            const restartBtn = document.getElementById("restart-btn");
+            const restartJourneyBtn = document.getElementById("restart-journey-btn");
+            const pauseBtn = document.getElementById("pause-btn");
+            const pauseText = document.getElementById("pause-text");
+            const speedSelect = document.getElementById("speed-select");
+            const progressFill = document.getElementById("progress-fill");
+            const progressLabel = document.getElementById("progress-label");
+
+            let isPaused = false;
+            let speed = 1;
+            let currentStep = 1;
+            let animationTimeout = null;
+            const totalSteps = 7;
+
+            function createStepDots() {
+                const dotsContainer = document.getElementById("step-dots");
+                dotsContainer.innerHTML = "";
+                for (let i = 0; i < totalSteps; i++) {
+                    const dot = document.createElement("div");
+                    dot.className = "w-2 h-2 rounded-full bg-white/30 transition-all";
+                    dot.dataset.step = i + 1;
+                    dotsContainer.appendChild(dot);
+                }
+            }
+            createStepDots();
+
+            function updateStepDots() {
+                document.querySelectorAll("#step-dots > div").forEach((dot, i) => {
+                    dot.classList.remove("bg-white", "bg-green-400", "scale-125");
+                    if (i + 1 < currentStep) {
+                        dot.classList.add("bg-green-400");
+                    } else if (i + 1 === currentStep) {
+                        dot.classList.add("bg-white", "scale-125");
+                    }
+                });
+            }
+
+            function updateProgress(percent) {
+                progressFill.style.width = percent + "%";
+                progressLabel.textContent = percent + "%";
+            }
+
+            function moveCursor(x, y) {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            }
+
+            function clickAt(x, y, callback) {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (callback) callback();
+                    }, 100);
+                }, 350 / speed);
+            }
+
+            function wait(ms, callback) {
+                animationTimeout = setTimeout(() => {
+                    if (!isPaused && callback) callback();
+                    else if (isPaused) {
+                        animationTimeout = setTimeout(() => wait(ms, callback), 100);
+                    }
+                }, ms / speed);
+            }
+
+            function typeText(element, text, callback) {
+                let i = 0;
+                element.value = "";
+                function type() {
+                    if (isPaused) {
+                        animationTimeout = setTimeout(type, 50);
+                        return;
+                    }
+                    if (i < text.length) {
+                        element.value += text.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(type, 45 / speed);
+                    } else if (callback) {
+                        callback();
+                    }
+                }
+                type();
+            }
+
+            function showStep(stepNum) {
+                document.querySelectorAll(".journey-step").forEach((step, i) => {
+                    step.classList.remove("active", "exit");
+                    if (i + 1 < stepNum) step.classList.add("exit");
+                    else if (i + 1 === stepNum) step.classList.add("active");
+                });
+                currentStep = stepNum;
+                updateStepDots();
+            }
+
+            function animateStagger(containerId) {
+                const container = document.getElementById(containerId);
+                if (container) {
+                    container.classList.remove("animate");
+                    void container.offsetWidth;
+                    container.classList.add("animate");
+                }
+            }
+
+            function checkCircle(selector) {
+                const circle = document.querySelector(selector);
+                if (circle) {
+                    circle.classList.add("checked");
+                    circle.querySelector(".iconify").classList.remove("opacity-0");
+                }
+            }
+
+            function runDemo() {
+                currentStep = 1;
+                updateStepDots();
+                updateProgress(0);
+                showStep(1);
+                
+                document.querySelectorAll(".check-circle").forEach(c => {
+                    c.classList.remove("checked");
+                    c.querySelector(".iconify").classList.add("opacity-0");
+                });
+                
+                ideaInput.value = "";
+                document.getElementById("code-display").innerHTML = "";
+                document.getElementById("lines-count").textContent = "0";
+                document.getElementById("funcs-count").textContent = "0";
+                document.getElementById("test-total").textContent = "0";
+                document.getElementById("test-passed").textContent = "0";
+                document.getElementById("test-coverage").textContent = "0%";
+                
+                document.querySelectorAll("[data-suite] span:last-child").forEach(s => {
+                    s.textContent = "0/" + (s.textContent.split("/")[1] || "12");
+                });
+
+                document.querySelectorAll("[data-pipe] .w-12").forEach(icon => {
+                    icon.classList.remove("bg-green-100");
+                    icon.querySelector(".iconify").classList.remove("text-green-600");
+                    icon.querySelector(".iconify").classList.add("text-zinc-400");
+                });
+
+                moveCursor(window.innerWidth / 2, window.innerHeight / 2);
+
+                wait(600, () => {
+                    animateStagger("step1-content");
+                    wait(800, () => {
+                        const inputRect = ideaInput.getBoundingClientRect();
+                        clickAt(inputRect.left + 20, inputRect.top + inputRect.height / 2, () => {
+                            typeText(ideaInput, "Build secure user authentication with OAuth", () => {
+                                wait(500, () => {
+                                    const btnRect = startBtn.getBoundingClientRect();
+                                    clickAt(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, () => {
+                                        runStep2();
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            function runStep2() {
+                showStep(2);
+                updateProgress(15);
+                animateStagger("requirements-grid");
+
+                const checks = ["auth", "authz", "reset"];
+                let i = 0;
+                function nextCheck() {
+                    if (i >= checks.length) {
+                        wait(800, runStep3);
+                        return;
+                    }
+                    wait(700, () => {
+                        checkCircle(`[data-check="${checks[i]}"]`);
+                        i++;
+                        nextCheck();
+                    });
+                }
+                wait(800, nextCheck);
+            }
+
+            function runStep3() {
+                showStep(3);
+                updateProgress(30);
+                animateStagger("arch-diagram");
+
+                const nodes = ["client", "api", "auth", "db"];
+                let i = 0;
+                function highlightNode() {
+                    if (i >= nodes.length) {
+                        wait(800, runStep4);
+                        return;
+                    }
+                    wait(600, () => {
+                        const node = document.querySelector(`[data-node="${nodes[i]}"]`);
+                        if (node) {
+                            node.classList.add("highlight");
+                            setTimeout(() => node.classList.remove("highlight"), 500);
+                        }
+                        i++;
+                        highlightNode();
+                    });
+                }
+                wait(600, highlightNode);
+            }
+
+            function runStep4() {
+                showStep(4);
+                updateProgress(45);
+
+                const codeLines = [
+                    { text: '<span class="text-purple-400">export class</span> <span class="text-yellow-300">AuthService</span> {', count: 1, funcs: 0 },
+                    { text: '  <span class="text-purple-400">async</span> <span class="text-blue-300">login</span>(email, password) {', count: 2, funcs: 1 },
+                    { text: '    <span class="text-gray-500">// Validate credentials</span>', count: 3, funcs: 1 },
+                    { text: '    <span class="text-purple-400">const</span> user = <span class="text-purple-400">await</span> <span class="text-blue-300">db</span>.findUser(email);', count: 4, funcs: 1 },
+                    { text: '    <span class="text-purple-400">if</span> (!user) <span class="text-purple-400">throw new</span> <span class="text-red-400">Error</span>(<span class="text-green-400">"Not found"</span>);', count: 5, funcs: 1 },
+                    { text: '    <span class="text-purple-400">const</span> valid = <span class="text-purple-400">await</span> <span class="text-blue-300">bcrypt</span>.compare(password);', count: 6, funcs: 1 },
+                    { text: '    <span class="text-purple-400">return</span> { token: <span class="text-blue-300">jwt</span>.sign(user) };', count: 7, funcs: 1 },
+                    { text: '  }', count: 8, funcs: 1 },
+                    { text: '', count: 9, funcs: 1 },
+                    { text: '  <span class="text-purple-400">async</span> <span class="text-blue-300">oauth</span>(provider) {', count: 10, funcs: 2 },
+                    { text: '    <span class="text-purple-400">return await</span> <span class="text-blue-300">providers</span>[provider]();', count: 11, funcs: 2 },
+                    { text: '  }', count: 12, funcs: 2 },
+                    { text: '}', count: 13, funcs: 2 },
+                ];
+
+                const codeDisplay = document.getElementById("code-display");
+                const linesCount = document.getElementById("lines-count");
+                const funcsCount = document.getElementById("funcs-count");
+                
+                let lineIndex = 0;
+                function addLine() {
+                    if (lineIndex >= codeLines.length) {
+                        runBuildStages();
+                        return;
+                    }
+                    const line = codeLines[lineIndex];
+                    const div = document.createElement("div");
+                    div.className = "code-line";
+                    div.innerHTML = line.text || "&nbsp;";
+                    codeDisplay.appendChild(div);
+                    setTimeout(() => div.classList.add("visible"), 10);
+                    
+                    linesCount.textContent = line.count;
+                    funcsCount.textContent = line.funcs;
+                    
+                    lineIndex++;
+                    wait(120, addLine);
+                }
+
+                wait(500, addLine);
+            }
+
+            function runBuildStages() {
+                const stages = ["compile", "lint", "bundle"];
+                let i = 0;
+                function nextStage() {
+                    if (i >= stages.length) {
+                        wait(600, runStep5);
+                        return;
+                    }
+                    wait(500, () => {
+                        checkCircle(`[data-stage="${stages[i]}"] .check-circle`);
+                        i++;
+                        nextStage();
+                    });
+                }
+                nextStage();
+            }
+
+            function runStep5() {
+                showStep(5);
+                updateProgress(65);
+                animateStagger("test-stats");
+
+                const suites = [
+                    { id: "auth", total: 12, passed: 12 },
+                    { id: "authorization", total: 8, passed: 8 },
+                    { id: "reset", total: 6, passed: 6 },
+                ];
+
+                let totalTests = 0;
+                let passedTests = 0;
+                let suiteIndex = 0;
+
+                function runSuite() {
+                    if (suiteIndex >= suites.length) {
+                        document.getElementById("test-total").textContent = totalTests;
+                        document.getElementById("test-passed").textContent = passedTests;
+                        document.getElementById("test-coverage").textContent = "98%";
+                        wait(1000, runStep6);
+                        return;
+                    }
+
+                    const suite = suites[suiteIndex];
+                    let passed = 0;
+                    
+                    function runTest() {
+                        if (passed >= suite.total) {
+                            checkCircle(`[data-suite="${suite.id}"] .check-circle`);
+                            const label = document.querySelector(`[data-suite="${suite.id}"] span:last-child`);
+                            label.textContent = `${suite.passed}/${suite.total}`;
+                            suiteIndex++;
+                            runSuite();
+                            return;
+                        }
+                        wait(80, () => {
+                            passed++;
+                            totalTests++;
+                            passedTests++;
+                            document.getElementById("test-total").textContent = totalTests;
+                            document.getElementById("test-passed").textContent = passedTests;
+                            runTest();
+                        });
+                    }
+                    runTest();
+                }
+
+                wait(600, runSuite);
+            }
+
+            function runStep6() {
+                showStep(6);
+                updateProgress(80);
+                animateStagger("pipeline");
+
+                const pipes = ["commit", "build", "test", "deploy"];
+                let i = 0;
+
+                function nextPipe() {
+                    if (i >= pipes.length) {
+                        wait(800, runStep7);
+                        return;
+                    }
+                    wait(800, () => {
+                        const pipeEl = document.querySelector(`[data-pipe="${pipes[i]}"]`);
+                        const icon = pipeEl.querySelector(".w-12");
+                        const iconSpan = icon.querySelector(".iconify");
+                        
+                        icon.classList.remove("bg-zinc-100");
+                        icon.classList.add("bg-green-100");
+                        iconSpan.classList.remove("text-zinc-400");
+                        iconSpan.classList.add("text-green-600");
+                        
+                        i++;
+                        nextPipe();
+                    });
+                }
+                wait(600, nextPipe);
+            }
+
+            function runStep7() {
+                showStep(7);
+                updateProgress(100);
+                animateStagger("complete-content");
+            }
+
+            restartBtn.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            restartJourneyBtn?.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            pauseBtn.addEventListener("click", () => {
+                isPaused = !isPaused;
+                pauseText.textContent = isPaused ? "Resume" : "Pause";
+            });
+
+            speedSelect.addEventListener("change", (e) => {
+                speed = parseFloat(e.target.value);
+            });
+
+            runDemo();
+        </script>
+    </body>
+</html>

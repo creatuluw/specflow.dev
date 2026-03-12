@@ -1,0 +1,36 @@
+{
+  "name": "specflow-desktop",
+  "version": "1.0.0",
+  "description": "AI-powered specification management desktop application",
+  "author": "SpecFlow Team",
+  "license": "MIT",
+  "main": "src/main.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "electrobun dev",
+    "build": "electrobun build",
+    "build:win": "electrobun build --platform win",
+    "build:mac": "electrobun build --platform mac",
+    "build:linux": "electrobun build --platform linux"
+  },
+  "electrobun": {
+    "appId": "com.specflow.desktop",
+    "productName": "SpecFlow",
+    "icon": "static/icons/app-icon",
+    "platforms": ["win", "mac", "linux"],
+    "width": 1200,
+    "height": 800,
+    "minWidth": 800,
+    "minHeight": 600,
+    "center": true,
+    "resizable": true,
+    "fullscreen": false,
+    "frame": true,
+    "titleBarStyle": "default",
+    "showOnLoad": true,
+    "fileAssociations": {
+      "ext": "md",
+      "name": "Markdown Specification"
+    }
+  }
+}

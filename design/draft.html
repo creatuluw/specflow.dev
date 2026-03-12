@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Draft Review</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(12px);
+            }
+            .prose {
+                color: #3f3f46;
+            }
+            .prose h1 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                color: #18181b;
+            }
+            .prose h2 {
+                font-size: 1.25rem;
+                font-weight: 600;
+                margin-top: 1.5rem;
+                margin-bottom: 0.75rem;
+                color: #18181b;
+            }
+            .prose h3 {
+                font-size: 1rem;
+                font-weight: 600;
+                margin-top: 1rem;
+                margin-bottom: 0.5rem;
+                color: #27272a;
+            }
+            .prose p {
+                margin-bottom: 0.75rem;
+                line-height: 1.6;
+            }
+            .prose ul {
+                list-style-type: disc;
+                padding-left: 1.5rem;
+                margin-bottom: 0.75rem;
+            }
+            .prose li {
+                margin-bottom: 0.25rem;
+            }
+            .prose code {
+                background: #f4f4f5;
+                padding: 0.125rem 0.375rem;
+                border-radius: 0.25rem;
+                font-size: 0.875rem;
+            }
+        </style>
+    </head>
+    <body class="bg-white text-zinc-900">
+        <!-- Header Navigation -->
+        <header
+            class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-zinc-100"
+        >
+            <nav
+                class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between"
+            >
+                <!-- Logo -->
+                <a href="overview.html" class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center"
+                    >
+                        <span
+                            class="iconify text-white text-lg"
+                            data-icon="mdi:code-tags"
+                        ></span>
+                    </div>
+                    <span class="font-semibold tracking-tight">specflow</span>
+                </a>
+
+                <!-- Nav Links -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a
+                        href="overview.html"
+                        class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200"
+                        >Dashboard</a
+                    >
+                    <a
+                        href="create-spec.html"
+                        class="text-sm text-zinc-900 font-medium"
+                        >Specs</a
+                    >
+                    <a
+                        href="#"
+                        class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200"
+                        >Settings</a
+                    >
+                </div>
+
+                <!-- Mobile Menu -->
+                <button
+                    class="md:hidden p-2 hover:bg-zinc-50 rounded-lg transition-colors"
+                >
+                    <span class="iconify text-xl" data-icon="mdi:menu"></span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="pt-16">
+            <div
+                id="draft-view"
+                class="flex h-[calc(100vh-4rem)] overflow-hidden"
+            >
+                <div class="flex-1 flex flex-col overflow-auto bg-white">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-semibold">
+                                Specification Draft
+                            </h2>
+                            <span class="text-xs text-zinc-400"
+                                >Generated by Agent</span
+                            >
+                        </div>
+                        <div
+                            id="spec-markdown"
+                            class="prose prose-zinc max-w-none text-sm"
+                        >
+                            <h1>Dark Mode Implementation</h1>
+
+                            <h2>Overview</h2>
+                            <p>
+                                Implement a system-wide dark mode that allows
+                                users to switch between light and dark themes.
+                                The preference should be persisted across
+                                sessions and respect system preferences when no
+                                explicit choice is made.
+                            </p>
+
+                            <h2>Functional Requirements</h2>
+                            <h3>Theme Toggle</h3>
+                            <ul>
+                                <li>
+                                    Users can toggle between light and dark mode
+                                    via a switch in the settings or a quick
+                                    toggle in the navbar
+                                </li>
+                                <li>
+                                    The toggle should animate smoothly between
+                                    states
+                                </li>
+                                <li>
+                                    Current theme state should be visually
+                                    indicated
+                                </li>
+                            </ul>
+
+                            <h3>Persistence</h3>
+                            <ul>
+                                <li>
+                                    Theme preference should be stored in
+                                    localStorage
+                                </li>
+                                <li>
+                                    On first visit, check for system preference
+                                    (<code>prefers-color-scheme</code>)
+                                </li>
+                                <li>
+                                    Subsequent visits should remember the user's
+                                    explicit choice
+                                </li>
+                            </ul>
+
+                            <h3>Visual Design</h3>
+                            <ul>
+                                <li>
+                                    All UI components must have dark mode
+                                    variants
+                                </li>
+                                <li>
+                                    Ensure sufficient contrast ratios for
+                                    accessibility
+                                </li>
+                                <li>
+                                    Images and media should remain readable in
+                                    both themes
+                                </li>
+                            </ul>
+
+                            <h2>Technical Implementation</h2>
+                            <p>
+                                Use CSS custom properties (variables) for
+                                theming. Define color tokens for all UI elements
+                                and swap values based on the active theme class
+                                on the root element.
+                            </p>
+
+                            <h2>Acceptance Criteria</h2>
+                            <ul>
+                                <li>User can toggle theme from any page</li>
+                                <li>Theme persists across browser sessions</li>
+                                <li>
+                                    All pages render correctly in both themes
+                                </li>
+                                <li>
+                                    No flash of incorrect theme on page load
+                                </li>
+                                <li>
+                                    System preference is respected by default
+                                </li>
+                            </ul>
+
+                            <h2>Edge Cases</h2>
+                            <ul>
+                                <li>
+                                    Handle localStorage unavailable (private
+                                    browsing)
+                                </li>
+                                <li>
+                                    Handle system preference change in real-time
+                                </li>
+                                <li>
+                                    Ensure third-party components respect theme
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="w-80 border-l border-zinc-200 bg-zinc-50 flex flex-col"
+                >
+                    <div class="p-4 border-b border-zinc-200">
+                        <h3 class="font-semibold text-sm">Actions</h3>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <label class="text-xs text-zinc-500 block mb-1"
+                                >Feedback (Optional)</label
+                            >
+                            <textarea
+                                id="feedback-input"
+                                rows="3"
+                                class="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-zinc-400"
+                                placeholder="Request changes..."
+                            ></textarea>
+                        </div>
+                        <button
+                            id="rewrite-btn"
+                            class="w-full py-2 border border-zinc-300 rounded-lg text-xs font-medium hover:bg-zinc-100 transition-colors"
+                        >
+                            Rewrite Spec
+                        </button>
+                        <button
+                            id="approve-spec-btn"
+                            class="w-full py-2 bg-green-600 text-white rounded-lg text-xs font-medium hover:bg-green-700 transition-colors"
+                        >
+                            Approve & Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

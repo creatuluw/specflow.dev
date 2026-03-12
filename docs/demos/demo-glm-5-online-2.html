@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Minimal Demo</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                background-color: #ffffff;
+                color: #18181b;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+
+            /* Minimalist Top Progress Bar */
+            #progress-bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 2px;
+                background: #18181b;
+                width: 0%;
+                z-index: 9999;
+                transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            /* Cursor */
+            #cursor {
+                position: fixed;
+                width: 20px;
+                height: 20px;
+                pointer-events: none;
+                z-index: 10000;
+                transition:
+                    left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                    top 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.9);
+            }
+
+            /* Animations */
+            .fade-in {
+                animation: fadeIn 0.8s ease forwards;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* UI Elements */
+            .minimal-input {
+                border-bottom: 2px solid #e4e4e7;
+                background: transparent;
+                transition: border-color 0.3s ease;
+            }
+            .minimal-input:focus {
+                outline: none;
+                border-color: #18181b;
+            }
+
+            .minimal-btn {
+                transition: all 0.2s ease;
+            }
+            .minimal-btn:hover {
+                background: #18181b;
+                color: white;
+            }
+
+            .option-text {
+                position: relative;
+                cursor: pointer;
+                padding: 4px 0;
+                opacity: 0.5;
+                transition: opacity 0.2s;
+            }
+            .option-text::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 0;
+                height: 1px;
+                background: #18181b;
+                transition: width 0.3s ease;
+            }
+            .option-text:hover {
+                opacity: 1;
+            }
+            .option-text.selected {
+                opacity: 1;
+                font-weight: 700;
+            }
+            .option-text.selected::after {
+                width: 100%;
+            }
+
+            .check-visual {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                border: 1px solid #d4d4d8;
+                transition: all 0.3s ease;
+                display: inline-block;
+            }
+            .check-visual.done {
+                border-color: #18181b;
+                background: #18181b;
+            }
+
+            .log-entry {
+                font-size: 11px;
+                color: #a1a1aa;
+                letter-spacing: 0.02em;
+            }
+
+            .code-window {
+                background: #fafafa;
+                border-radius: 12px;
+            }
+
+            /* TDD Phases */
+            .phase-indicator {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #e4e4e7;
+                transition: all 0.3s;
+            }
+            .phase-indicator.active {
+                background: #18181b;
+                transform: scale(1.5);
+            }
+            .phase-indicator.done {
+                background: #10b981;
+            }
+
+            /* Controls */
+            .demo-controls {
+                position: fixed;
+                bottom: 40px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 8px;
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(10px);
+                padding: 8px;
+                border-radius: 50px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                border: 1px solid #f4f4f5;
+            }
+
+            .status-badge {
+                position: fixed;
+                top: 40px;
+                right: 40px;
+                font-size: 11px;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                color: #a1a1aa;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                z-index: 100;
+            }
+            .status-dot {
+                width: 6px;
+                height: 6px;
+                background: #10b981;
+                border-radius: 50%;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen overflow-hidden">
+        <!-- Minimal Progress Bar -->
+        <div id="progress-bar"></div>
+
+        <!-- Cursor -->
+        <div id="cursor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M4 4L10.5 20L13 13L20 10.5L4 4Z"
+                    fill="#18181B"
+                    stroke="white"
+                    stroke-width="1.5"
+                />
+            </svg>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="status-badge">
+            <span id="status-text">Ready</span>
+            <div class="status-dot"></div>
+        </div>
+
+        <!-- Demo Controls -->
+        <div class="demo-controls">
+            <button
+                id="restart-btn"
+                class="px-4 py-2 rounded-full text-xs font-medium hover:bg-zinc-100 transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:restart"></span> Restart
+            </button>
+            <button
+                id="pause-btn"
+                class="px-4 py-2 bg-zinc-900 text-white rounded-full text-xs font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+            <select
+                id="speed-select"
+                class="px-4 py-2 bg-transparent rounded-full text-xs font-medium border-none outline-none cursor-pointer"
+            >
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+            </select>
+        </div>
+
+        <!-- Main App Container -->
+        <div
+            id="app-container"
+            class="h-screen flex flex-col justify-center items-center relative"
+        >
+            <!-- Start View -->
+            <div id="start-view" class="w-full max-w-xl px-6 text-center">
+                <h1 class="text-5xl font-bold mb-4 tracking-tight fade-in">
+                    Start Fresh
+                </h1>
+                <p
+                    class="text-zinc-400 mb-12 fade-in"
+                    style="animation-delay: 0.1s"
+                >
+                    What are we building today?
+                </p>
+
+                <div class="relative fade-in" style="animation-delay: 0.2s">
+                    <input
+                        type="text"
+                        id="spec-input"
+                        class="w-full text-xl py-4 minimal-input text-center placeholder-zinc-300"
+                        placeholder="Type a feature..."
+                        readonly
+                    />
+                    <div class="mt-8">
+                        <button
+                            id="start-btn"
+                            class="minimal-btn px-8 py-3 border border-zinc-200 rounded-full text-sm font-medium"
+                        >
+                            Begin Workflow
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow View -->
+            <div
+                id="workflow-view"
+                class="hidden w-full h-full flex flex-col pt-32 pb-20"
+            >
+                <div class="flex-1 overflow-auto flex flex-col items-center">
+                    <!-- Clarify Content -->
+                    <div
+                        id="clarify-content"
+                        class="hidden w-full max-w-2xl px-6"
+                    >
+                        <div class="mb-16 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Requirements
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Select preferences below
+                            </p>
+                        </div>
+
+                        <div id="requirements-list" class="space-y-12">
+                            <!-- Question 1 -->
+                            <div class="req-block" data-req="1">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="check-visual"></span>
+                                    <h3 class="text-lg font-medium">
+                                        Authentication Methods
+                                    </h3>
+                                </div>
+                                <div
+                                    class="flex flex-wrap gap-6 pl-6"
+                                    id="auth-options"
+                                >
+                                    <span class="option-text" data-value="oauth"
+                                        >OAuth Providers</span
+                                    >
+                                    <span
+                                        class="option-text"
+                                        data-value="password"
+                                        >Email/Password</span
+                                    >
+                                    <span class="option-text" data-value="mfa"
+                                        >Multi-factor Auth</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Question 2 -->
+                            <div class="req-block" data-req="2">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="check-visual"></span>
+                                    <h3 class="text-lg font-medium">
+                                        Password Reset
+                                    </h3>
+                                </div>
+                                <div
+                                    class="flex flex-wrap gap-6 pl-6"
+                                    id="reset-options"
+                                >
+                                    <span class="option-text" data-value="yes"
+                                        >Via Email</span
+                                    >
+                                    <span class="option-text" data-value="no"
+                                        >No Reset</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Question 3 -->
+                            <div class="req-block" data-req="3">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="check-visual"></span>
+                                    <h3 class="text-lg font-medium">
+                                        Session Duration
+                                    </h3>
+                                </div>
+                                <div
+                                    class="flex flex-wrap gap-6 pl-6"
+                                    id="session-options"
+                                >
+                                    <span class="option-text" data-value="24h"
+                                        >24 Hours</span
+                                    >
+                                    <span
+                                        class="option-text"
+                                        data-value="persistent"
+                                        >Persistent</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-16 text-center">
+                            <button
+                                id="complete-clarify-btn"
+                                class="minimal-btn px-8 py-3 border border-zinc-200 rounded-full text-sm font-medium opacity-30 cursor-not-allowed"
+                                disabled
+                            >
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Store Content -->
+                    <div
+                        id="store-content"
+                        class="hidden w-full max-w-2xl px-6"
+                    >
+                        <div class="mb-12 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Specification
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Generating document...
+                            </p>
+                        </div>
+                        <div class="code-window p-8 border border-zinc-100">
+                            <div
+                                id="spec-content"
+                                class="font-mono text-sm text-zinc-700 leading-relaxed whitespace-pre-wrap"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <!-- Execute Content -->
+                    <div
+                        id="execute-content"
+                        class="hidden w-full max-w-3xl px-6"
+                    >
+                        <div class="mb-12 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Implementation
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Test Driven Development
+                            </p>
+                        </div>
+
+                        <div class="flex justify-center gap-8 mb-10">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="phase-indicator"
+                                    data-phase="red"
+                                ></div>
+                                <span class="text-xs font-medium text-zinc-400"
+                                    >RED</span
+                                >
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="phase-indicator"
+                                    data-phase="green"
+                                ></div>
+                                <span class="text-xs font-medium text-zinc-400"
+                                    >GREEN</span
+                                >
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="phase-indicator"
+                                    data-phase="refactor"
+                                ></div>
+                                <span class="text-xs font-medium text-zinc-400"
+                                    >REFACTOR</span
+                                >
+                            </div>
+                        </div>
+
+                        <div
+                            class="code-window p-6 border border-zinc-100 min-h-[200px]"
+                        >
+                            <div
+                                id="code-editor"
+                                class="font-mono text-xs text-zinc-700"
+                            ></div>
+                        </div>
+                        <div
+                            id="test-output"
+                            class="mt-4 text-center text-xs text-zinc-400"
+                        ></div>
+                    </div>
+
+                    <!-- Commit Content -->
+                    <div
+                        id="commit-content"
+                        class="hidden w-full max-w-xl px-6"
+                    >
+                        <div class="mb-12 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Commit
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Version control steps
+                            </p>
+                        </div>
+
+                        <div class="space-y-6 text-center">
+                            <div>
+                                <div class="text-xs text-zinc-400 mb-2">
+                                    Branch
+                                </div>
+                                <div
+                                    id="branch-status"
+                                    class="font-mono text-lg text-zinc-300"
+                                >
+                                    feature/auth
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-zinc-400 mb-2">
+                                    Commit Message
+                                </div>
+                                <div
+                                    id="commit-status"
+                                    class="font-mono text-lg text-zinc-300"
+                                >
+                                    feat: add auth
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-zinc-400 mb-2">
+                                    Remote
+                                </div>
+                                <div
+                                    id="push-status"
+                                    class="font-mono text-lg text-zinc-300"
+                                >
+                                    origin
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PR Content -->
+                    <div id="pr-content" class="hidden w-full max-w-xl px-6">
+                        <div class="mb-12 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Pull Request
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Ready for review
+                            </p>
+                        </div>
+
+                        <div class="text-center">
+                            <div
+                                id="reviewers-list"
+                                class="flex justify-center gap-4 mb-8"
+                            >
+                                <div
+                                    class="w-8 h-8 bg-zinc-100 rounded-full flex items-center justify-center text-xs"
+                                >
+                                    JD
+                                </div>
+                                <div
+                                    class="w-8 h-8 bg-zinc-100 rounded-full flex items-center justify-center text-xs"
+                                >
+                                    AM
+                                </div>
+                            </div>
+                            <div id="pr-status" class="text-sm text-zinc-500">
+                                Waiting for approval...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review Content -->
+                    <div
+                        id="review-content"
+                        class="hidden w-full max-w-xl px-6"
+                    >
+                        <div class="mb-12 text-center">
+                            <h2 class="text-3xl font-semibold tracking-tight">
+                                Review
+                            </h2>
+                            <p class="text-zinc-400 text-sm mt-2">
+                                Final checks
+                            </p>
+                        </div>
+
+                        <div
+                            class="flex justify-center gap-8 mb-10"
+                            id="ci-checks"
+                        >
+                            <div
+                                class="flex flex-col items-center gap-2"
+                                data-check="lint"
+                            >
+                                <div
+                                    class="w-4 h-4 rounded-full border border-zinc-200 transition-all"
+                                ></div>
+                                <span class="text-xs text-zinc-400">Lint</span>
+                            </div>
+                            <div
+                                class="flex flex-col items-center gap-2"
+                                data-check="unit"
+                            >
+                                <div
+                                    class="w-4 h-4 rounded-full border border-zinc-200 transition-all"
+                                ></div>
+                                <span class="text-xs text-zinc-400">Unit</span>
+                            </div>
+                            <div
+                                class="flex flex-col items-center gap-2"
+                                data-check="integration"
+                            >
+                                <div
+                                    class="w-4 h-4 rounded-full border border-zinc-200 transition-all"
+                                ></div>
+                                <span class="text-xs text-zinc-400"
+                                    >Integration</span
+                                >
+                            </div>
+                        </div>
+
+                        <div
+                            id="merge-section"
+                            class="hidden text-center mt-12"
+                        >
+                            <button
+                                id="merge-btn"
+                                class="minimal-btn px-8 py-3 bg-zinc-900 text-white rounded-full text-sm font-medium hover:bg-zinc-700 transition-colors"
+                            >
+                                Merge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log (Minimal Footer) -->
+                <div
+                    class="fixed bottom-24 left-0 w-full px-8 pointer-events-none"
+                >
+                    <div
+                        id="activity-log"
+                        class="flex justify-center gap-6 text-xs text-zinc-400"
+                    ></div>
+                </div>
+            </div>
+
+            <!-- Complete View -->
+            <div
+                id="complete-view"
+                class="hidden w-full max-w-xl px-6 text-center"
+            >
+                <div
+                    class="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-8 fade-in"
+                >
+                    <span
+                        class="iconify text-2xl text-white"
+                        data-icon="mdi:check"
+                    ></span>
+                </div>
+                <h2
+                    class="text-5xl font-bold mb-4 tracking-tight fade-in"
+                    style="animation-delay: 0.1s"
+                >
+                    Done
+                </h2>
+                <p
+                    class="text-zinc-400 mb-12 fade-in"
+                    style="animation-delay: 0.2s"
+                >
+                    Spec successfully merged.
+                </p>
+
+                <button
+                    id="new-spec-btn"
+                    class="minimal-btn px-8 py-3 border border-zinc-200 rounded-full text-sm font-medium fade-in"
+                    style="animation-delay: 0.3s"
+                >
+                    Start New
+                </button>
+            </div>
+        </div>
+
+        <script>
+            const cursor = document.getElementById("cursor");
+            const specInput = document.getElementById("spec-input");
+            const startBtn = document.getElementById("start-btn");
+            const restartBtn = document.getElementById("restart-btn");
+            const pauseBtn = document.getElementById("pause-btn");
+            const pauseText = document.getElementById("pause-text");
+            const speedSelect = document.getElementById("speed-select");
+            const progressBar = document.getElementById("progress-bar");
+            const statusText = document.getElementById("status-text");
+            const activityLog = document.getElementById("activity-log");
+
+            let isPaused = false;
+            let speed = 1;
+            let animationTimeout = null;
+
+            function moveCursor(x, y) {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            }
+
+            function clickAt(x, y, callback) {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (callback) callback();
+                    }, 100);
+                }, 300 / speed);
+            }
+
+            function typeText(element, text, callback) {
+                let i = 0;
+                element.value = "";
+                function type() {
+                    if (isPaused) {
+                        animationTimeout = setTimeout(type, 50);
+                        return;
+                    }
+                    if (i < text.length) {
+                        element.value += text.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(type, 40 / speed);
+                    } else if (callback) callback();
+                }
+                type();
+            }
+
+            function wait(ms, callback) {
+                animationTimeout = setTimeout(() => {
+                    if (!isPaused && callback) callback();
+                }, ms / speed);
+            }
+
+            function updateProgress(percent) {
+                progressBar.style.width = percent + "%";
+            }
+
+            function showView(viewId) {
+                document
+                    .querySelectorAll("#app-container > div")
+                    .forEach((v) => v.classList.add("hidden"));
+                document.getElementById(viewId).classList.remove("hidden");
+            }
+
+            function showContent(contentId) {
+                document
+                    .querySelectorAll("#workflow-view > div > div")
+                    .forEach((c) => c.classList.add("hidden"));
+                const content = document.getElementById(contentId);
+                if (content) {
+                    content.classList.remove("hidden");
+                    content.classList.add("fade-in");
+                }
+            }
+
+            function addActivityLog(message) {
+                const log = document.createElement("span");
+                log.className = "log-entry fade-in";
+                log.textContent = message;
+                activityLog.appendChild(log);
+                setTimeout(() => {
+                    log.style.opacity = 0.3;
+                }, 2000);
+            }
+
+            function setStatus(text) {
+                statusText.textContent = text;
+            }
+
+            function runDemo() {
+                updateProgress(0);
+                setStatus("Ready");
+                showView("start-view");
+                specInput.value = "";
+                activityLog.innerHTML = "";
+
+                // Reset UI elements
+                document
+                    .querySelectorAll(".check-visual")
+                    .forEach((el) => el.classList.remove("done"));
+                document
+                    .querySelectorAll(".option-text")
+                    .forEach((el) => el.classList.remove("selected"));
+                document.getElementById("complete-clarify-btn").disabled = true;
+                document
+                    .getElementById("complete-clarify-btn")
+                    .classList.add("opacity-30", "cursor-not-allowed");
+
+                document
+                    .getElementById("branch-status")
+                    .classList.remove("text-zinc-900");
+                document
+                    .getElementById("branch-status")
+                    .classList.add("text-zinc-300");
+                document
+                    .getElementById("commit-status")
+                    .classList.remove("text-zinc-900");
+                document
+                    .getElementById("commit-status")
+                    .classList.add("text-zinc-300");
+                document
+                    .getElementById("push-status")
+                    .classList.remove("text-zinc-900");
+                document
+                    .getElementById("push-status")
+                    .classList.add("text-zinc-300");
+
+                document.querySelectorAll(".phase-indicator").forEach((p) => {
+                    p.classList.remove("active", "done");
+                });
+
+                document
+                    .querySelectorAll("#ci-checks > div > div:first-child")
+                    .forEach((c) => {
+                        c.classList.remove("bg-green-500", "border-green-500");
+                    });
+
+                document
+                    .getElementById("merge-section")
+                    .classList.add("hidden");
+                document.getElementById("test-output").textContent = "";
+
+                moveCursor(window.innerWidth / 2, window.innerHeight / 2);
+
+                wait(600, () => {
+                    const inputRect = specInput.getBoundingClientRect();
+                    clickAt(
+                        inputRect.left + inputRect.width / 2,
+                        inputRect.top + inputRect.height / 2,
+                        () => {
+                            typeText(
+                                specInput,
+                                "Add user authentication",
+                                () => {
+                                    wait(400, () => {
+                                        const btnRect =
+                                            startBtn.getBoundingClientRect();
+                                        clickAt(
+                                            btnRect.left + btnRect.width / 2,
+                                            btnRect.top + btnRect.height / 2,
+                                            () => {
+                                                startWorkflow();
+                                            },
+                                        );
+                                    });
+                                },
+                            );
+                        },
+                    );
+                });
+            }
+
+            function startWorkflow() {
+                showView("workflow-view");
+                addActivityLog("Workflow started");
+                setStatus("Step 1/6");
+                updateProgress(5);
+                wait(500, () => runClarify());
+            }
+
+            function runClarify() {
+                showContent("clarify-content");
+                updateProgress(10);
+
+                // Select Auth
+                wait(800, () => {
+                    const authOpt = document.querySelector(
+                        '#auth-options [data-value="oauth"]',
+                    );
+                    const rect = authOpt.getBoundingClientRect();
+                    clickAt(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        () => {
+                            authOpt.classList.add("selected");
+                            document
+                                .querySelector('[data-req="1"] .check-visual')
+                                .classList.add("done");
+                            addActivityLog("Method: OAuth");
+
+                            // Select Reset
+                            wait(400, () => {
+                                const resetOpt = document.querySelector(
+                                    '#reset-options [data-value="yes"]',
+                                );
+                                const rect2 = resetOpt.getBoundingClientRect();
+                                clickAt(
+                                    rect2.left + rect2.width / 2,
+                                    rect2.top + rect2.height / 2,
+                                    () => {
+                                        resetOpt.classList.add("selected");
+                                        document
+                                            .querySelector(
+                                                '[data-req="2"] .check-visual',
+                                            )
+                                            .classList.add("done");
+                                        addActivityLog("Reset: Email");
+
+                                        // Select Session
+                                        wait(400, () => {
+                                            const sessOpt =
+                                                document.querySelector(
+                                                    '#session-options [data-value="24h"]',
+                                                );
+                                            const rect3 =
+                                                sessOpt.getBoundingClientRect();
+                                            clickAt(
+                                                rect3.left + rect3.width / 2,
+                                                rect3.top + rect3.height / 2,
+                                                () => {
+                                                    sessOpt.classList.add(
+                                                        "selected",
+                                                    );
+                                                    document
+                                                        .querySelector(
+                                                            '[data-req="3"] .check-visual',
+                                                        )
+                                                        .classList.add("done");
+                                                    addActivityLog(
+                                                        "Session: 24h",
+                                                    );
+
+                                                    // Enable button
+                                                    const btn =
+                                                        document.getElementById(
+                                                            "complete-clarify-btn",
+                                                        );
+                                                    btn.disabled = false;
+                                                    btn.classList.remove(
+                                                        "opacity-30",
+                                                        "cursor-not-allowed",
+                                                    );
+
+                                                    wait(600, () => {
+                                                        const btnRect =
+                                                            btn.getBoundingClientRect();
+                                                        clickAt(
+                                                            btnRect.left +
+                                                                btnRect.width /
+                                                                    2,
+                                                            btnRect.top +
+                                                                btnRect.height /
+                                                                    2,
+                                                            () => {
+                                                                runStore();
+                                                            },
+                                                        );
+                                                    });
+                                                },
+                                            );
+                                        });
+                                    },
+                                );
+                            });
+                        },
+                    );
+                });
+            }
+
+            function runStore() {
+                showContent("store-content");
+                setStatus("Step 2/6");
+                updateProgress(30);
+                addActivityLog("Spec generated");
+
+                const content = `# Auth Specification
+Status: Draft
+
+Requirements:
+- OAuth 2.0 Integration
+- Password Reset Flow
+- 24h Session Expiry
+
+Notes:
+- Use JWT tokens
+- Secure storage required`;
+
+                const el = document.getElementById("spec-content");
+                el.textContent = "";
+                let i = 0;
+                function type() {
+                    if (i < content.length) {
+                        el.textContent += content.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(type, 5 / speed);
+                    } else {
+                        wait(800, () => runExecute());
+                    }
+                }
+                type();
+            }
+
+            function runExecute() {
+                showContent("execute-content");
+                setStatus("Step 3/6");
+                updateProgress(50);
+                addActivityLog("Writing tests");
+
+                const codeEl = document.getElementById("code-editor");
+                const testOut = document.getElementById("test-output");
+                const phases = document.querySelectorAll(".phase-indicator");
+
+                // Red Phase
+                phases[0].classList.add("active");
+                codeEl.innerHTML = `<span class="text-zinc-400">// Test: Auth Login</span>
+it('should login user', async () => {
+   const res = await auth.login();
+   expect(res).toBe(true);
+});`;
+
+                wait(1500, () => {
+                    testOut.innerHTML = "FAIL: res is undefined";
+                    testOut.style.color = "#ef4444";
+                    addActivityLog("Tests failing");
+
+                    // Green Phase
+                    wait(800, () => {
+                        phases[0].classList.remove("active");
+                        phases[0].classList.add("done");
+                        phases[1].classList.add("active");
+                        addActivityLog("Implementing code");
+                        codeEl.innerHTML = `<span class="text-zinc-400">// Implementation</span>
+export const auth = {
+  login: async () => {
+    return true;
+  }
+};`;
+
+                        wait(1500, () => {
+                            testOut.innerHTML = "PASS: All tests green";
+                            testOut.style.color = "#10b981";
+                            addActivityLog("Tests passing");
+
+                            // Refactor
+                            wait(800, () => {
+                                phases[1].classList.remove("active");
+                                phases[1].classList.add("done");
+                                phases[2].classList.add("active");
+                                addActivityLog("Refactoring");
+                                wait(600, () => {
+                                    phases[2].classList.remove("active");
+                                    phases[2].classList.add("done");
+                                    wait(500, () => runCommit());
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            function runCommit() {
+                showContent("commit-content");
+                setStatus("Step 4/6");
+                updateProgress(70);
+                addActivityLog("Committing changes");
+
+                const branch = document.getElementById("branch-status");
+                const commit = document.getElementById("commit-status");
+                const push = document.getElementById("push-status");
+
+                // Fix applied here: proper class toggling
+                branch.classList.remove("text-zinc-300");
+                branch.classList.add("text-zinc-900");
+
+                wait(600, () => {
+                    commit.classList.remove("text-zinc-300");
+                    commit.classList.add("text-zinc-900");
+                    wait(600, () => {
+                        push.classList.remove("text-zinc-300");
+                        push.classList.add("text-zinc-900");
+                        wait(800, () => runPR());
+                    });
+                });
+            }
+
+            function runPR() {
+                showContent("pr-content");
+                setStatus("Step 5/6");
+                updateProgress(85);
+                addActivityLog("PR created");
+
+                const prStatus = document.getElementById("pr-status");
+                wait(1000, () => {
+                    prStatus.textContent = "Approved by @admin";
+                    prStatus.style.color = "#10b981";
+                    addActivityLog("PR approved");
+                    wait(800, () => runReview());
+                });
+            }
+
+            function runReview() {
+                showContent("review-content");
+                setStatus("Step 6/6");
+                updateProgress(90);
+                addActivityLog("Running CI");
+
+                const checks = document.querySelectorAll(
+                    "#ci-checks > div > div:first-child",
+                );
+
+                wait(800, () => {
+                    checks[0].classList.add("bg-green-500", "border-green-500");
+                    addActivityLog("Lint OK");
+                    wait(600, () => {
+                        checks[1].classList.add(
+                            "bg-green-500",
+                            "border-green-500",
+                        );
+                        addActivityLog("Unit OK");
+                        wait(600, () => {
+                            checks[2].classList.add(
+                                "bg-green-500",
+                                "border-green-500",
+                            );
+                            addActivityLog("Integration OK");
+                            document
+                                .getElementById("merge-section")
+                                .classList.remove("hidden");
+
+                            wait(800, () => {
+                                const mergeBtn =
+                                    document.getElementById("merge-btn");
+                                const rect = mergeBtn.getBoundingClientRect();
+                                clickAt(
+                                    rect.left + rect.width / 2,
+                                    rect.top + rect.height / 2,
+                                    () => {
+                                        complete();
+                                    },
+                                );
+                            });
+                        });
+                    });
+                });
+            }
+
+            function complete() {
+                updateProgress(100);
+                setStatus("Done");
+                showView("complete-view");
+                addActivityLog("Merged to main");
+            }
+
+            restartBtn.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            pauseBtn.addEventListener("click", () => {
+                isPaused = !isPaused;
+                pauseText.textContent = isPaused ? "Resume" : "Pause";
+            });
+
+            speedSelect.addEventListener("change", (e) => {
+                speed = parseFloat(e.target.value);
+            });
+
+            document
+                .getElementById("new-spec-btn")
+                ?.addEventListener("click", () => {
+                    runDemo();
+                });
+
+            // Initialize
+            runDemo();
+        </script>
+    </body>
+</html>

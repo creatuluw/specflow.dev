@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Studio Mode</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+
+            /* Layouts */
+            .overview-layer {
+                position: absolute;
+                inset: 0;
+                transition: filter 0.5s ease;
+            }
+            .studio-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(12px);
+                z-index: 50;
+                transform: translateY(100%);
+                transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+                display: flex;
+                flex-direction: column;
+            }
+            .studio-overlay.open {
+                transform: translateY(0);
+            }
+
+            /* Components */
+            #cursor {
+                position: fixed;
+                width: 20px;
+                height: 20px;
+                pointer-events: none;
+                z-index: 10000;
+                transition:
+                    left 0.3s ease,
+                    top 0.3s ease;
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.9);
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .typing-cursor::after {
+                content: "|";
+                animation: blink 0.8s infinite;
+                color: #18181b;
+            }
+            @keyframes blink {
+                0%,
+                50% {
+                    opacity: 1;
+                }
+                51%,
+                100% {
+                    opacity: 0;
+                }
+            }
+
+            .progress-bar-studio {
+                height: 2px;
+                background: #e4e4e7;
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+            }
+            .progress-bar-studio-fill {
+                height: 100%;
+                background: #18181b;
+                width: 0%;
+                transition: width 0.4s ease;
+            }
+
+            .spec-card-grid {
+                transition: all 0.3s ease;
+            }
+            .spec-card-grid:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            }
+
+            .chat-bubble-agent {
+                background: #f4f4f5;
+                border-radius: 16px 16px 16px 4px;
+            }
+            .chat-bubble-user {
+                background: #18181b;
+                color: white;
+                border-radius: 16px 16px 4px 16px;
+            }
+
+            .demo-controls {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 12px;
+                background: white;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+                border: 1px solid #e4e4e7;
+            }
+            .demo-badge {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                background: #18181b;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+        </style>
+    </head>
+    <body class="bg-zinc-50 text-zinc-900 min-h-screen overflow-hidden">
+        <div id="cursor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M4 4L10.5 20L13 13L20 10.5L4 4Z"
+                    fill="#18181B"
+                    stroke="white"
+                    stroke-width="1.5"
+                />
+            </svg>
+        </div>
+
+        <div class="demo-badge">
+            <span>Studio Mode</span>
+            <div class="flex gap-1" id="step-dots">
+                <div
+                    class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"
+                ></div>
+                <div
+                    class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"
+                ></div>
+                <div
+                    class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"
+                ></div>
+                <div
+                    class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"
+                ></div>
+                <div
+                    class="w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all"
+                ></div>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <button
+                id="restart-btn"
+                class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:restart"></span> Restart
+            </button>
+            <button
+                id="pause-btn"
+                class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+        </div>
+
+        <!-- LAYER 1: PROJECT OVERVIEW -->
+        <div id="overview-layer" class="overview-layer p-8 pt-12 overflow-auto">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex justify-between items-center mb-10">
+                    <div>
+                        <h1 class="text-4xl font-bold tracking-tight">
+                            Project Dashboard
+                        </h1>
+                        <p class="text-zinc-500 mt-1">
+                            All systems operational.
+                        </p>
+                    </div>
+                    <button
+                        id="new-spec-trigger"
+                        class="px-5 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-all hover:scale-105 flex items-center gap-2 shadow-lg"
+                    >
+                        <span class="iconify" data-icon="mdi:plus"></span>
+                        Create New Spec
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-6 mb-10">
+                    <div
+                        class="bg-white p-6 rounded-2xl border border-zinc-200"
+                    >
+                        <div
+                            class="text-xs text-zinc-400 uppercase tracking-wider mb-2"
+                        >
+                            Active Specs
+                        </div>
+                        <div class="text-3xl font-bold">3</div>
+                    </div>
+                    <div
+                        class="bg-white p-6 rounded-2xl border border-zinc-200"
+                    >
+                        <div
+                            class="text-xs text-zinc-400 uppercase tracking-wider mb-2"
+                        >
+                            Open Tasks
+                        </div>
+                        <div class="text-3xl font-bold">12</div>
+                    </div>
+                    <div
+                        class="bg-white p-6 rounded-2xl border border-zinc-200"
+                    >
+                        <div
+                            class="text-xs text-zinc-400 uppercase tracking-wider mb-2"
+                        >
+                            Completion
+                        </div>
+                        <div class="text-3xl font-bold">64%</div>
+                    </div>
+                </div>
+
+                <!-- Spec List -->
+                <h3
+                    class="text-xs font-medium text-zinc-400 uppercase tracking-widest mb-4"
+                >
+                    Active Work
+                </h3>
+                <div id="overview-specs" class="grid grid-cols-2 gap-4">
+                    <!-- Existing Specs -->
+                    <div
+                        class="spec-card-grid bg-white p-5 rounded-2xl border border-zinc-200"
+                    >
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium"
+                                >In Progress</span
+                            >
+                            <span class="text-xs text-zinc-400">SPEC-001</span>
+                        </div>
+                        <h4 class="font-semibold mb-1">User Authentication</h4>
+                        <p class="text-xs text-zinc-500 mb-4">
+                            OAuth2 integration for secure login.
+                        </p>
+                        <div class="w-full bg-zinc-100 h-1.5 rounded-full">
+                            <div
+                                class="bg-blue-500 h-full rounded-full"
+                                style="width: 75%"
+                            ></div>
+                        </div>
+                    </div>
+                    <div
+                        class="spec-card-grid bg-white p-5 rounded-2xl border border-zinc-200"
+                    >
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium"
+                                >Review</span
+                            >
+                            <span class="text-xs text-zinc-400">SPEC-002</span>
+                        </div>
+                        <h4 class="font-semibold mb-1">Payment Gateway</h4>
+                        <p class="text-xs text-zinc-500 mb-4">
+                            Stripe API implementation.
+                        </p>
+                        <div class="w-full bg-zinc-100 h-1.5 rounded-full">
+                            <div
+                                class="bg-green-500 h-full rounded-full"
+                                style="width: 90%"
+                            ></div>
+                        </div>
+                    </div>
+                    <!-- New spec will appear here -->
+                    <div
+                        id="new-spec-slot"
+                        class="hidden spec-card-grid bg-zinc-100 border-2 border-dashed border-zinc-300 p-5 rounded-2xl opacity-0 transition-opacity duration-500"
+                    >
+                        <div class="flex items-center justify-between mb-3">
+                            <span
+                                class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs font-medium"
+                                >New</span
+                            >
+                            <span class="text-xs text-zinc-400">SPEC-003</span>
+                        </div>
+                        <h4 class="font-semibold mb-1" id="new-slot-title"></h4>
+                        <p
+                            class="text-xs text-zinc-500 mb-4"
+                            id="new-slot-desc"
+                        ></p>
+                        <div class="w-full bg-zinc-200 h-1.5 rounded-full">
+                            <div
+                                class="bg-amber-500 h-full rounded-full"
+                                style="width: 0%"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 2: CREATION STUDIO (OVERLAY) -->
+        <div id="studio-overlay" class="studio-overlay">
+            <div class="progress-bar-studio">
+                <div
+                    id="studio-progress"
+                    class="progress-bar-studio-fill"
+                ></div>
+            </div>
+
+            <div
+                class="max-w-3xl mx-auto w-full pt-16 pb-8 px-6 flex flex-col h-full relative"
+            >
+                <!-- Close Button (Visual only) -->
+                <button
+                    id="close-studio-btn"
+                    class="absolute top-6 right-6 p-2 hover:bg-zinc-100 rounded-full transition-colors"
+                >
+                    <span
+                        class="iconify text-xl text-zinc-400"
+                        data-icon="mdi:close"
+                    ></span>
+                </button>
+
+                <!-- Step 1: Define -->
+                <div
+                    id="step-define"
+                    class="step-content flex-1 flex flex-col justify-center hidden"
+                >
+                    <div class="text-center mb-12">
+                        <div
+                            class="inline-flex items-center justify-center w-16 h-16 bg-zinc-100 rounded-2xl mb-4"
+                        >
+                            <span
+                                class="iconify text-3xl text-zinc-500"
+                                data-icon="mdi-lightbulb-outline"
+                            ></span>
+                        </div>
+                        <h2 class="text-3xl font-bold">Define Your Spec</h2>
+                        <p class="text-zinc-500 mt-1">
+                            Let's start with the basics.
+                        </p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <input
+                                id="s1-title"
+                                type="text"
+                                placeholder="Feature Title"
+                                class="w-full text-2xl font-semibold bg-transparent border-b-2 border-zinc-200 focus:border-zinc-900 outline-none py-3 transition-colors"
+                                readonly
+                            />
+                        </div>
+                        <div>
+                            <textarea
+                                id="s1-desc"
+                                rows="2"
+                                placeholder="Short description..."
+                                class="w-full text-lg bg-transparent border-b-2 border-zinc-200 focus:border-zinc-900 outline-none py-3 resize-none transition-colors"
+                                readonly
+                            ></textarea>
+                        </div>
+                        <div>
+                            <div
+                                class="text-xs text-zinc-400 uppercase tracking-wider mb-3"
+                            >
+                                Acceptance Criteria
+                            </div>
+                            <div id="s1-criteria" class="space-y-2">
+                                <!-- Criteria inputs -->
+                            </div>
+                            <button
+                                id="s1-add-btn"
+                                class="mt-3 text-xs text-zinc-500 hover:text-zinc-900 transition-colors flex items-center gap-1"
+                            >
+                                <span
+                                    class="iconify"
+                                    data-icon="mdi:plus"
+                                ></span>
+                                Add Criteria
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button
+                            id="s1-next"
+                            class="px-6 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-all opacity-50 cursor-not-allowed"
+                            disabled
+                        >
+                            Start Agent Interview
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Interview -->
+                <div
+                    id="step-interview"
+                    class="step-content flex-1 flex flex-col hidden"
+                >
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold">Agent Interview</h2>
+                        <p class="text-zinc-500 text-sm">
+                            Clarifying the requirements.
+                        </p>
+                    </div>
+
+                    <div
+                        id="chat-area"
+                        class="flex-1 overflow-y-auto space-y-4 pr-2"
+                    >
+                        <!-- Chat bubbles -->
+                    </div>
+
+                    <div class="mt-4 border-t border-zinc-100 pt-4">
+                        <div class="flex gap-2">
+                            <input
+                                id="chat-input"
+                                type="text"
+                                class="flex-1 bg-zinc-100 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 ring-zinc-200"
+                                placeholder="Type answer..."
+                                readonly
+                            />
+                            <button
+                                id="chat-send-btn"
+                                class="p-2 bg-zinc-900 text-white rounded-xl hover:bg-zinc-700"
+                            >
+                                <span
+                                    class="iconify"
+                                    data-icon="mdi:send"
+                                ></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Options -->
+                <div
+                    id="step-options"
+                    class="step-content flex-1 flex flex-col hidden"
+                >
+                    <div class="text-center mb-10">
+                        <h2 class="text-2xl font-bold">Select Approach</h2>
+                        <p class="text-zinc-500 text-sm">
+                            Choose the best implementation path.
+                        </p>
+                    </div>
+
+                    <div id="options-grid" class="grid grid-cols-1 gap-4">
+                        <!-- Options -->
+                    </div>
+
+                    <button
+                        id="s3-next"
+                        class="mt-8 px-6 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-all mx-auto hidden"
+                    >
+                        Draft Specification
+                    </button>
+                </div>
+
+                <!-- Step 4: Draft -->
+                <div
+                    id="step-draft"
+                    class="step-content flex-1 flex flex-col hidden"
+                >
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold">Review Draft</h2>
+                            <p class="text-zinc-500 text-sm">
+                                Generated from your selections.
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button
+                                id="s4-rewrite"
+                                class="px-3 py-1.5 border border-zinc-200 text-zinc-600 rounded-lg text-xs hover:bg-zinc-50"
+                            >
+                                Request Rewrite
+                            </button>
+                            <button
+                                id="s4-approve"
+                                class="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs hover:bg-green-700"
+                            >
+                                Approve Draft
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex-1 bg-zinc-50 rounded-xl p-6 overflow-auto border border-zinc-200"
+                    >
+                        <div
+                            id="draft-content"
+                            class="prose prose-sm max-w-none"
+                        ></div>
+                    </div>
+
+                    <div id="rewrite-feedback" class="mt-4 hidden fade-in">
+                        <input
+                            id="rewrite-input"
+                            class="w-full px-4 py-2 border border-zinc-200 rounded-lg text-sm"
+                            placeholder="Enter feedback for rewrite..."
+                            readonly
+                        />
+                    </div>
+                </div>
+
+                <!-- Step 5: Tasks -->
+                <div
+                    id="step-tasks"
+                    class="step-content flex-1 flex flex-col hidden"
+                >
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold">Task Breakdown</h2>
+                        <p class="text-zinc-500 text-sm">
+                            Ready for submission.
+                        </p>
+                    </div>
+
+                    <div id="tasks-list" class="flex-1 space-y-3 overflow-auto">
+                        <!-- Tasks -->
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button
+                            id="s5-submit"
+                            class="px-8 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-all"
+                        >
+                            Submit to Project
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Utils
+            const cursor = document.getElementById("cursor");
+            const $ = (id) => document.getElementById(id);
+            const stepDots = document.querySelectorAll(".demo-badge .w-1\\.5");
+
+            let isPaused = false;
+            let speed = 1;
+            let animTimeout = null;
+
+            const moveCursor = (x, y) => {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            };
+            const clickAt = (x, y, cb) => {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (cb) cb();
+                    }, 100);
+                }, 300 / speed);
+            };
+            const wait = (ms, cb) =>
+                (animTimeout = setTimeout(() => {
+                    if (!isPaused && cb) cb();
+                }, ms / speed));
+            const typeText = (el, txt, cb) => {
+                let i = 0;
+                el.value = "";
+                const t = () => {
+                    if (isPaused) {
+                        animTimeout = setTimeout(t, 50);
+                        return;
+                    }
+                    if (i < txt.length) {
+                        el.value += txt[i++];
+                        animTimeout = setTimeout(t, 20 / speed);
+                    } else if (cb) cb();
+                };
+                t();
+            };
+            const setStep = (idx) => {
+                stepDots.forEach((d, i) => {
+                    d.className = `w-1.5 h-1.5 rounded-full transition-all ${i < idx ? "bg-green-500" : i === idx ? "bg-white scale-125" : "bg-zinc-600"}`;
+                });
+                $("studio-progress").style.width = `${(idx / 4) * 100}%`;
+            };
+            const showStep = (id) => {
+                document
+                    .querySelectorAll(".step-content")
+                    .forEach((el) => el.classList.add("hidden"));
+                $(id).classList.remove("hidden");
+                $(id).classList.add("fade-in");
+            };
+
+            // Logic
+            const runDemo = () => {
+                isPaused = false;
+                $("pause-text").textContent = "Pause";
+                $("studio-overlay").classList.remove("open");
+                $("new-spec-slot").classList.add("hidden");
+                $("new-spec-slot").classList.remove("opacity-100");
+                setStep(-1); // Reset dots
+
+                // 1. Overview -> Click Create
+                wait(800, () => {
+                    const btn = $("new-spec-trigger");
+                    const r = btn.getBoundingClientRect();
+                    clickAt(r.left + r.width / 2, r.top + r.height / 2, () => {
+                        $("studio-overlay").classList.add("open");
+                        runStep1();
+                    });
+                });
+            };
+
+            const runStep1 = () => {
+                showStep("step-define");
+                setStep(0);
+
+                // Type Title
+                wait(500, () => {
+                    const input = $("s1-title");
+                    const r = input.getBoundingClientRect();
+                    clickAt(r.left + 10, r.top + r.height / 2, () => {
+                        typeText(input, "Real-time Analytics Dashboard", () => {
+                            // Type Desc
+                            wait(200, () => {
+                                const desc = $("s1-desc");
+                                const r2 = desc.getBoundingClientRect();
+                                clickAt(r2.left + 10, r2.top + 10, () => {
+                                    typeText(
+                                        desc,
+                                        "Live data visualization for user metrics.",
+                                        () => {
+                                            // Add Criteria
+                                            addCriteriaLoop(0);
+                                        },
+                                    );
+                                });
+                            });
+                        });
+                    });
+                });
+            };
+
+            const addCriteriaLoop = (count) => {
+                if (count >= 2) {
+                    $("s1-next").disabled = false;
+                    $("s1-next").classList.remove(
+                        "opacity-50",
+                        "cursor-not-allowed",
+                    );
+                    const btn = $("s1-next");
+                    wait(300, () => {
+                        const r = btn.getBoundingClientRect();
+                        clickAt(
+                            r.left + r.width / 2,
+                            r.top + r.height / 2,
+                            runStep2,
+                        );
+                    });
+                    return;
+                }
+
+                const btn = $("s1-add-btn");
+                const r = btn.getBoundingClientRect();
+                clickAt(r.left + r.width / 2, r.top + r.height / 2, () => {
+                    const list = $("s1-criteria");
+                    const input = document.createElement("input");
+                    input.className =
+                        "w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-lg text-sm fade-in";
+                    input.readOnly = true;
+                    list.appendChild(input);
+
+                    const texts = [
+                        "Low latency (<200ms)",
+                        "Interactive Charts",
+                    ];
+                    wait(200, () => {
+                        typeText(input, texts[count], () => {
+                            wait(200, () => addCriteriaLoop(count + 1));
+                        });
+                    });
+                });
+            };
+
+            const runStep2 = () => {
+                showStep("step-interview");
+                setStep(1);
+
+                const addChat = (txt, type, cb) => {
+                    const area = $("chat-area");
+                    const div = document.createElement("div");
+                    div.className = `flex ${type === "user" ? "justify-end" : "justify-start"} fade-in`;
+                    div.innerHTML = `<div class="${type === "user" ? "chat-bubble-user" : "chat-bubble-agent"} px-4 py-2 max-w-xs text-sm">${txt}</div>`;
+                    area.appendChild(div);
+                    area.scrollTop = area.scrollHeight;
+                    wait(400, cb);
+                };
+
+                addChat(
+                    "Hi! For the Analytics Dashboard, what data sources should be connected?",
+                    "agent",
+                    () => {
+                        const input = $("chat-input");
+                        const r = input.getBoundingClientRect();
+                        clickAt(r.left + 10, r.top + r.height / 2, () => {
+                            typeText(
+                                input,
+                                "PostgreSQL DB and Google Analytics API.",
+                                () => {
+                                    const btn = $("chat-send-btn");
+                                    clickAt(
+                                        btn.getBoundingClientRect().left + 10,
+                                        btn.getBoundingClientRect().top + 5,
+                                        () => {
+                                            input.value = "";
+                                            addChat(
+                                                "PostgreSQL DB and Google Analytics API.",
+                                                "user",
+                                                () => {
+                                                    addChat(
+                                                        "Got it. And refresh rate preferences?",
+                                                        "agent",
+                                                        () => {
+                                                            clickAt(
+                                                                r.left + 10,
+                                                                r.top +
+                                                                    r.height /
+                                                                        2,
+                                                                () => {
+                                                                    typeText(
+                                                                        input,
+                                                                        "Every 5 seconds for live view.",
+                                                                        () => {
+                                                                            clickAt(
+                                                                                btn.getBoundingClientRect()
+                                                                                    .left +
+                                                                                    10,
+                                                                                btn.getBoundingClientRect()
+                                                                                    .top +
+                                                                                    5,
+                                                                                () => {
+                                                                                    input.value =
+                                                                                        "";
+                                                                                    addChat(
+                                                                                        "Every 5 seconds for live view.",
+                                                                                        "user",
+                                                                                        () => {
+                                                                                            addChat(
+                                                                                                "Perfect. I have enough context.",
+                                                                                                "agent",
+                                                                                                runStep3,
+                                                                                            );
+                                                                                        },
+                                                                                    );
+                                                                                },
+                                                                            );
+                                                                        },
+                                                                    );
+                                                                },
+                                                            );
+                                                        },
+                                                    );
+                                                },
+                                            );
+                                        },
+                                    );
+                                },
+                            );
+                        });
+                    },
+                );
+            };
+
+            const runStep3 = () => {
+                showStep("step-options");
+                setStep(2);
+
+                const opts = [
+                    {
+                        title: "WebSocket Stream",
+                        desc: "Persistent connection for instant updates.",
+                    },
+                    {
+                        title: "Polling with Cache",
+                        desc: "Simpler, uses Redis cache layer.",
+                    },
+                ];
+
+                const grid = $("options-grid");
+                grid.innerHTML = "";
+
+                opts.forEach((o, i) => {
+                    wait(i * 200, () => {
+                        const div = document.createElement("div");
+                        div.className =
+                            "bg-white p-5 rounded-xl border border-zinc-200 hover:border-zinc-400 cursor-pointer transition-all fade-in";
+                        div.innerHTML = `<div class="font-medium text-sm mb-1">${o.title}</div><div class="text-xs text-zinc-500">${o.desc}</div>`;
+                        grid.appendChild(div);
+                    });
+                });
+
+                // Select first option
+                wait(800, () => {
+                    const first = grid.children[0];
+                    const r = first.getBoundingClientRect();
+                    clickAt(r.left + r.width / 2, r.top + r.height / 2, () => {
+                        first.classList.add("border-zinc-900", "bg-zinc-50");
+                        $("s3-next").classList.remove("hidden");
+                        const btn = $("s3-next");
+                        const r2 = btn.getBoundingClientRect();
+                        clickAt(
+                            r2.left + r2.width / 2,
+                            r2.top + r2.height / 2,
+                            runStep4,
+                        );
+                    });
+                });
+            };
+
+            const runStep4 = () => {
+                showStep("step-draft");
+                setStep(3);
+
+                const draft = $("draft-content");
+                draft.innerHTML = "";
+                wait(200, () => {
+                    const html = `<h3>Analytics Dashboard Spec</h3><p>Implementation of real-time data visualization.</p>
+                    <ul>
+                        <li>Data Sources: PostgreSQL, Google Analytics</li>
+                        <li>Refresh Rate: 5s via WebSockets</li>
+                        <li>Criteria: <200ms latency</li>
+                    </ul>`;
+                    draft.innerHTML = html; // Instant for demo
+                    draft.classList.add("fade-in");
+                });
+
+                // Rewrite Loop
+                wait(1500, () => {
+                    const btn = $("s4-rewrite");
+                    const r = btn.getBoundingClientRect();
+                    clickAt(r.left + r.width / 2, r.top + r.height / 2, () => {
+                        $("rewrite-feedback").classList.remove("hidden");
+                        const input = $("rewrite-input");
+                        const r2 = input.getBoundingClientRect();
+                        clickAt(r2.left + 10, r2.top + r2.height / 2, () => {
+                            typeText(
+                                input,
+                                "Make the tech stack clearer.",
+                                () => {
+                                    wait(400, () => {
+                                        input.value = "";
+                                        $("rewrite-feedback").classList.add(
+                                            "hidden",
+                                        );
+                                        draft.innerHTML = `<h3>Analytics Dashboard (Revised)</h3><p><strong>Tech Stack:</strong> Next.js + Socket.io</p><p>Real-time visualization component.</p>`;
+
+                                        // Approve
+                                        wait(800, () => {
+                                            const appBtn = $("s4-approve");
+                                            const r3 =
+                                                appBtn.getBoundingClientRect();
+                                            clickAt(
+                                                r3.left + r3.width / 2,
+                                                r3.top + r3.height / 2,
+                                                runStep5,
+                                            );
+                                        });
+                                    });
+                                },
+                            );
+                        });
+                    });
+                });
+            };
+
+            const runStep5 = () => {
+                showStep("step-tasks");
+                setStep(4);
+
+                const list = $("tasks-list");
+                list.innerHTML = "";
+                const tasks = [
+                    "Setup Socket.io Server",
+                    "Create DB Connectors",
+                    "Build Chart Components",
+                    "Optimize Query Performance",
+                ];
+
+                tasks.forEach((t, i) => {
+                    wait(i * 250, () => {
+                        const div = document.createElement("div");
+                        div.className =
+                            "flex items-center gap-3 bg-zinc-50 p-3 rounded-lg border border-zinc-100 fade-in";
+                        div.innerHTML = `<div class="w-4 h-4 rounded border border-zinc-300"></div><span class="text-sm">${t}</span>`;
+                        list.appendChild(div);
+                    });
+                });
+
+                // Submit
+                wait(1500, () => {
+                    const btn = $("s5-submit");
+                    const r = btn.getBoundingClientRect();
+                    clickAt(r.left + r.width / 2, r.top + r.height / 2, () => {
+                        $("studio-overlay").classList.remove("open");
+                        // Update Overview
+                        wait(600, () => {
+                            const slot = $("new-spec-slot");
+                            slot.classList.remove("hidden");
+                            $("new-slot-title").textContent =
+                                "Real-time Analytics Dashboard";
+                            $("new-slot-desc").textContent =
+                                "Live data visualization for user metrics.";
+
+                            wait(100, () => {
+                                slot.classList.add("opacity-100");
+                                setStep(-1); // Complete
+                                // Scroll to it
+                                slot.scrollIntoView({
+                                    behavior: "smooth",
+                                    block: "center",
+                                });
+                            });
+                        });
+                    });
+                });
+            };
+
+            // Events
+            $("restart-btn").addEventListener("click", () => {
+                clearTimeout(animTimeout);
+                runDemo();
+            });
+            $("pause-btn").addEventListener("click", () => {
+                isPaused = !isPaused;
+                $("pause-text").textContent = isPaused ? "Resume" : "Pause";
+            });
+
+            runDemo();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Focused Demo</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1, h2, h3, h4, h5, h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(12px);
+            }
+            code {
+                font-family: "JetBrains Mono", "Fira Code", monospace;
+            }
+
+            #cursor {
+                position: fixed;
+                width: 20px;
+                height: 20px;
+                pointer-events: none;
+                z-index: 10000;
+                transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), top 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.9);
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .pulse-dot {
+                animation: pulseDot 1.5s ease-in-out infinite;
+            }
+            @keyframes pulseDot {
+                0%, 100% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.2); opacity: 0.7; }
+            }
+
+            .typing-cursor {
+                display: inline-block;
+                width: 2px;
+                height: 1.1em;
+                background: #18181b;
+                animation: blink 0.8s infinite;
+                vertical-align: text-bottom;
+                margin-left: 1px;
+            }
+            @keyframes blink {
+                0%, 50% { opacity: 1; }
+                51%, 100% { opacity: 0; }
+            }
+
+            .progress-ring {
+                transform: rotate(-90deg);
+            }
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.8s ease;
+            }
+
+            .demo-controls {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 12px;
+                background: white;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+                border: 1px solid #e4e4e7;
+            }
+
+            .demo-badge {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                background: linear-gradient(135deg, #6366f1, #8b5cf6);
+                color: white;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .step-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transition: all 0.3s ease;
+            }
+            .step-dot.active {
+                background: white;
+                transform: scale(1.2);
+            }
+            .step-dot.completed {
+                background: #34d399;
+            }
+
+            .focus-step {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transform: scale(0.95);
+                transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                pointer-events: none;
+            }
+            .focus-step.active {
+                opacity: 1;
+                transform: scale(1);
+                pointer-events: auto;
+            }
+
+            .option-btn {
+                transition: all 0.25s ease;
+            }
+            .option-btn:hover {
+                transform: translateY(-2px);
+            }
+            .option-btn.selected {
+                background: #18181b;
+                color: white;
+                border-color: #18181b;
+            }
+
+            .status-check {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                border: 2px solid #e4e4e7;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+            .status-check.completed {
+                background: #10b981;
+                border-color: #10b981;
+            }
+
+            .progress-line {
+                height: 2px;
+                background: #e4e4e7;
+                transition: background 0.4s ease;
+            }
+            .progress-line.completed {
+                background: #10b981;
+            }
+
+            .code-line {
+                opacity: 0;
+                transform: translateX(-8px);
+            }
+            .code-line.visible {
+                animation: codeFadeIn 0.3s ease forwards;
+            }
+            @keyframes codeFadeIn {
+                to { opacity: 1; transform: translateX(0); }
+            }
+
+            .number-counter {
+                transition: all 0.3s ease;
+            }
+
+            .floating-icon {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-8px); }
+            }
+        </style>
+    </head>
+    <body class="bg-white text-zinc-900 min-h-screen overflow-hidden">
+        <div id="cursor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4L10.5 20L13 13L20 10.5L4 4Z" fill="#18181B" stroke="white" stroke-width="1.5"/>
+            </svg>
+        </div>
+
+        <div class="demo-badge">
+            <span>Focused Demo</span>
+            <div class="flex gap-1" id="step-dots">
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <button id="restart-btn" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:restart"></span>
+                Restart
+            </button>
+            <button id="pause-btn" class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+            <select id="speed-select" class="px-4 py-2 bg-zinc-100 rounded-lg text-sm font-medium border-none outline-none cursor-pointer">
+                <option value="0.5">0.5x Speed</option>
+                <option value="1" selected>1x Speed</option>
+                <option value="1.5">1.5x Speed</option>
+                <option value="2">2x Speed</option>
+            </select>
+        </div>
+
+        <div id="app" class="h-screen flex flex-col">
+            <header class="glass-panel border-b border-zinc-100 h-16 flex-shrink-0">
+                <nav class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center">
+                            <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                        </div>
+                        <span class="font-semibold tracking-tight">specflow</span>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-zinc-500">Progress</span>
+                            <div class="relative">
+                                <svg class="w-10 h-10 progress-ring" viewBox="0 0 40 40">
+                                    <circle cx="20" cy="20" r="16" fill="none" stroke="#e4e4e7" stroke-width="3"/>
+                                    <circle id="progress-ring" cx="20" cy="20" r="16" fill="none" stroke="#18181B" stroke-width="3" stroke-dasharray="100.53" stroke-dashoffset="100.53" stroke-linecap="round" class="progress-ring-circle"/>
+                                </svg>
+                                <span id="progress-num" class="absolute inset-0 flex items-center justify-center text-xs font-medium">0%</span>
+                            </div>
+                        </div>
+                        <span id="status-badge" class="px-3 py-1 bg-zinc-100 text-zinc-600 rounded-full text-xs font-medium">Getting Started</span>
+                    </div>
+                </nav>
+            </header>
+
+            <main id="main-view" class="flex-1 relative overflow-hidden">
+                <div id="step-1" class="focus-step active">
+                    <div class="text-center max-w-lg">
+                        <div class="w-20 h-20 bg-zinc-100 rounded-2xl flex items-center justify-center mx-auto mb-6 floating-icon">
+                            <span class="iconify text-4xl text-zinc-400" data-icon="mdi:lightbulb-outline"></span>
+                        </div>
+                        <h1 class="text-3xl font-semibold mb-3">What will you build?</h1>
+                        <p class="text-zinc-500 mb-8">Start with a simple idea. We'll help you define it.</p>
+                        <div class="relative mb-6">
+                            <input type="text" id="idea-input" 
+                                class="w-full px-5 py-4 border border-zinc-200 rounded-xl text-center text-lg focus:outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-100"
+                                placeholder="Enter your feature idea..." readonly />
+                        </div>
+                        <div class="text-xs text-zinc-400 mb-3">Quick suggestions</div>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button class="option-btn suggestion-btn px-4 py-2 border border-zinc-200 rounded-lg text-sm hover:border-zinc-400" data-value="user authentication">
+                                User Authentication
+                            </button>
+                            <button class="option-btn suggestion-btn px-4 py-2 border border-zinc-200 rounded-lg text-sm hover:border-zinc-400" data-value="payment system">
+                                Payment System
+                            </button>
+                            <button class="option-btn suggestion-btn px-4 py-2 border border-zinc-200 rounded-lg text-sm hover:border-zinc-400" data-value="dashboard analytics">
+                                Dashboard Analytics
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-2" class="focus-step">
+                    <div class="max-w-md w-full">
+                        <div class="text-center mb-8">
+                            <div class="w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                <span class="iconify text-3xl text-blue-500" data-icon="mdi:format-list-checks"></span>
+                            </div>
+                            <h2 class="text-2xl font-semibold mb-2">Define Requirements</h2>
+                            <p class="text-zinc-500 text-sm">Select the components you need</p>
+                        </div>
+                        <div id="requirements-list" class="space-y-3">
+                            <div class="requirement-item p-4 border border-zinc-200 rounded-xl bg-white flex items-center gap-4 cursor-pointer hover:border-zinc-400 transition-colors" data-req="oauth">
+                                <div class="status-check">
+                                    <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">OAuth Integration</div>
+                                    <div class="text-xs text-zinc-400">Google, GitHub, Microsoft</div>
+                                </div>
+                            </div>
+                            <div class="requirement-item p-4 border border-zinc-200 rounded-xl bg-white flex items-center gap-4 cursor-pointer hover:border-zinc-400 transition-colors" data-req="password">
+                                <div class="status-check">
+                                    <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Password Auth</div>
+                                    <div class="text-xs text-zinc-400">Email/password with validation</div>
+                                </div>
+                            </div>
+                            <div class="requirement-item p-4 border border-zinc-200 rounded-xl bg-white flex items-center gap-4 cursor-pointer hover:border-zinc-400 transition-colors" data-req="2fa">
+                                <div class="status-check">
+                                    <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Two-Factor Auth</div>
+                                    <div class="text-xs text-zinc-400">TOTP-based 2FA support</div>
+                                </div>
+                            </div>
+                            <div class="requirement-item p-4 border border-zinc-200 rounded-xl bg-white flex items-center gap-4 cursor-pointer hover:border-zinc-400 transition-colors" data-req="sessions">
+                                <div class="status-check">
+                                    <span class="iconify text-white text-xs opacity-0" data-icon="mdi:check"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Session Management</div>
+                                    <div class="text-xs text-zinc-400">JWT with refresh tokens</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-3" class="focus-step">
+                    <div class="max-w-3xl w-full">
+                        <div class="text-center mb-8">
+                            <div class="w-16 h-16 bg-green-50 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                <span class="iconify text-3xl text-green-500" data-icon="mdi:code-tags"></span>
+                            </div>
+                            <h2 class="text-2xl font-semibold mb-2">Building Your Feature</h2>
+                            <p class="text-zinc-500 text-sm">Watch the implementation come together</p>
+                        </div>
+                        <div class="bg-zinc-900 rounded-xl overflow-hidden">
+                            <div class="px-4 py-3 border-b border-zinc-800 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                <span class="text-xs text-zinc-400 ml-3 font-mono">auth.service.ts</span>
+                                <span id="save-indicator" class="ml-auto text-xs text-green-400 opacity-0">Saved</span>
+                            </div>
+                            <div class="p-4 font-mono text-sm" id="code-container">
+                                <div id="code-lines" class="space-y-0.5"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-6">
+                            <div class="text-center p-4 bg-zinc-50 rounded-xl">
+                                <div id="lines-count" class="text-2xl font-bold number-counter">0</div>
+                                <div class="text-xs text-zinc-500 mt-1">Lines Written</div>
+                            </div>
+                            <div class="text-center p-4 bg-zinc-50 rounded-xl">
+                                <div id="files-count" class="text-2xl font-bold number-counter">0</div>
+                                <div class="text-xs text-zinc-500 mt-1">Files Created</div>
+                            </div>
+                            <div class="text-center p-4 bg-zinc-50 rounded-xl">
+                                <div id="tests-count" class="text-2xl font-bold number-counter">0</div>
+                                <div class="text-xs text-zinc-500 mt-1">Tests Passing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="step-4" class="focus-step">
+                    <div class="text-center max-w-md">
+                        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <span class="iconify text-5xl text-green-500" data-icon="mdi:check-circle"></span>
+                        </div>
+                        <h1 class="text-3xl font-semibold mb-3">All Done!</h1>
+                        <p class="text-zinc-500 mb-8">Your feature has been implemented and tested.</p>
+                        <div class="grid grid-cols-2 gap-4 mb-8">
+                            <div class="p-4 bg-zinc-50 rounded-xl text-center">
+                                <div class="text-2xl font-bold">98%</div>
+                                <div class="text-xs text-zinc-500 mt-1">Test Coverage</div>
+                            </div>
+                            <div class="p-4 bg-zinc-50 rounded-xl text-center">
+                                <div class="text-2xl font-bold">26</div>
+                                <div class="text-xs text-zinc-500 mt-1">Tests Passed</div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-left">
+                            <div class="flex items-center gap-3 p-3 bg-white border border-zinc-200 rounded-lg">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-green-600" data-icon="mdi:source-branch"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Branch Created</div>
+                                    <div class="text-xs text-zinc-400">feature/auth-system</div>
+                                </div>
+                                <span class="iconify text-green-500" data-icon="mdi:check"></span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white border border-zinc-200 rounded-lg">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-green-600" data-icon="mdi:test-tube"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Tests Passed</div>
+                                    <div class="text-xs text-zinc-400">All 26 tests successful</div>
+                                </div>
+                                <span class="iconify text-green-500" data-icon="mdi:check"></span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white border border-zinc-200 rounded-lg">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="iconify text-green-600" data-icon="mdi:source-pull"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium">Ready for Review</div>
+                                    <div class="text-xs text-zinc-400">PR created and ready</div>
+                                </div>
+                                <span class="iconify text-green-500" data-icon="mdi:check"></span>
+                            </div>
+                        </div>
+                        <button id="restart-flow-btn" class="mt-6 px-6 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors inline-flex items-center gap-2">
+                            <span class="iconify" data-icon="mdi:refresh"></span>
+                            Start New Project
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <script>
+            const cursor = document.getElementById("cursor");
+            const ideaInput = document.getElementById("idea-input");
+            const restartBtn = document.getElementById("restart-btn");
+            const restartFlowBtn = document.getElementById("restart-flow-btn");
+            const pauseBtn = document.getElementById("pause-btn");
+            const pauseText = document.getElementById("pause-text");
+            const speedSelect = document.getElementById("speed-select");
+            const progressRing = document.getElementById("progress-ring");
+            const progressNum = document.getElementById("progress-num");
+            const statusBadge = document.getElementById("status-badge");
+            const stepDots = document.querySelectorAll(".step-dot");
+
+            const circumference = 2 * Math.PI * 16;
+            progressRing.style.strokeDasharray = circumference;
+
+            let isPaused = false;
+            let speed = 1;
+            let currentStep = 1;
+            let animationTimeout = null;
+            const totalSteps = 4;
+
+            function updateProgress(percent) {
+                const offset = circumference - (percent / 100) * circumference;
+                progressRing.style.strokeDashoffset = offset;
+                progressNum.textContent = percent + "%";
+            }
+
+            function updateStepDots(step) {
+                stepDots.forEach((dot, i) => {
+                    dot.classList.remove("active", "completed");
+                    if (i < step - 1) dot.classList.add("completed");
+                    else if (i === step - 1) dot.classList.add("active");
+                });
+            }
+
+            function updateStatus(text) {
+                statusBadge.textContent = text;
+            }
+
+            function showStep(step) {
+                document.querySelectorAll(".focus-step").forEach((s, i) => {
+                    s.classList.remove("active");
+                    if (i + 1 === step) {
+                        setTimeout(() => s.classList.add("active"), 50);
+                    }
+                });
+                currentStep = step;
+                updateStepDots(step);
+            }
+
+            function moveCursor(x, y) {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            }
+
+            function clickAt(x, y, callback) {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (callback) callback();
+                    }, 100);
+                }, 400 / speed);
+            }
+
+            function typeText(element, text, callback) {
+                let i = 0;
+                element.value = "";
+                function type() {
+                    if (isPaused) {
+                        animationTimeout = setTimeout(type, 50);
+                        return;
+                    }
+                    if (i < text.length) {
+                        element.value += text.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(type, 45 / speed);
+                    } else if (callback) {
+                        callback();
+                    }
+                }
+                type();
+            }
+
+            function wait(ms, callback) {
+                animationTimeout = setTimeout(() => {
+                    if (!isPaused && callback) callback();
+                    else if (isPaused) {
+                        animationTimeout = setTimeout(() => wait(ms, callback), 100);
+                    }
+                }, ms / speed);
+            }
+
+            function selectRequirement(reqEl) {
+                reqEl.classList.add("border-zinc-900");
+                const check = reqEl.querySelector(".status-check");
+                check.classList.add("completed");
+                check.querySelector(".iconify").classList.remove("opacity-0");
+            }
+
+            function runDemo() {
+                currentStep = 1;
+                updateProgress(0);
+                updateStatus("Getting Started");
+                showStep(1);
+                moveCursor(window.innerWidth / 2, window.innerHeight / 2);
+
+                document.querySelectorAll(".requirement-item").forEach(el => {
+                    el.classList.remove("border-zinc-900");
+                    el.querySelector(".status-check").classList.remove("completed");
+                    el.querySelector(".iconify").classList.add("opacity-0");
+                });
+
+                document.querySelectorAll(".suggestion-btn").forEach(btn => {
+                    btn.classList.remove("selected");
+                });
+
+                ideaInput.value = "";
+                document.getElementById("lines-count").textContent = "0";
+                document.getElementById("files-count").textContent = "0";
+                document.getElementById("tests-count").textContent = "0";
+                document.getElementById("code-lines").innerHTML = "";
+                document.getElementById("save-indicator").classList.add("opacity-0");
+
+                wait(600, () => {
+                    const rect = ideaInput.getBoundingClientRect();
+                    clickAt(rect.left + 20, rect.top + rect.height / 2, () => {
+                        typeText(ideaInput, "Build secure user authentication", () => {
+                            wait(400, () => {
+                                const btn = document.querySelector(".suggestion-btn");
+                                if (btn) {
+                                    const btnRect = btn.getBoundingClientRect();
+                                    clickAt(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, () => {
+                                        btn.classList.add("selected");
+                                        wait(600, runStep2);
+                                    });
+                                }
+                            });
+                        });
+                    });
+                });
+            }
+
+            function runStep2() {
+                showStep(2);
+                updateProgress(25);
+                updateStatus("Defining Requirements");
+
+                const requirements = document.querySelectorAll(".requirement-item");
+                let i = 0;
+
+                function selectNext() {
+                    if (i >= 3) {
+                        wait(800, runStep3);
+                        return;
+                    }
+                    const req = requirements[i];
+                    const rect = req.getBoundingClientRect();
+                    clickAt(rect.left + rect.width / 2, rect.top + rect.height / 2, () => {
+                        selectRequirement(req);
+                        i++;
+                        wait(500, selectNext);
+                    });
+                }
+
+                wait(800, selectNext);
+            }
+
+            function runStep3() {
+                showStep(3);
+                updateProgress(50);
+                updateStatus("Building Feature");
+
+                const codeLines = [
+                    { text: '<span class="text-purple-400">export class</span> <span class="text-yellow-300">AuthService</span> {', indent: 0 },
+                    { text: '  <span class="text-purple-400">async</span> <span class="text-blue-300">authenticate</span>(credentials) {', indent: 2 },
+                    { text: '    <span class="text-gray-500">// Validate user credentials</span>', indent: 4 },
+                    { text: '    <span class="text-purple-400">const</span> user = <span class="text-purple-400">await</span> <span class="text-blue-300">this</span>.validate(credentials);', indent: 4 },
+                    { text: '    <span class="text-purple-400">return</span> { token: <span class="text-blue-300">this</span>.generateToken(user) };', indent: 4 },
+                    { text: '  }', indent: 2 },
+                    { text: '', indent: 0 },
+                    { text: '  <span class="text-purple-400">async</span> <span class="text-blue-300">validateOAuth</span>(provider) {', indent: 2 },
+                    { text: '    <span class="text-purple-400">return await</span> providers[provider].authenticate();', indent: 4 },
+                    { text: '  }', indent: 2 },
+                    { text: '', indent: 0 },
+                    { text: '  <span class="text-purple-400">async</span> <span class="text-blue-300">setup2FA</span>(userId) {', indent: 2 },
+                    { text: '    <span class="text-purple-400">const</span> secret = <span class="text-blue-300">totp</span>.generateSecret();', indent: 4 },
+                    { text: '    <span class="text-purple-400">await</span> <span class="text-blue-300">this</span>.storeSecret(userId, secret);', indent: 4 },
+                    { text: '    <span class="text-purple-400">return</span> secret.qrCode;', indent: 4 },
+                    { text: '  }', indent: 2 },
+                    { text: '}', indent: 0 },
+                ];
+
+                const codeContainer = document.getElementById("code-lines");
+                let lineIndex = 0;
+                let linesWritten = 0;
+                let filesCreated = 0;
+                let testsPassing = 0;
+
+                function addCodeLine() {
+                    if (lineIndex >= codeLines.length) {
+                        document.getElementById("save-indicator").classList.remove("opacity-0");
+                        wait(800, runStep4);
+                        return;
+                    }
+
+                    const line = codeLines[lineIndex];
+                    const div = document.createElement("div");
+                    div.className = "code-line";
+                    div.style.paddingLeft = line.indent * 4 + "px";
+                    div.innerHTML = line.text;
+                    codeContainer.appendChild(div);
+
+                    setTimeout(() => div.classList.add("visible"), 10);
+
+                    linesWritten++;
+                    document.getElementById("lines-count").textContent = linesWritten;
+
+                    if (linesWritten % 5 === 0) {
+                        filesCreated = Math.floor(linesWritten / 5);
+                        document.getElementById("files-count").textContent = filesCreated;
+                    }
+
+                    if (linesWritten % 2 === 0) {
+                        testsPassing++;
+                        document.getElementById("tests-count").textContent = testsPassing;
+                    }
+
+                    lineIndex++;
+                    wait(100, addCodeLine);
+                }
+
+                wait(600, addCodeLine);
+            }
+
+            function runStep4() {
+                showStep(4);
+                updateProgress(100);
+                updateStatus("Complete");
+            }
+
+            restartBtn.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            restartFlowBtn?.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            pauseBtn.addEventListener("click", () => {
+                isPaused = !isPaused;
+                pauseText.textContent = isPaused ? "Resume" : "Pause";
+            });
+
+            speedSelect.addEventListener("change", (e) => {
+                speed = parseFloat(e.target.value);
+            });
+
+            runDemo();
+        </script>
+    </body>
+</html>

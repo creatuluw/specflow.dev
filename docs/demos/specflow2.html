@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Canvas Mode</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(12px);
+            }
+
+            #cursor {
+                position: fixed;
+                width: 20px;
+                height: 20px;
+                pointer-events: none;
+                z-index: 10000;
+                transition:
+                    left 0.3s ease,
+                    top 0.3s ease;
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.9);
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .slide-in-up {
+                animation: slideInUp 0.4s ease forwards;
+            }
+            @keyframes slideInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .typing-cursor {
+                display: inline-block;
+                width: 2px;
+                height: 1.1em;
+                background: #18181b;
+                animation: blink 0.8s infinite;
+                vertical-align: text-bottom;
+                margin-left: 1px;
+            }
+            @keyframes blink {
+                0%,
+                50% {
+                    opacity: 1;
+                }
+                51%,
+                100% {
+                    opacity: 0;
+                }
+            }
+
+            .progress-ring {
+                transform: rotate(-90deg);
+            }
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.8s ease;
+            }
+
+            .demo-controls {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 12px;
+                background: white;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+                border: 1px solid #e4e4e7;
+            }
+            .demo-badge {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                background: #18181b;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .step-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transition: all 0.3s ease;
+            }
+            .step-dot.active {
+                background: white;
+                transform: scale(1.2);
+            }
+            .step-dot.completed {
+                background: #34d399;
+            }
+
+            /* Layout Specifics */
+            .split-view {
+                display: grid;
+                grid-template-columns: 1fr 400px;
+                height: 100%;
+            }
+            .canvas-view {
+                background: #ffffff;
+                border-right: 1px solid #e4e4e7;
+                padding: 3rem;
+                overflow-y: auto;
+                position: relative;
+            }
+            .canvas-grid {
+                background-image: linear-gradient(#f4f4f5 1px, transparent 1px);
+                background-size: 100% 32px;
+                position: absolute;
+                inset: 0;
+                opacity: 0.5;
+            }
+            .workshop-view {
+                background: #fafafa;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                position: relative;
+                overflow: hidden;
+            }
+            .spec-card-list {
+                transition: all 0.3s ease;
+                border: 1px solid #e4e4e7;
+            }
+            .spec-card-list:hover {
+                border-color: #d4d4d8;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            }
+
+            .doc-section {
+                margin-bottom: 2rem;
+            }
+            .doc-label {
+                font-size: 10px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: #a1a1aa;
+                margin-bottom: 0.5rem;
+            }
+            .doc-content {
+                font-size: 14px;
+                color: #18181b;
+                line-height: 1.6;
+            }
+
+            .chat-bubble {
+                max-width: 90%;
+                padding: 12px 16px;
+                border-radius: 16px;
+                font-size: 14px;
+            }
+            .chat-user {
+                background: #18181b;
+                color: white;
+                border-bottom-right-radius: 4px;
+                margin-left: auto;
+            }
+            .chat-agent {
+                background: white;
+                border: 1px solid #e4e4e7;
+                border-bottom-left-radius: 4px;
+            }
+        </style>
+    </head>
+    <body class="bg-white text-zinc-900 min-h-screen overflow-hidden">
+        <div id="cursor">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M4 4L10.5 20L13 13L20 10.5L4 4Z"
+                    fill="#18181B"
+                    stroke="white"
+                    stroke-width="1.5"
+                />
+            </svg>
+        </div>
+
+        <div class="demo-badge">
+            <span>Canvas Mode</span>
+            <div class="flex gap-1" id="step-dots">
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <button
+                id="restart-btn"
+                class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:restart"></span> Restart
+            </button>
+            <button
+                id="pause-btn"
+                class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+        </div>
+
+        <div id="app-container" class="h-screen flex flex-col">
+            <header
+                class="glass-panel border-b border-zinc-100 h-16 flex-shrink-0"
+            >
+                <nav
+                    class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between"
+                >
+                    <a href="#" class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center"
+                        >
+                            <span
+                                class="iconify text-white text-lg"
+                                data-icon="mdi:code-tags"
+                            ></span>
+                        </div>
+                        <span class="font-semibold tracking-tight"
+                            >specflow</span
+                        >
+                    </a>
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 bg-zinc-200 rounded-full"></div>
+                    </div>
+                </nav>
+            </header>
+
+            <div id="view-container" class="flex-1 overflow-hidden">
+                <!-- 1. Overview -->
+                <div
+                    id="overview-view"
+                    class="h-full flex flex-col p-8 overflow-auto bg-zinc-50"
+                >
+                    <div class="max-w-4xl mx-auto w-full">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h1 class="text-3xl font-semibold">
+                                    Project Dashboard
+                                </h1>
+                                <p class="text-zinc-500 text-sm">
+                                    Manage your specifications and track
+                                    progress
+                                </p>
+                            </div>
+                            <button
+                                id="create-new-spec-btn"
+                                class="px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+                            >
+                                <span
+                                    class="iconify"
+                                    data-icon="mdi:plus"
+                                ></span>
+                                New Spec
+                            </button>
+                        </div>
+                        <div id="specs-container" class="space-y-3">
+                            <!-- Existing Specs -->
+                            <div
+                                class="spec-card-list bg-white p-4 rounded-xl flex items-center justify-between"
+                            >
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-blue-600"
+                                            data-icon="mdi:shield-account"
+                                        ></span>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-sm">
+                                            User Authentication
+                                        </div>
+                                        <div class="text-xs text-zinc-400">
+                                            80% Complete
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="w-24 bg-zinc-100 h-2 rounded-full overflow-hidden"
+                                >
+                                    <div
+                                        class="bg-blue-500 h-full"
+                                        style="width: 80%"
+                                    ></div>
+                                </div>
+                            </div>
+                            <div id="new-spec-card" class="hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspace (Split View) -->
+                <div id="workspace-view" class="hidden h-full split-view">
+                    <!-- Left: Canvas -->
+                    <div class="canvas-view relative">
+                        <div class="canvas-grid"></div>
+                        <div class="relative z-10 max-w-2xl mx-auto">
+                            <!-- Document Header -->
+                            <div
+                                class="mb-12 border-b border-zinc-200 pb-6 fade-in"
+                            >
+                                <div class="doc-label">
+                                    Specification Document
+                                </div>
+                                <h1
+                                    id="doc-title"
+                                    class="text-4xl font-bold tracking-tight text-zinc-900"
+                                >
+                                    Untitled Spec
+                                </h1>
+                                <div
+                                    id="doc-status"
+                                    class="mt-2 text-xs font-medium text-zinc-400"
+                                >
+                                    Draft
+                                </div>
+                            </div>
+
+                            <!-- Description Section -->
+                            <div
+                                class="doc-section fade-in"
+                                style="animation-delay: 0.1s"
+                            >
+                                <div class="doc-label">Overview</div>
+                                <div
+                                    id="doc-desc"
+                                    class="doc-content text-zinc-600"
+                                >
+                                    Waiting for input...
+                                </div>
+                            </div>
+
+                            <!-- Criteria Section -->
+                            <div class="doc-section">
+                                <div class="doc-label">Acceptance Criteria</div>
+                                <div
+                                    id="doc-criteria"
+                                    class="doc-content space-y-2"
+                                >
+                                    <!-- Criteria injected here -->
+                                </div>
+                            </div>
+
+                            <!-- Requirements Section (Added during flow) -->
+                            <div
+                                id="doc-reqs-container"
+                                class="doc-section hidden"
+                            >
+                                <div class="doc-label">Requirements</div>
+                                <div
+                                    id="doc-reqs"
+                                    class="doc-content text-zinc-600"
+                                ></div>
+                            </div>
+
+                            <!-- Tasks Section (Added during flow) -->
+                            <div
+                                id="doc-tasks-container"
+                                class="doc-section hidden"
+                            >
+                                <div class="doc-label">
+                                    Implementation Tasks
+                                </div>
+                                <div id="doc-tasks" class="space-y-2 mt-4">
+                                    <!-- Tasks injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Workshop -->
+                    <div class="workshop-view">
+                        <div class="p-6 flex flex-col h-full overflow-y-auto">
+                            <!-- Step 2: Create Inputs -->
+                            <div
+                                id="panel-create"
+                                class="flex-1 flex flex-col justify-center"
+                            >
+                                <div class="mb-6">
+                                    <h2 class="text-xl font-semibold mb-1">
+                                        Initialize Spec
+                                    </h2>
+                                    <p class="text-zinc-500 text-xs">
+                                        Define the core details.
+                                    </p>
+                                </div>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label
+                                            class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1.5"
+                                            >Title</label
+                                        >
+                                        <input
+                                            type="text"
+                                            id="input-title"
+                                            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-zinc-400"
+                                            placeholder="Feature name"
+                                            readonly
+                                        />
+                                    </div>
+                                    <div>
+                                        <label
+                                            class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1.5"
+                                            >Description</label
+                                        >
+                                        <textarea
+                                            id="input-desc"
+                                            rows="2"
+                                            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-zinc-400 resize-none"
+                                            placeholder="Brief overview"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                    <div>
+                                        <label
+                                            class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1.5"
+                                            >Criteria</label
+                                        >
+                                        <div
+                                            id="criteria-list"
+                                            class="space-y-2"
+                                        ></div>
+                                        <button
+                                            id="add-criteria-btn"
+                                            class="mt-2 text-xs text-zinc-500 hover:text-zinc-900 flex items-center gap-1"
+                                        >
+                                            <span
+                                                class="iconify"
+                                                data-icon="mdi:plus"
+                                            ></span>
+                                            Add
+                                        </button>
+                                    </div>
+                                </div>
+                                <button
+                                    id="start-interview-btn"
+                                    class="mt-6 w-full bg-zinc-900 text-white rounded-lg p-2.5 text-sm font-medium hover:bg-zinc-700 transition-colors"
+                                >
+                                    Start Agent Interview
+                                </button>
+                            </div>
+
+                            <!-- Step 3: Interview Chat -->
+                            <div
+                                id="panel-interview"
+                                class="hidden flex-1 flex flex-col"
+                            >
+                                <div class="mb-4">
+                                    <h2 class="text-xl font-semibold">
+                                        Interview
+                                    </h2>
+                                    <p class="text-zinc-500 text-xs">
+                                        Clarify requirements.
+                                    </p>
+                                </div>
+                                <div
+                                    id="chat-container"
+                                    class="flex-1 overflow-y-auto space-y-3 mb-4 pr-2"
+                                ></div>
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        id="chat-input"
+                                        class="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm focus:outline-none"
+                                        placeholder="Type answer..."
+                                        readonly
+                                    />
+                                    <button
+                                        id="chat-send-btn"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 bg-zinc-900 rounded text-white text-xs"
+                                    >
+                                        <span
+                                            class="iconify"
+                                            data-icon="mdi:send"
+                                        ></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Options -->
+                            <div
+                                id="panel-options"
+                                class="hidden flex-1 flex flex-col"
+                            >
+                                <div class="mb-4">
+                                    <h2 class="text-xl font-semibold">
+                                        Select Direction
+                                    </h2>
+                                    <p class="text-zinc-500 text-xs">
+                                        Choose an approach.
+                                    </p>
+                                </div>
+                                <div
+                                    id="options-container"
+                                    class="space-y-3 flex-1 overflow-y-auto"
+                                ></div>
+                                <button
+                                    id="confirm-option-btn"
+                                    class="mt-4 w-full bg-zinc-900 text-white rounded-lg p-2.5 text-sm font-medium hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    Confirm Selection
+                                </button>
+                            </div>
+
+                            <!-- Step 5: Draft Review -->
+                            <div
+                                id="panel-draft"
+                                class="hidden flex-1 flex flex-col"
+                            >
+                                <div class="mb-4">
+                                    <h2 class="text-xl font-semibold">
+                                        Review Draft
+                                    </h2>
+                                    <p class="text-zinc-500 text-xs">
+                                        Approve or request changes.
+                                    </p>
+                                </div>
+                                <div
+                                    class="flex-1 flex flex-col justify-center space-y-4"
+                                >
+                                    <div>
+                                        <label
+                                            class="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1.5"
+                                            >Feedback (Optional)</label
+                                        >
+                                        <input
+                                            type="text"
+                                            id="feedback-input"
+                                            class="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm focus:outline-none"
+                                            placeholder="e.g. Make it shorter"
+                                            readonly
+                                        />
+                                    </div>
+                                    <button
+                                        id="rewrite-btn"
+                                        class="text-sm text-zinc-500 hover:text-zinc-900 flex items-center gap-2 justify-center"
+                                    >
+                                        <span
+                                            class="iconify"
+                                            data-icon="mdi:refresh"
+                                        ></span>
+                                        Rewrite
+                                    </button>
+                                </div>
+                                <button
+                                    id="approve-spec-btn"
+                                    class="mt-4 w-full bg-zinc-900 text-white rounded-lg p-2.5 text-sm font-medium hover:bg-zinc-700 transition-colors"
+                                >
+                                    Approve Spec
+                                </button>
+                            </div>
+
+                            <!-- Step 6: Tasks -->
+                            <div
+                                id="panel-tasks"
+                                class="hidden flex-1 flex flex-col"
+                            >
+                                <div class="mb-4">
+                                    <h2 class="text-xl font-semibold">
+                                        Task Breakdown
+                                    </h2>
+                                    <p class="text-zinc-500 text-xs">
+                                        Review implementation steps.
+                                    </p>
+                                </div>
+                                <div
+                                    id="tasks-list"
+                                    class="flex-1 overflow-y-auto space-y-2"
+                                ></div>
+                                <button
+                                    id="submit-project-btn"
+                                    class="mt-4 w-full bg-zinc-900 text-white rounded-lg p-2.5 text-sm font-medium hover:bg-zinc-700 transition-colors"
+                                >
+                                    Submit to Project
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Core Logic & Utilities
+            const cursor = document.getElementById("cursor");
+            const stepDots = document.querySelectorAll(".step-dot");
+            let isPaused = false;
+            let speed = 1;
+            let animTimeout = null;
+            let currentStep = 0;
+
+            const moveCursor = (x, y) => {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            };
+            const clickAt = (x, y, cb) => {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (cb) cb();
+                    }, 100);
+                }, 400 / speed);
+            };
+            const wait = (ms, cb) =>
+                (animTimeout = setTimeout(() => {
+                    if (!isPaused && cb) cb();
+                }, ms / speed));
+            const typeText = (el, text, cb) => {
+                let i = 0;
+                el.value = "";
+                function type() {
+                    if (isPaused) {
+                        animTimeout = setTimeout(type, 50);
+                        return;
+                    }
+                    if (i < text.length) {
+                        el.value += text.charAt(i);
+                        i++;
+                        animTimeout = setTimeout(type, 30 / speed);
+                    } else if (cb) cb();
+                }
+                type();
+            };
+            const setStepActive = (stepNum) => {
+                currentStep = stepNum;
+                stepDots.forEach((d, i) => {
+                    d.classList.remove("active", "completed");
+                    if (i < stepNum) d.classList.add("completed");
+                    else if (i === stepNum) d.classList.add("active");
+                });
+            };
+            const showView = (id) => {
+                document
+                    .querySelectorAll("#view-container > div")
+                    .forEach((v) => v.classList.add("hidden"));
+                document.getElementById(id).classList.remove("hidden");
+            };
+            const showPanel = (id) => {
+                document
+                    .querySelectorAll(
+                        ".workshop-view > div > div[id^='panel-']",
+                    )
+                    .forEach((p) => p.classList.add("hidden"));
+                document.getElementById(id).classList.remove("hidden");
+                document.getElementById(id).classList.add("fade-in");
+            };
+
+            // --- FLOW ---
+
+            function runDemo() {
+                isPaused = false;
+                document.getElementById("pause-text").textContent = "Pause";
+                showView("overview-view");
+                setStepActive(0);
+                moveCursor(window.innerWidth / 2, window.innerHeight / 2);
+
+                // 1. Overview -> Create
+                wait(800, () => {
+                    const btn = document.getElementById("create-new-spec-btn");
+                    const rect = btn.getBoundingClientRect();
+                    clickAt(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        runCreateSpec,
+                    );
+                });
+            }
+
+            function runCreateSpec() {
+                showView("workspace-view");
+                showPanel("panel-create");
+                setStepActive(1);
+
+                wait(500, () => {
+                    const titleInput = document.getElementById("input-title");
+                    const rect = titleInput.getBoundingClientRect();
+                    clickAt(rect.left + 10, rect.top + rect.height / 2, () => {
+                        typeText(titleInput, "Dark Mode Implementation", () => {
+                            // Update Canvas Live
+                            document.getElementById("doc-title").textContent =
+                                "Dark Mode Implementation";
+                            document.getElementById("doc-status").textContent =
+                                "Drafting";
+
+                            wait(300, () => {
+                                const descInput =
+                                    document.getElementById("input-desc");
+                                const rect2 = descInput.getBoundingClientRect();
+                                clickAt(rect2.left + 10, rect2.top + 10, () => {
+                                    typeText(
+                                        descInput,
+                                        "Implement a system-wide dark theme toggle.",
+                                        () => {
+                                            document.getElementById(
+                                                "doc-desc",
+                                            ).textContent =
+                                                "Implement a system-wide dark theme toggle.";
+                                            addCriteria(0);
+                                        },
+                                    );
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            function addCriteria(index) {
+                const btn = document.getElementById("add-criteria-btn");
+                const criteriaTexts = [
+                    "Toggle in Settings",
+                    "Persist preference locally",
+                ];
+                if (index >= criteriaTexts.length) {
+                    wait(400, () => {
+                        const proceedBtn = document.getElementById(
+                            "start-interview-btn",
+                        );
+                        const rect = proceedBtn.getBoundingClientRect();
+                        clickAt(
+                            rect.left + rect.width / 2,
+                            rect.top + rect.height / 2,
+                            runInterview,
+                        );
+                    });
+                    return;
+                }
+
+                const rect = btn.getBoundingClientRect();
+                clickAt(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2,
+                    () => {
+                        wait(200, () => {
+                            const list =
+                                document.getElementById("criteria-list");
+                            const input = document.createElement("input");
+                            input.className =
+                                "w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-sm focus:outline-none";
+                            input.readOnly = true;
+                            list.appendChild(input);
+                            typeText(input, criteriaTexts[index], () => {
+                                // Update Canvas
+                                const docCrit =
+                                    document.getElementById("doc-criteria");
+                                const critDiv = document.createElement("div");
+                                critDiv.className =
+                                    "flex items-center gap-2 text-xs fade-in";
+                                critDiv.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>${criteriaTexts[index]}`;
+                                docCrit.appendChild(critDiv);
+
+                                wait(300, () => addCriteria(index + 1));
+                            });
+                        });
+                    },
+                );
+            }
+
+            function runInterview() {
+                showPanel("panel-interview");
+                setStepActive(2);
+                const chatContainer = document.getElementById("chat-container");
+                chatContainer.innerHTML = "";
+
+                function addChat(text, type, cb) {
+                    const div = document.createElement("div");
+                    div.className = `flex ${type === "user" ? "justify-end" : "justify-start"} fade-in`;
+                    div.innerHTML = `<div class="chat-bubble ${type === "user" ? "chat-user" : "chat-agent"}">${text}</div>`;
+                    chatContainer.appendChild(div);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    wait(500, cb);
+                }
+
+                addChat(
+                    "Let's clarify the Dark Mode feature. Should this follow the system preference automatically?",
+                    "agent",
+                    () => {
+                        const input = document.getElementById("chat-input");
+                        const rect = input.getBoundingClientRect();
+                        clickAt(
+                            rect.left + 10,
+                            rect.top + rect.height / 2,
+                            () => {
+                                typeText(
+                                    input,
+                                    "Yes, but allow manual override.",
+                                    () => {
+                                        const btn =
+                                            document.getElementById(
+                                                "chat-send-btn",
+                                            );
+                                        clickAt(
+                                            btn.getBoundingClientRect().left +
+                                                10,
+                                            btn.getBoundingClientRect().top + 5,
+                                            () => {
+                                                input.value = "";
+                                                addChat(
+                                                    "Yes, but allow manual override.",
+                                                    "user",
+                                                    () => {
+                                                        // Update Canvas Requirements
+                                                        const reqContainer =
+                                                            document.getElementById(
+                                                                "doc-reqs-container",
+                                                            );
+                                                        const reqContent =
+                                                            document.getElementById(
+                                                                "doc-reqs",
+                                                            );
+                                                        reqContainer.classList.remove(
+                                                            "hidden",
+                                                        );
+                                                        reqContent.textContent =
+                                                            "1. System preference detection.\n2. Manual toggle override.";
+
+                                                        addChat(
+                                                            "Got it. I have enough context now.",
+                                                            "agent",
+                                                            runOptions,
+                                                        );
+                                                    },
+                                                );
+                                            },
+                                        );
+                                    },
+                                );
+                            },
+                        );
+                    },
+                );
+            }
+
+            function runOptions() {
+                showPanel("panel-options");
+                setStepActive(3);
+                const container = document.getElementById("options-container");
+                container.innerHTML = "";
+
+                const options = [
+                    {
+                        title: "CSS Variables",
+                        desc: "Swap color variables at runtime.",
+                    },
+                    {
+                        title: "CSS Classes",
+                        desc: "Toggle .dark class on root.",
+                    },
+                ];
+
+                options.forEach((opt, i) => {
+                    wait(i * 200, () => {
+                        const div = document.createElement("div");
+                        div.className =
+                            "bg-white p-4 rounded-xl border border-zinc-200 cursor-pointer hover:border-zinc-400 transition-all fade-in";
+                        div.innerHTML = `<div class="font-medium text-sm mb-1">${opt.title}</div><div class="text-xs text-zinc-500">${opt.desc}</div>`;
+                        container.appendChild(div);
+                    });
+                });
+
+                wait(1000, () => {
+                    const firstOpt = container.children[0];
+                    const rect = firstOpt.getBoundingClientRect();
+                    clickAt(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        () => {
+                            firstOpt.classList.add(
+                                "border-zinc-900",
+                                "bg-zinc-50",
+                            );
+                            const btn =
+                                document.getElementById("confirm-option-btn");
+                            btn.disabled = false;
+                            const rect2 = btn.getBoundingClientRect();
+                            clickAt(
+                                rect2.left + rect2.width / 2,
+                                rect2.top + rect2.height / 2,
+                                runDraft,
+                            );
+                        },
+                    );
+                });
+            }
+
+            function runDraft() {
+                showPanel("panel-draft");
+                setStepActive(4);
+
+                // Simulate writing
+                const docContent = document.getElementById("doc-desc");
+                docContent.textContent =
+                    "Implementation of a system-wide dark mode using CSS variables with auto-detection and manual override.";
+
+                wait(2000, () => {
+                    const feedback = document.getElementById("feedback-input");
+                    const rect = feedback.getBoundingClientRect();
+                    clickAt(rect.left + 10, rect.top + rect.height / 2, () => {
+                        typeText(
+                            feedback,
+                            "Add details about color palette.",
+                            () => {
+                                const btn =
+                                    document.getElementById("rewrite-btn");
+                                const rect2 = btn.getBoundingClientRect();
+                                clickAt(
+                                    rect2.left + rect2.width / 2,
+                                    rect2.top + rect2.height / 2,
+                                    () => {
+                                        feedback.value = "";
+                                        docContent.textContent +=
+                                            " Includes zinc-50 to zinc-900 palette mapping.";
+                                        wait(800, () => {
+                                            const approveBtn =
+                                                document.getElementById(
+                                                    "approve-spec-btn",
+                                                );
+                                            const rect3 =
+                                                approveBtn.getBoundingClientRect();
+                                            clickAt(
+                                                rect3.left + rect3.width / 2,
+                                                rect3.top + rect3.height / 2,
+                                                runTasks,
+                                            );
+                                        });
+                                    },
+                                );
+                            },
+                        );
+                    });
+                });
+            }
+
+            function runTasks() {
+                showPanel("panel-tasks");
+                setStepActive(5);
+
+                const list = document.getElementById("tasks-list");
+                list.innerHTML = "";
+                const tasks = [
+                    "Define CSS Variables",
+                    "Create Toggle Component",
+                    "Add System Detection Hook",
+                    "Persist to LocalStorage",
+                ];
+
+                const docTasks = document.getElementById("doc-tasks-container");
+                docTasks.classList.remove("hidden");
+                const docTaskList = document.getElementById("doc-tasks");
+
+                tasks.forEach((task, i) => {
+                    wait(i * 300, () => {
+                        const div = document.createElement("div");
+                        div.className =
+                            "flex items-center gap-2 p-3 bg-white rounded-lg text-sm fade-in";
+                        div.innerHTML = `<div class="w-4 h-4 rounded border border-zinc-300"></div>${task}`;
+                        list.appendChild(div);
+
+                        // Mirror to Canvas
+                        const docDiv = document.createElement("div");
+                        docDiv.className =
+                            "flex items-center gap-2 text-sm fade-in";
+                        docDiv.innerHTML = `<div class="w-4 h-4 rounded border border-zinc-200 bg-white"></div>${task}`;
+                        docTaskList.appendChild(docDiv);
+                    });
+                });
+
+                wait(2000, () => {
+                    const btn = document.getElementById("submit-project-btn");
+                    const rect = btn.getBoundingClientRect();
+                    clickAt(
+                        rect.left + rect.width / 2,
+                        rect.top + rect.height / 2,
+                        runOverviewFinal,
+                    );
+                });
+            }
+
+            function runOverviewFinal() {
+                showView("overview-view");
+                setStepActive(0);
+                stepDots.forEach((d) => d.classList.add("completed"));
+
+                const container = document.getElementById("specs-container");
+                const newCard = document.getElementById("new-spec-card");
+                newCard.className =
+                    "spec-card-list bg-white p-4 rounded-xl flex items-center justify-between fade-in border-l-4 border-l-green-500";
+                newCard.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-zinc-900 rounded-lg flex items-center justify-center"><span class="iconify text-white" data-icon="mdi:moon-waning-crescent"></span></div>
+                        <div><div class="font-medium text-sm">Dark Mode Implementation</div><div class="text-xs text-zinc-400">Just now</div></div>
+                    </div>
+                    <div class="w-24 bg-zinc-100 h-2 rounded-full overflow-hidden"><div class="bg-zinc-900 h-full" style="width: 0%"></div></div>
+                `;
+                container.prepend(newCard);
+            }
+
+            // Event Listeners
+            document
+                .getElementById("restart-btn")
+                .addEventListener("click", () => {
+                    clearTimeout(animTimeout);
+                    runDemo();
+                });
+            document
+                .getElementById("pause-btn")
+                .addEventListener("click", () => {
+                    isPaused = !isPaused;
+                    document.getElementById("pause-text").textContent = isPaused
+                        ? "Resume"
+                        : "Pause";
+                });
+            runDemo();
+        </script>
+    </body>
+</html>

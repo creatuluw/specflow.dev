@@ -1,0 +1,2684 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Specflow - Interactive Demo</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Lekton", sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: "Bricolage Grotesque", sans-serif;
+            }
+            ::selection {
+                background: #18181b;
+                color: #ffffff;
+            }
+            .glass-panel {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(16px);
+            }
+            code {
+                font-family: "JetBrains Mono", "Fira Code", monospace;
+            }
+
+            #cursor {
+                position: fixed;
+                width: 24px;
+                height: 24px;
+                pointer-events: none;
+                z-index: 10000;
+                transition:
+                    left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                    top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            #cursor svg {
+                filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15));
+            }
+            #cursor.clicking svg {
+                transform: scale(0.85);
+            }
+
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .slide-up {
+                animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .scale-in {
+                animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+            @keyframes scaleIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            .pulse-dot {
+                animation: pulseDot 1.5s ease-in-out infinite;
+            }
+            @keyframes pulseDot {
+                0%,
+                100% {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+                50% {
+                    transform: scale(1.3);
+                    opacity: 0.6;
+                }
+            }
+
+            .typing-cursor {
+                display: inline-block;
+                width: 2px;
+                height: 1.1em;
+                background: #18181b;
+                animation: blink 0.8s infinite;
+                vertical-align: text-bottom;
+                margin-left: 2px;
+            }
+            @keyframes blink {
+                0%,
+                50% {
+                    opacity: 1;
+                }
+                51%,
+                100% {
+                    opacity: 0;
+                }
+            }
+
+            .progress-ring {
+                transform: rotate(-90deg);
+            }
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.8s ease;
+            }
+
+            .demo-controls {
+                position: fixed;
+                bottom: 24px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 9999;
+                display: flex;
+                gap: 12px;
+                background: white;
+                padding: 12px 24px;
+                border-radius: 16px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+                border: 1px solid #e4e4e7;
+            }
+
+            .demo-badge {
+                position: fixed;
+                top: 24px;
+                right: 24px;
+                z-index: 9999;
+                background: linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+                color: white;
+                padding: 10px 18px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            }
+
+            .step-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.25);
+                transition: all 0.3s ease;
+            }
+            .step-dot.active {
+                background: #34d399;
+                transform: scale(1.3);
+                box-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
+            }
+            .step-dot.completed {
+                background: #34d399;
+            }
+
+            .timeline-step {
+                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .timeline-step.active .step-circle {
+                background: #18181b;
+                color: white;
+                transform: scale(1.1);
+                box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.1);
+            }
+            .timeline-step.completed .step-circle {
+                background: #10b981;
+                color: white;
+            }
+            .timeline-step.completed .step-label {
+                color: #10b981;
+            }
+
+            .timeline-connector {
+                height: 3px;
+                background: #e4e4e7;
+                transition: all 0.6s ease;
+                border-radius: 2px;
+            }
+            .timeline-connector.completed {
+                background: linear-gradient(90deg, #10b981, #34d399);
+            }
+
+            .card-hover {
+                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+            }
+
+            .option-btn {
+                transition: all 0.2s ease;
+            }
+            .option-btn:hover {
+                border-color: #18181b;
+                background: #fafafa;
+            }
+            .option-btn.selected {
+                background: #18181b;
+                color: white;
+                border-color: #18181b;
+            }
+
+            .check-item {
+                transition: all 0.3s ease;
+            }
+            .check-item.checked {
+                opacity: 0.6;
+            }
+            .check-item.checked .check-text {
+                text-decoration: line-through;
+            }
+            .check-item.checked .check-circle {
+                background: #10b981;
+                border-color: #10b981;
+            }
+
+            .file-item {
+                transition: all 0.2s ease;
+            }
+            .file-item:hover {
+                background: rgba(24, 24, 27, 0.03);
+            }
+            .file-item.active {
+                background: rgba(99, 102, 241, 0.08);
+                border-left: 3px solid #6366f1;
+            }
+
+            .stat-card {
+                position: relative;
+                overflow: hidden;
+            }
+            .stat-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, #18181b, #3f3f46);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            .stat-card:hover::before {
+                opacity: 1;
+            }
+
+            .action-card {
+                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                cursor: pointer;
+            }
+            .action-card:hover {
+                transform: scale(1.02);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            }
+            .action-card:active {
+                transform: scale(0.98);
+            }
+
+            .tdd-phase {
+                transition: all 0.4s ease;
+            }
+            .tdd-phase.active {
+                transform: scale(1.05);
+            }
+            .tdd-phase.red.active {
+                border-color: #ef4444;
+                background: rgba(239, 68, 68, 0.05);
+            }
+            .tdd-phase.green.active {
+                border-color: #10b981;
+                background: rgba(16, 185, 129, 0.05);
+            }
+            .tdd-phase.blue.active {
+                border-color: #3b82f6;
+                background: rgba(59, 130, 246, 0.05);
+            }
+
+            .log-item {
+                animation: slideIn 0.3s ease forwards;
+            }
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            .shimmer {
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.4),
+                    transparent
+                );
+                background-size: 200% 100%;
+                animation: shimmer 1.5s infinite;
+            }
+            @keyframes shimmer {
+                0% {
+                    background-position: -200% 0;
+                }
+                100% {
+                    background-position: 200% 0;
+                }
+            }
+        </style>
+    </head>
+    <body class="bg-zinc-50 text-zinc-900 min-h-screen overflow-hidden">
+        <div id="cursor">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M5 3L19 12L12 13L9 20L5 3Z"
+                    fill="#18181B"
+                    stroke="white"
+                    stroke-width="1.5"
+                />
+            </svg>
+        </div>
+
+        <div class="demo-badge">
+            <span class="flex items-center gap-2">
+                <span class="iconify" data-icon="mdi:play-circle"></span>
+                Demo Mode
+            </span>
+            <div class="flex gap-1.5" id="step-dots">
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <button
+                id="restart-btn"
+                class="px-5 py-2.5 bg-zinc-100 hover:bg-zinc-200 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:restart"></span>
+                Restart
+            </button>
+            <button
+                id="pause-btn"
+                class="px-5 py-2.5 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+            >
+                <span class="iconify" data-icon="mdi:pause"></span>
+                <span id="pause-text">Pause</span>
+            </button>
+            <select
+                id="speed-select"
+                class="px-5 py-2.5 bg-zinc-100 rounded-xl text-sm font-medium border-none outline-none cursor-pointer"
+            >
+                <option value="0.5">0.5x Speed</option>
+                <option value="1" selected>1x Speed</option>
+                <option value="1.5">1.5x Speed</option>
+                <option value="2">2x Speed</option>
+            </select>
+        </div>
+
+        <div id="app-container" class="h-screen flex flex-col">
+            <header
+                class="glass-panel border-b border-zinc-200/50 h-16 flex-shrink-0"
+            >
+                <nav
+                    class="max-w-7xl mx-auto px-6 h-full flex items-center justify-between"
+                >
+                    <a href="#" class="flex items-center gap-3">
+                        <div
+                            class="w-9 h-9 bg-zinc-900 rounded-xl flex items-center justify-center"
+                        >
+                            <span
+                                class="iconify text-white text-lg"
+                                data-icon="mdi:lightning-bolt"
+                            ></span>
+                        </div>
+                        <span class="font-semibold text-lg tracking-tight"
+                            >specflow</span
+                        >
+                    </a>
+                    <div
+                        class="hidden md:flex items-center gap-1 bg-white rounded-xl p-1"
+                    >
+                        <a
+                            href="#"
+                            class="px-4 py-2 text-sm text-zinc-900 font-medium bg-zinc-100 rounded-lg"
+                            >Dashboard</a
+                        >
+                        <a
+                            href="#"
+                            class="px-4 py-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
+                            >Specs</a
+                        >
+                        <a
+                            href="#"
+                            class="px-4 py-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
+                            >Workflow</a
+                        >
+                        <a
+                            href="#"
+                            class="px-4 py-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
+                            >Settings</a
+                        >
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="w-9 h-9 rounded-xl bg-white border border-zinc-200 flex items-center justify-center hover:bg-zinc-50 transition-colors"
+                        >
+                            <span
+                                class="iconify text-zinc-500"
+                                data-icon="mdi:bell-outline"
+                            ></span>
+                        </button>
+                        <div
+                            class="w-9 h-9 bg-gradient-to-br from-zinc-300 to-zinc-400 rounded-xl"
+                        ></div>
+                    </div>
+                </nav>
+            </header>
+
+            <div id="view-container" class="flex-1 overflow-hidden">
+                <!-- Dashboard Start View -->
+                <div id="start-view" class="h-full overflow-auto">
+                    <div class="max-w-6xl mx-auto px-6 py-8">
+                        <div
+                            class="mb-10 slide-up"
+                            style="animation-delay: 0.1s"
+                        >
+                            <h1 class="text-4xl font-bold mb-2">
+                                Good morning
+                            </h1>
+                            <p class="text-zinc-500">
+                                Ready to build something amazing?
+                            </p>
+                        </div>
+
+                        <!-- Quick Stats -->
+                        <div
+                            class="grid grid-cols-4 gap-4 mb-10 slide-up"
+                            style="animation-delay: 0.2s"
+                        >
+                            <div
+                                class="stat-card bg-white rounded-2xl p-5 border border-zinc-200"
+                            >
+                                <div
+                                    class="flex items-center justify-between mb-3"
+                                >
+                                    <span
+                                        class="text-xs text-zinc-400 font-medium uppercase tracking-wider"
+                                        >Active Specs</span
+                                    >
+                                    <span
+                                        class="w-8 h-8 bg-zinc-100 rounded-lg flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-zinc-600"
+                                            data-icon="mdi:file-document-multiple"
+                                        ></span>
+                                    </span>
+                                </div>
+                                <div class="text-3xl font-bold">12</div>
+                                <div class="text-xs text-green-600 mt-1">
+                                    +3 this week
+                                </div>
+                            </div>
+                            <div
+                                class="stat-card bg-white rounded-2xl p-5 border border-zinc-200"
+                            >
+                                <div
+                                    class="flex items-center justify-between mb-3"
+                                >
+                                    <span
+                                        class="text-xs text-zinc-400 font-medium uppercase tracking-wider"
+                                        >Completed</span
+                                    >
+                                    <span
+                                        class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-green-600"
+                                            data-icon="mdi:check-circle"
+                                        ></span>
+                                    </span>
+                                </div>
+                                <div class="text-3xl font-bold">47</div>
+                                <div class="text-xs text-green-600 mt-1">
+                                    94% success rate
+                                </div>
+                            </div>
+                            <div
+                                class="stat-card bg-white rounded-2xl p-5 border border-zinc-200"
+                            >
+                                <div
+                                    class="flex items-center justify-between mb-3"
+                                >
+                                    <span
+                                        class="text-xs text-zinc-400 font-medium uppercase tracking-wider"
+                                        >In Review</span
+                                    >
+                                    <span
+                                        class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-amber-600"
+                                            data-icon="mdi:source-pull"
+                                        ></span>
+                                    </span>
+                                </div>
+                                <div class="text-3xl font-bold">5</div>
+                                <div class="text-xs text-amber-600 mt-1">
+                                    2 pending approval
+                                </div>
+                            </div>
+                            <div
+                                class="stat-card bg-white rounded-2xl p-5 border border-zinc-200"
+                            >
+                                <div
+                                    class="flex items-center justify-between mb-3"
+                                >
+                                    <span
+                                        class="text-xs text-zinc-400 font-medium uppercase tracking-wider"
+                                        >Test Coverage</span
+                                    >
+                                    <span
+                                        class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-blue-600"
+                                            data-icon="mdi:shield-check"
+                                        ></span>
+                                    </span>
+                                </div>
+                                <div class="text-3xl font-bold">94%</div>
+                                <div class="text-xs text-blue-600 mt-1">
+                                    +5% from last sprint
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Action Card -->
+                        <div class="slide-up" style="animation-delay: 0.3s">
+                            <div
+                                class="action-card bg-white rounded-3xl border border-zinc-200 p-8 mb-10"
+                            >
+                                <div class="flex items-start gap-6">
+                                    <div
+                                        class="w-16 h-16 bg-zinc-900 rounded-2xl flex items-center justify-center flex-shrink-0"
+                                    >
+                                        <span
+                                            class="iconify text-3xl text-white"
+                                            data-icon="mdi:plus"
+                                        ></span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h2 class="text-2xl font-bold mb-2">
+                                            Start a New Specification
+                                        </h2>
+                                        <p class="text-zinc-500 mb-6">
+                                            Describe your feature and we'll
+                                            guide you through the entire
+                                            workflow
+                                        </p>
+
+                                        <div
+                                            id="input-container"
+                                            class="relative"
+                                        >
+                                            <input
+                                                type="text"
+                                                id="spec-input"
+                                                class="w-full px-6 py-4 bg-zinc-50 border border-zinc-200 rounded-2xl text-sm focus:outline-none focus:border-zinc-400 focus:bg-white focus:ring-4 focus:ring-zinc-100 transition-all"
+                                                placeholder="What feature do you want to build?"
+                                                readonly
+                                            />
+                                            <button
+                                                id="start-btn"
+                                                class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2"
+                                            >
+                                                <span>Start</span>
+                                                <span
+                                                    class="iconify"
+                                                    data-icon="mdi:arrow-right"
+                                                ></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Specs -->
+                        <div class="slide-up" style="animation-delay: 0.4s">
+                            <div class="flex items-center justify-between mb-5">
+                                <h3 class="text-lg font-semibold">
+                                    Recent Specifications
+                                </h3>
+                                <a
+                                    href="#"
+                                    class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
+                                    >View all</a
+                                >
+                            </div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div
+                                    class="card-hover bg-white rounded-2xl border border-zinc-200 p-5"
+                                >
+                                    <div
+                                        class="flex items-start justify-between mb-4"
+                                    >
+                                        <div
+                                            class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center"
+                                        >
+                                            <span
+                                                class="iconify text-green-600"
+                                                data-icon="mdi:check"
+                                            ></span>
+                                        </div>
+                                        <span
+                                            class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium"
+                                            >Completed</span
+                                        >
+                                    </div>
+                                    <h4 class="font-semibold mb-1">
+                                        Payment Integration
+                                    </h4>
+                                    <p class="text-xs text-zinc-500 mb-3">
+                                        Stripe and PayPal checkout flow
+                                    </p>
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-6 h-6 bg-zinc-200 rounded-full"
+                                        ></div>
+                                        <span class="text-xs text-zinc-400"
+                                            >2 days ago</span
+                                        >
+                                    </div>
+                                </div>
+                                <div
+                                    class="card-hover bg-white rounded-2xl border border-zinc-200 p-5"
+                                >
+                                    <div
+                                        class="flex items-start justify-between mb-4"
+                                    >
+                                        <div
+                                            class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"
+                                        >
+                                            <span
+                                                class="iconify text-amber-600"
+                                                data-icon="mdi:progress-clock"
+                                            ></span>
+                                        </div>
+                                        <span
+                                            class="px-2 py-1 bg-amber-100 text-amber-700 rounded-lg text-xs font-medium"
+                                            >In Progress</span
+                                        >
+                                    </div>
+                                    <h4 class="font-semibold mb-1">
+                                        Dashboard Analytics
+                                    </h4>
+                                    <p class="text-xs text-zinc-500 mb-3">
+                                        Real-time charts and metrics
+                                    </p>
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-6 h-6 bg-zinc-300 rounded-full"
+                                        ></div>
+                                        <span class="text-xs text-zinc-400"
+                                            >Today</span
+                                        >
+                                    </div>
+                                </div>
+                                <div
+                                    class="card-hover bg-white rounded-2xl border border-zinc-200 p-5"
+                                >
+                                    <div
+                                        class="flex items-start justify-between mb-4"
+                                    >
+                                        <div
+                                            class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center"
+                                        >
+                                            <span
+                                                class="iconify text-blue-600"
+                                                data-icon="mdi:source-pull"
+                                            ></span>
+                                        </div>
+                                        <span
+                                            class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium"
+                                            >In Review</span
+                                        >
+                                    </div>
+                                    <h4 class="font-semibold mb-1">
+                                        Export Feature
+                                    </h4>
+                                    <p class="text-xs text-zinc-500 mb-3">
+                                        PDF and CSV export system
+                                    </p>
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="w-6 h-6 bg-zinc-200 rounded-full"
+                                        ></div>
+                                        <span class="text-xs text-zinc-400"
+                                            >Yesterday</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workflow View -->
+                <div id="workflow-view" class="hidden h-full flex flex-col">
+                    <!-- Timeline Header -->
+                    <div class="bg-white border-b border-zinc-200 px-6 py-4">
+                        <div class="max-w-6xl mx-auto">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-12 h-12 bg-zinc-900 rounded-xl flex items-center justify-center"
+                                    >
+                                        <span
+                                            class="iconify text-white text-xl"
+                                            data-icon="mdi:file-document-outline"
+                                        ></span>
+                                    </div>
+                                    <div>
+                                        <h1
+                                            class="font-bold text-lg"
+                                            id="spec-title"
+                                        >
+                                            Add User Authentication
+                                        </h1>
+                                        <div
+                                            class="text-xs text-zinc-400"
+                                            id="spec-id"
+                                        >
+                                            SPEC-20240115-1430
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="text-right">
+                                        <div class="text-xs text-zinc-400 mb-1">
+                                            Progress
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <svg
+                                                class="w-10 h-10 progress-ring"
+                                                viewBox="0 0 40 40"
+                                            >
+                                                <circle
+                                                    cx="20"
+                                                    cy="20"
+                                                    r="16"
+                                                    fill="none"
+                                                    stroke="#e4e4e7"
+                                                    stroke-width="3"
+                                                />
+                                                <circle
+                                                    id="progress-ring-circle"
+                                                    cx="20"
+                                                    cy="20"
+                                                    r="16"
+                                                    fill="none"
+                                                    stroke="#18181B"
+                                                    stroke-width="3"
+                                                    stroke-dasharray="100.53"
+                                                    stroke-dashoffset="100.53"
+                                                    stroke-linecap="round"
+                                                    class="progress-ring-circle"
+                                                />
+                                            </svg>
+                                            <span
+                                                id="progress-text"
+                                                class="text-lg font-bold"
+                                                >0%</span
+                                            >
+                                        </div>
+                                    </div>
+                                    <span
+                                        id="spec-status"
+                                        class="px-4 py-2 bg-amber-100 text-amber-700 rounded-xl text-xs font-medium"
+                                        >In Progress</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Horizontal Timeline -->
+                            <div class="flex items-center gap-2 pt-2">
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="1"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:magnify"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >Clarify</span
+                                    >
+                                </div>
+                                <div
+                                    class="timeline-connector flex-1"
+                                    data-connector="1"
+                                ></div>
+
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="2"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:content-save"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >Store</span
+                                    >
+                                </div>
+                                <div
+                                    class="timeline-connector flex-1"
+                                    data-connector="2"
+                                ></div>
+
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="3"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:play-circle"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >Execute</span
+                                    >
+                                </div>
+                                <div
+                                    class="timeline-connector flex-1"
+                                    data-connector="3"
+                                ></div>
+
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="4"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:source-commit"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >Commit</span
+                                    >
+                                </div>
+                                <div
+                                    class="timeline-connector flex-1"
+                                    data-connector="4"
+                                ></div>
+
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="5"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:source-pull"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >PR</span
+                                    >
+                                </div>
+                                <div
+                                    class="timeline-connector flex-1"
+                                    data-connector="5"
+                                ></div>
+
+                                <div
+                                    class="timeline-step flex items-center gap-2"
+                                    data-step="6"
+                                >
+                                    <div
+                                        class="step-circle w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center transition-all"
+                                    >
+                                        <span
+                                            class="iconify text-sm"
+                                            data-icon="mdi:check-circle"
+                                        ></span>
+                                    </div>
+                                    <span
+                                        class="step-label text-xs font-medium text-zinc-500"
+                                        >Review</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="flex-1 flex overflow-hidden">
+                        <!-- Left Activity Sidebar -->
+                        <aside
+                            class="w-72 border-r border-zinc-200 bg-white p-5 flex-shrink-0 overflow-auto"
+                        >
+                            <h3
+                                class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-4"
+                            >
+                                Activity Feed
+                            </h3>
+                            <div id="activity-log" class="space-y-3"></div>
+                        </aside>
+
+                        <!-- Main Content -->
+                        <main
+                            id="main-content"
+                            class="flex-1 overflow-auto bg-zinc-50 p-8"
+                        >
+                            <!-- Clarify Step -->
+                            <div id="clarify-content" class="hidden">
+                                <div class="max-w-4xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            Define Your Requirements
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            Help us understand what you need to
+                                            build
+                                        </p>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <!-- Card 1 -->
+                                        <div
+                                            class="check-item bg-white rounded-2xl border border-zinc-200 p-6"
+                                            data-check="1"
+                                        >
+                                            <div class="flex items-start gap-4">
+                                                <div
+                                                    class="check-circle w-8 h-8 rounded-full border-2 border-zinc-300 flex items-center justify-center flex-shrink-0 transition-all"
+                                                >
+                                                    <span
+                                                        class="iconify text-white text-sm"
+                                                        data-icon="mdi:check"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3
+                                                        class="font-semibold mb-1 check-text"
+                                                    >
+                                                        Authentication Methods
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500 mb-4"
+                                                    >
+                                                        What auth providers
+                                                        should be supported?
+                                                    </p>
+                                                    <div
+                                                        class="flex flex-wrap gap-2"
+                                                        id="auth-options"
+                                                    >
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="oauth"
+                                                        >
+                                                            OAuth
+                                                        </button>
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="password"
+                                                        >
+                                                            Email/Password
+                                                        </button>
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="mfa"
+                                                        >
+                                                            MFA
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="mt-3 text-sm text-zinc-600 hidden"
+                                                        id="auth-answer"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Card 2 -->
+                                        <div
+                                            class="check-item bg-white rounded-2xl border border-zinc-200 p-6"
+                                            data-check="2"
+                                        >
+                                            <div class="flex items-start gap-4">
+                                                <div
+                                                    class="check-circle w-8 h-8 rounded-full border-2 border-zinc-300 flex items-center justify-center flex-shrink-0 transition-all"
+                                                >
+                                                    <span
+                                                        class="iconify text-white text-sm"
+                                                        data-icon="mdi:check"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3
+                                                        class="font-semibold mb-1 check-text"
+                                                    >
+                                                        Password Reset
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500 mb-4"
+                                                    >
+                                                        Should users reset
+                                                        passwords via email?
+                                                    </p>
+                                                    <div
+                                                        class="flex gap-2"
+                                                        id="reset-options"
+                                                    >
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="yes"
+                                                        >
+                                                            Yes, via email
+                                                        </button>
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="no"
+                                                        >
+                                                            No
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="mt-3 text-sm text-zinc-600 hidden"
+                                                        id="reset-answer"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Card 3 -->
+                                        <div
+                                            class="check-item bg-white rounded-2xl border border-zinc-200 p-6"
+                                            data-check="3"
+                                        >
+                                            <div class="flex items-start gap-4">
+                                                <div
+                                                    class="check-circle w-8 h-8 rounded-full border-2 border-zinc-300 flex items-center justify-center flex-shrink-0 transition-all"
+                                                >
+                                                    <span
+                                                        class="iconify text-white text-sm"
+                                                        data-icon="mdi:check"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3
+                                                        class="font-semibold mb-1 check-text"
+                                                    >
+                                                        Session Duration
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500 mb-4"
+                                                    >
+                                                        How long should sessions
+                                                        last?
+                                                    </p>
+                                                    <div
+                                                        class="flex gap-2"
+                                                        id="session-options"
+                                                    >
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="24h"
+                                                        >
+                                                            24 hours
+                                                        </button>
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="persistent"
+                                                        >
+                                                            Persistent
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="mt-3 text-sm text-zinc-600 hidden"
+                                                        id="session-answer"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Card 4 -->
+                                        <div
+                                            class="check-item bg-white rounded-2xl border border-zinc-200 p-6"
+                                            data-check="4"
+                                        >
+                                            <div class="flex items-start gap-4">
+                                                <div
+                                                    class="check-circle w-8 h-8 rounded-full border-2 border-zinc-300 flex items-center justify-center flex-shrink-0 transition-all"
+                                                >
+                                                    <span
+                                                        class="iconify text-white text-sm"
+                                                        data-icon="mdi:check"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3
+                                                        class="font-semibold mb-1 check-text"
+                                                    >
+                                                        Rate Limiting
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500 mb-4"
+                                                    >
+                                                        Implement login rate
+                                                        limiting?
+                                                    </p>
+                                                    <div
+                                                        class="flex gap-2"
+                                                        id="rate-options"
+                                                    >
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="yes"
+                                                        >
+                                                            Yes, 5 attempts
+                                                        </button>
+                                                        <button
+                                                            class="option-btn px-4 py-2 border border-zinc-200 rounded-xl text-xs font-medium"
+                                                            data-value="no"
+                                                        >
+                                                            No limit
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="mt-3 text-sm text-zinc-600 hidden"
+                                                        id="rate-answer"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-8 flex justify-center">
+                                        <button
+                                            id="complete-clarify-btn"
+                                            class="px-8 py-3 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-700 transition-colors opacity-50 cursor-not-allowed flex items-center gap-2"
+                                            disabled
+                                        >
+                                            <span>Continue to Spec</span>
+                                            <span
+                                                class="iconify"
+                                                data-icon="mdi:arrow-right"
+                                            ></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Store Step -->
+                            <div id="store-content" class="hidden">
+                                <div class="max-w-5xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            Specification Document
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            Auto-generated from your
+                                            requirements
+                                        </p>
+                                    </div>
+
+                                    <div class="flex gap-6">
+                                        <!-- File Tree -->
+                                        <div
+                                            class="w-56 bg-white rounded-2xl border border-zinc-200 p-4 h-fit"
+                                        >
+                                            <div
+                                                class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3"
+                                            >
+                                                Files
+                                            </div>
+                                            <div class="space-y-1">
+                                                <div
+                                                    class="file-item active p-2 rounded-lg flex items-center gap-2 cursor-pointer"
+                                                >
+                                                    <span
+                                                        class="iconify text-blue-500"
+                                                        data-icon="mdi:file-document"
+                                                    ></span>
+                                                    <span
+                                                        class="text-xs font-medium"
+                                                        >spec.md</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="file-item p-2 rounded-lg flex items-center gap-2 cursor-pointer pl-4"
+                                                >
+                                                    <span
+                                                        class="iconify text-zinc-400"
+                                                        data-icon="mdi:folder"
+                                                    ></span>
+                                                    <span
+                                                        class="text-xs text-zinc-500"
+                                                        >tests/</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="file-item p-2 rounded-lg flex items-center gap-2 cursor-pointer pl-6"
+                                                >
+                                                    <span
+                                                        class="iconify text-green-500"
+                                                        data-icon="mdi:file-code"
+                                                    ></span>
+                                                    <span class="text-xs"
+                                                        >auth.test.ts</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="file-item p-2 rounded-lg flex items-center gap-2 cursor-pointer pl-4"
+                                                >
+                                                    <span
+                                                        class="iconify text-zinc-400"
+                                                        data-icon="mdi:folder"
+                                                    ></span>
+                                                    <span
+                                                        class="text-xs text-zinc-500"
+                                                        >src/</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="file-item p-2 rounded-lg flex items-center gap-2 cursor-pointer pl-6"
+                                                >
+                                                    <span
+                                                        class="iconify text-amber-500"
+                                                        data-icon="mdi:file-code"
+                                                    ></span>
+                                                    <span class="text-xs"
+                                                        >auth.ts</span
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Editor -->
+                                        <div class="flex-1">
+                                            <div
+                                                class="bg-white rounded-2xl border border-zinc-200 overflow-hidden"
+                                            >
+                                                <div
+                                                    class="px-5 py-3 border-b border-zinc-100 flex items-center justify-between bg-zinc-50"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-2"
+                                                    >
+                                                        <span
+                                                            class="iconify text-blue-500"
+                                                            data-icon="mdi:file-document"
+                                                        ></span>
+                                                        <span
+                                                            class="text-sm font-medium"
+                                                            >spec.md</span
+                                                        >
+                                                    </div>
+                                                    <div
+                                                        class="flex items-center gap-2"
+                                                    >
+                                                        <span
+                                                            class="w-2 h-2 rounded-full bg-green-500 pulse-dot"
+                                                        ></span>
+                                                        <span
+                                                            class="text-xs text-zinc-500"
+                                                            >Auto-saved</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                                <div class="p-6">
+                                                    <div
+                                                        id="spec-content"
+                                                        class="font-mono text-sm text-zinc-700 whitespace-pre-wrap leading-relaxed"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Execute Step -->
+                            <div id="execute-content" class="hidden">
+                                <div class="max-w-5xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            TDD Implementation
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            Test-driven development cycle
+                                        </p>
+                                    </div>
+
+                                    <!-- TDD Phases -->
+                                    <div class="grid grid-cols-3 gap-6 mb-8">
+                                        <div
+                                            class="tdd-phase red p-6 bg-white rounded-2xl border-2 border-zinc-200 text-center"
+                                        >
+                                            <div
+                                                class="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                                            >
+                                                <span
+                                                    class="iconify text-2xl text-red-500"
+                                                    data-icon="mdi:close-circle"
+                                                ></span>
+                                            </div>
+                                            <div class="font-bold text-lg">
+                                                RED
+                                            </div>
+                                            <div class="text-sm text-zinc-500">
+                                                Write failing tests
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="tdd-phase green p-6 bg-white rounded-2xl border-2 border-zinc-200 text-center"
+                                        >
+                                            <div
+                                                class="w-14 h-14 bg-zinc-100 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                                            >
+                                                <span
+                                                    class="iconify text-2xl text-zinc-400"
+                                                    data-icon="mdi:check-circle"
+                                                ></span>
+                                            </div>
+                                            <div class="font-bold text-lg">
+                                                GREEN
+                                            </div>
+                                            <div class="text-sm text-zinc-500">
+                                                Make tests pass
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="tdd-phase blue p-6 bg-white rounded-2xl border-2 border-zinc-200 text-center"
+                                        >
+                                            <div
+                                                class="w-14 h-14 bg-zinc-100 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                                            >
+                                                <span
+                                                    class="iconify text-2xl text-zinc-400"
+                                                    data-icon="mdi:refresh"
+                                                ></span>
+                                            </div>
+                                            <div class="font-bold text-lg">
+                                                REFACTOR
+                                            </div>
+                                            <div class="text-sm text-zinc-500">
+                                                Clean up code
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Code Panels -->
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <div
+                                                class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3"
+                                            >
+                                                Source Code
+                                            </div>
+                                            <div
+                                                class="bg-zinc-900 rounded-2xl p-5 text-white font-mono text-sm overflow-x-auto min-h-[240px]"
+                                            >
+                                                <div
+                                                    id="code-editor"
+                                                    class="space-y-1"
+                                                ></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div
+                                                class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3"
+                                            >
+                                                Test Output
+                                            </div>
+                                            <div
+                                                id="test-output"
+                                                class="bg-white rounded-2xl border border-zinc-200 p-5 min-h-[240px]"
+                                            >
+                                                <div
+                                                    class="text-sm text-zinc-400 text-center mt-16"
+                                                >
+                                                    Waiting for tests...
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Commit Step -->
+                            <div id="commit-content" class="hidden">
+                                <div class="max-w-3xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            Version Control
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            Commit and push your changes
+                                        </p>
+                                    </div>
+
+                                    <div class="space-y-4">
+                                        <div
+                                            class="bg-white rounded-2xl border border-zinc-200 p-6"
+                                        >
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center"
+                                                >
+                                                    <span
+                                                        class="iconify text-xl text-blue-600"
+                                                        data-icon="mdi:source-branch"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3 class="font-semibold">
+                                                        Create Branch
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500"
+                                                    >
+                                                        Feature branch for this
+                                                        spec
+                                                    </p>
+                                                </div>
+                                                <span
+                                                    id="branch-status"
+                                                    class="px-3 py-1.5 bg-zinc-100 text-zinc-500 rounded-lg text-xs font-medium"
+                                                    >Pending</span
+                                                >
+                                            </div>
+                                            <div
+                                                class="bg-zinc-50 rounded-xl p-4 font-mono text-xs text-zinc-600"
+                                            >
+                                                git checkout -b
+                                                feature/SPEC-20240115-1430-auth
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="bg-white rounded-2xl border border-zinc-200 p-6"
+                                        >
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center"
+                                                >
+                                                    <span
+                                                        class="iconify text-xl text-amber-600"
+                                                        data-icon="mdi:source-commit"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3 class="font-semibold">
+                                                        Commit Changes
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500"
+                                                    >
+                                                        Stage and commit
+                                                    </p>
+                                                </div>
+                                                <span
+                                                    id="commit-status"
+                                                    class="px-3 py-1.5 bg-zinc-100 text-zinc-500 rounded-lg text-xs font-medium"
+                                                    >Pending</span
+                                                >
+                                            </div>
+                                            <div
+                                                class="bg-zinc-50 rounded-xl p-4 font-mono text-xs text-zinc-600"
+                                            >
+                                                git commit -m
+                                                "[SPEC-20240115-1430] feat: add
+                                                user auth"
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="bg-white rounded-2xl border border-zinc-200 p-6"
+                                        >
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center"
+                                                >
+                                                    <span
+                                                        class="iconify text-xl text-purple-600"
+                                                        data-icon="mdi:upload"
+                                                    ></span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <h3 class="font-semibold">
+                                                        Push to Remote
+                                                    </h3>
+                                                    <p
+                                                        class="text-sm text-zinc-500"
+                                                    >
+                                                        Push branch to origin
+                                                    </p>
+                                                </div>
+                                                <span
+                                                    id="push-status"
+                                                    class="px-3 py-1.5 bg-zinc-100 text-zinc-500 rounded-lg text-xs font-medium"
+                                                    >Pending</span
+                                                >
+                                            </div>
+                                            <div
+                                                class="bg-zinc-50 rounded-xl p-4 font-mono text-xs text-zinc-600"
+                                            >
+                                                git push origin
+                                                feature/SPEC-20240115-1430-auth
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PR Step -->
+                            <div id="pr-content" class="hidden">
+                                <div class="max-w-3xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            Pull Request
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            Create and request review
+                                        </p>
+                                    </div>
+
+                                    <div
+                                        class="bg-white rounded-2xl border border-zinc-200 overflow-hidden"
+                                    >
+                                        <div
+                                            class="px-6 py-5 border-b border-zinc-100"
+                                        >
+                                            <div
+                                                class="flex items-center gap-3 mb-3"
+                                            >
+                                                <span
+                                                    class="iconify text-xl text-green-500"
+                                                    data-icon="mdi:source-pull"
+                                                ></span>
+                                                <span class="font-semibold"
+                                                    >Pull Request #142</span
+                                                >
+                                                <span
+                                                    class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium"
+                                                    >Open</span
+                                                >
+                                            </div>
+                                            <input
+                                                type="text"
+                                                value="SPEC-20240115-1430: Add user authentication"
+                                                class="w-full text-xl font-semibold border-none outline-none bg-transparent"
+                                                readonly
+                                            />
+                                        </div>
+
+                                        <div
+                                            class="px-6 py-4 border-b border-zinc-100 bg-zinc-50"
+                                        >
+                                            <div
+                                                class="flex items-center gap-4 text-sm"
+                                            >
+                                                <span
+                                                    class="flex items-center gap-2 text-zinc-600"
+                                                >
+                                                    <span
+                                                        class="iconify"
+                                                        data-icon="mdi:source-branch"
+                                                    ></span>
+                                                    <span class="text-xs"
+                                                        >feature/SPEC-20240115-1430-auth</span
+                                                    >
+                                                </span>
+                                                <span
+                                                    class="iconify text-zinc-400"
+                                                    data-icon="mdi:arrow-right"
+                                                ></span>
+                                                <span
+                                                    class="flex items-center gap-2 text-zinc-600"
+                                                >
+                                                    <span
+                                                        class="iconify"
+                                                        data-icon="mdi:source-branch"
+                                                    ></span>
+                                                    <span class="text-xs"
+                                                        >main</span
+                                                    >
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-6">
+                                            <div class="mb-6">
+                                                <h4
+                                                    class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3"
+                                                >
+                                                    Description
+                                                </h4>
+                                                <div
+                                                    class="text-sm text-zinc-600 p-4 bg-zinc-50 rounded-xl"
+                                                >
+                                                    <p>
+                                                        This PR implements user
+                                                        authentication with
+                                                        OAuth support for Google
+                                                        and GitHub.
+                                                    </p>
+                                                    <div class="mt-4 space-y-2">
+                                                        <div
+                                                            class="flex items-center gap-2 text-xs"
+                                                        >
+                                                            <span
+                                                                class="iconify text-green-500"
+                                                                data-icon="mdi:check-circle"
+                                                            ></span>
+                                                            <span
+                                                                >OAuth providers
+                                                                integrated</span
+                                                            >
+                                                        </div>
+                                                        <div
+                                                            class="flex items-center gap-2 text-xs"
+                                                        >
+                                                            <span
+                                                                class="iconify text-green-500"
+                                                                data-icon="mdi:check-circle"
+                                                            ></span>
+                                                            <span
+                                                                >Password reset
+                                                                via email</span
+                                                            >
+                                                        </div>
+                                                        <div
+                                                            class="flex items-center gap-2 text-xs"
+                                                        >
+                                                            <span
+                                                                class="iconify text-green-500"
+                                                                data-icon="mdi:check-circle"
+                                                            ></span>
+                                                            <span
+                                                                >Session
+                                                                management with
+                                                                24h
+                                                                expiration</span
+                                                            >
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3"
+                                                >
+                                                    Reviewers
+                                                </h4>
+                                                <div
+                                                    class="flex items-center gap-3"
+                                                    id="reviewers-list"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-2 px-4 py-2 bg-zinc-100 rounded-xl"
+                                                    >
+                                                        <div
+                                                            class="w-6 h-6 bg-zinc-300 rounded-full"
+                                                        ></div>
+                                                        <span
+                                                            class="text-xs font-medium"
+                                                            >Add
+                                                            reviewer...</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Review Step -->
+                            <div id="review-content" class="hidden">
+                                <div class="max-w-3xl mx-auto">
+                                    <div class="text-center mb-10">
+                                        <h2 class="text-3xl font-bold mb-2">
+                                            Final Review
+                                        </h2>
+                                        <p class="text-zinc-500">
+                                            All checks must pass before merging
+                                        </p>
+                                    </div>
+
+                                    <div class="space-y-4">
+                                        <div
+                                            class="bg-white rounded-2xl border border-zinc-200 p-6"
+                                        >
+                                            <h3 class="font-semibold mb-5">
+                                                CI/CD Pipeline
+                                            </h3>
+                                            <div
+                                                class="space-y-3"
+                                                id="ci-checks"
+                                            >
+                                                <div
+                                                    class="ci-check flex items-center justify-between p-4 bg-zinc-50 rounded-xl"
+                                                    data-check="lint"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-3"
+                                                    >
+                                                        <div
+                                                            class="w-6 h-6 rounded-full border-2 border-zinc-300 flex items-center justify-center transition-all"
+                                                        >
+                                                            <span
+                                                                class="iconify text-white text-xs"
+                                                                data-icon="mdi:check"
+                                                            ></span>
+                                                        </div>
+                                                        <span
+                                                            class="font-medium"
+                                                            >Lint Checks</span
+                                                        >
+                                                    </div>
+                                                    <span
+                                                        class="text-xs text-zinc-400 status font-medium"
+                                                        >Pending</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="ci-check flex items-center justify-between p-4 bg-zinc-50 rounded-xl"
+                                                    data-check="unit"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-3"
+                                                    >
+                                                        <div
+                                                            class="w-6 h-6 rounded-full border-2 border-zinc-300 flex items-center justify-center transition-all"
+                                                        >
+                                                            <span
+                                                                class="iconify text-white text-xs"
+                                                                data-icon="mdi:check"
+                                                            ></span>
+                                                        </div>
+                                                        <span
+                                                            class="font-medium"
+                                                            >Unit Tests</span
+                                                        >
+                                                    </div>
+                                                    <span
+                                                        class="text-xs text-zinc-400 status font-medium"
+                                                        >Pending</span
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="ci-check flex items-center justify-between p-4 bg-zinc-50 rounded-xl"
+                                                    data-check="integration"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-3"
+                                                    >
+                                                        <div
+                                                            class="w-6 h-6 rounded-full border-2 border-zinc-300 flex items-center justify-center transition-all"
+                                                        >
+                                                            <span
+                                                                class="iconify text-white text-xs"
+                                                                data-icon="mdi:check"
+                                                            ></span>
+                                                        </div>
+                                                        <span
+                                                            class="font-medium"
+                                                            >Integration
+                                                            Tests</span
+                                                        >
+                                                    </div>
+                                                    <span
+                                                        class="text-xs text-zinc-400 status font-medium"
+                                                        >Pending</span
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            id="merge-section"
+                                            class="hidden bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-8 text-center"
+                                        >
+                                            <div
+                                                class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                                            >
+                                                <span
+                                                    class="iconify text-3xl text-green-600"
+                                                    data-icon="mdi:check-circle"
+                                                ></span>
+                                            </div>
+                                            <h3 class="text-xl font-bold mb-2">
+                                                All Checks Passed
+                                            </h3>
+                                            <p
+                                                class="text-sm text-zinc-600 mb-6"
+                                            >
+                                                This PR is ready to merge
+                                            </p>
+                                            <button
+                                                id="merge-btn"
+                                                class="px-8 py-3 bg-green-500 text-white rounded-xl text-sm font-medium hover:bg-green-600 transition-colors"
+                                            >
+                                                Merge Pull Request
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+
+                <!-- Complete View -->
+                <div
+                    id="complete-view"
+                    class="hidden h-full flex flex-col items-center justify-center p-8 bg-zinc-50"
+                >
+                    <div class="max-w-lg text-center">
+                        <div
+                            class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center mx-auto mb-8 scale-in"
+                        >
+                            <span
+                                class="iconify text-5xl text-green-600"
+                                data-icon="mdi:check-circle"
+                            ></span>
+                        </div>
+                        <h2 class="text-4xl font-bold mb-3">Spec Completed!</h2>
+                        <p class="text-zinc-500 mb-10">
+                            Your feature has been successfully implemented and
+                            merged.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-4 mb-10">
+                            <div
+                                class="bg-white rounded-2xl p-6 border border-zinc-200"
+                            >
+                                <div class="text-3xl font-bold mb-1">8m</div>
+                                <div class="text-xs text-zinc-500">
+                                    Duration
+                                </div>
+                            </div>
+                            <div
+                                class="bg-white rounded-2xl p-6 border border-zinc-200"
+                            >
+                                <div class="text-3xl font-bold mb-1">4</div>
+                                <div class="text-xs text-zinc-500">Tests</div>
+                            </div>
+                            <div
+                                class="bg-white rounded-2xl p-6 border border-zinc-200"
+                            >
+                                <div class="text-3xl font-bold mb-1">94%</div>
+                                <div class="text-xs text-zinc-500">
+                                    Coverage
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            id="new-spec-btn"
+                            class="px-10 py-4 bg-zinc-900 text-white rounded-2xl text-sm font-medium hover:bg-zinc-700 transition-colors flex items-center gap-2 mx-auto"
+                        >
+                            <span class="iconify" data-icon="mdi:plus"></span>
+                            Start New Spec
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const cursor = document.getElementById("cursor");
+            const specInput = document.getElementById("spec-input");
+            const startBtn = document.getElementById("start-btn");
+            const restartBtn = document.getElementById("restart-btn");
+            const pauseBtn = document.getElementById("pause-btn");
+            const pauseText = document.getElementById("pause-text");
+            const speedSelect = document.getElementById("speed-select");
+            const stepDots = document.querySelectorAll(".step-dot");
+            const activityLog = document.getElementById("activity-log");
+            const progressRing = document.getElementById(
+                "progress-ring-circle",
+            );
+            const progressText = document.getElementById("progress-text");
+
+            let isPaused = false;
+            let speed = 1;
+            let currentStep = 0;
+            let animationTimeout = null;
+
+            const circumference = 2 * Math.PI * 16;
+            progressRing.style.strokeDasharray = circumference;
+
+            function moveCursor(x, y) {
+                cursor.style.left = x + "px";
+                cursor.style.top = y + "px";
+            }
+
+            function clickAt(x, y, callback) {
+                moveCursor(x, y);
+                setTimeout(() => {
+                    cursor.classList.add("clicking");
+                    setTimeout(() => {
+                        cursor.classList.remove("clicking");
+                        if (callback) callback();
+                    }, 100);
+                }, 350 / speed);
+            }
+
+            function typeText(element, text, callback) {
+                let i = 0;
+                element.value = "";
+
+                function type() {
+                    if (isPaused) {
+                        animationTimeout = setTimeout(type, 50);
+                        return;
+                    }
+
+                    if (i < text.length) {
+                        element.value += text.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(type, 45 / speed);
+                    } else if (callback) {
+                        callback();
+                    }
+                }
+                type();
+            }
+
+            function wait(ms, callback) {
+                animationTimeout = setTimeout(() => {
+                    if (!isPaused && callback) callback();
+                }, ms / speed);
+            }
+
+            function addActivityLog(message, type = "info") {
+                const log = document.createElement("div");
+                log.className = "log-item";
+
+                const iconMap = {
+                    info: "mdi:information-outline",
+                    success: "mdi:check-circle",
+                    warning: "mdi:alert-circle",
+                    process: "mdi:cog",
+                };
+
+                const colorMap = {
+                    info: "text-blue-500",
+                    success: "text-green-500",
+                    warning: "text-amber-500",
+                    process: "text-zinc-400",
+                };
+
+                log.innerHTML = `
+                    <div class="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify ${colorMap[type]}" data-icon="${iconMap[type]}"></span>
+                            <span class="text-xs text-zinc-600">${message}</span>
+                        </div>
+                    </div>
+                `;
+
+                activityLog.insertBefore(log, activityLog.firstChild);
+            }
+
+            function updateProgress(percent) {
+                const offset = circumference - (percent / 100) * circumference;
+                progressRing.style.strokeDashoffset = offset;
+                progressText.textContent = percent + "%";
+            }
+
+            function setStepActive(stepNum) {
+                stepDots.forEach((dot, i) => {
+                    dot.classList.remove("active", "completed");
+                    if (i < stepNum - 1) dot.classList.add("completed");
+                    else if (i === stepNum - 1) dot.classList.add("active");
+                });
+
+                document
+                    .querySelectorAll(".timeline-step")
+                    .forEach((step, i) => {
+                        step.classList.remove("active", "completed");
+                        if (i < stepNum - 1) {
+                            step.classList.add("completed");
+                        } else if (i === stepNum - 1) {
+                            step.classList.add("active");
+                        }
+                    });
+
+                document
+                    .querySelectorAll(".timeline-connector")
+                    .forEach((conn, i) => {
+                        conn.classList.remove("completed");
+                        if (i < stepNum - 1) {
+                            conn.classList.add("completed");
+                        }
+                    });
+
+                currentStep = stepNum;
+            }
+
+            function showView(viewId) {
+                document
+                    .querySelectorAll("#view-container > div")
+                    .forEach((v) => v.classList.add("hidden"));
+                document.getElementById(viewId).classList.remove("hidden");
+            }
+
+            function showContent(contentId) {
+                document
+                    .querySelectorAll("#main-content > div")
+                    .forEach((c) => c.classList.add("hidden"));
+                const content = document.getElementById(contentId);
+                if (content) {
+                    content.classList.remove("hidden");
+                    content.classList.add("fade-in");
+                }
+            }
+
+            function completeCheckItem(checkNum) {
+                const el = document.querySelector(`[data-check="${checkNum}"]`);
+                if (el) {
+                    el.classList.add("checked");
+                }
+            }
+
+            function selectOption(containerId, value, answerId, answerText) {
+                const container = document.getElementById(containerId);
+                const btn = container.querySelector(`[data-value="${value}"]`);
+                if (btn) {
+                    btn.classList.add("selected");
+                }
+                const answer = document.getElementById(answerId);
+                if (answer) {
+                    answer.textContent = answerText;
+                    answer.classList.remove("hidden");
+                }
+            }
+
+            function runDemo() {
+                currentStep = 0;
+                activityLog.innerHTML = "";
+                updateProgress(0);
+
+                document.getElementById("spec-status").textContent =
+                    "In Progress";
+                document.getElementById("spec-status").className =
+                    "px-4 py-2 bg-amber-100 text-amber-700 rounded-xl text-xs font-medium";
+
+                stepDots.forEach((dot) =>
+                    dot.classList.remove("active", "completed"),
+                );
+                document
+                    .querySelectorAll(".timeline-step")
+                    .forEach((step) =>
+                        step.classList.remove("active", "completed"),
+                    );
+                document
+                    .querySelectorAll(".timeline-connector")
+                    .forEach((conn) => conn.classList.remove("completed"));
+
+                showView("start-view");
+                specInput.value = "";
+
+                document
+                    .querySelectorAll(".check-item")
+                    .forEach((el) => el.classList.remove("checked"));
+                document
+                    .querySelectorAll(".option-btn")
+                    .forEach((btn) => btn.classList.remove("selected"));
+                ["auth", "reset", "session", "rate"].forEach((id) => {
+                    const answer = document.getElementById(`${id}-answer`);
+                    if (answer) answer.classList.add("hidden");
+                });
+
+                document.querySelectorAll(".ci-check").forEach((check) => {
+                    const circle = check.querySelector(".w-6");
+                    const status = check.querySelector(".status");
+                    circle.classList.remove("bg-green-500", "border-green-500");
+                    status.textContent = "Pending";
+                    status.classList.remove("text-green-600");
+                    status.classList.add("text-zinc-400");
+                });
+
+                document
+                    .getElementById("merge-section")
+                    .classList.add("hidden");
+
+                ["branch-status", "commit-status", "push-status"].forEach(
+                    (id) => {
+                        const el = document.getElementById(id);
+                        el.textContent = "Pending";
+                        el.className =
+                            "px-3 py-1.5 bg-zinc-100 text-zinc-500 rounded-lg text-xs font-medium";
+                    },
+                );
+
+                moveCursor(window.innerWidth / 2, window.innerHeight / 2);
+
+                wait(600, () => {
+                    const inputRect = specInput.getBoundingClientRect();
+                    clickAt(
+                        inputRect.left + 20,
+                        inputRect.top + inputRect.height / 2,
+                        () => {
+                            typeText(
+                                specInput,
+                                "Add user authentication with OAuth support",
+                                () => {
+                                    wait(500, () => {
+                                        const btnRect =
+                                            startBtn.getBoundingClientRect();
+                                        clickAt(
+                                            btnRect.left + btnRect.width / 2,
+                                            btnRect.top + btnRect.height / 2,
+                                            () => {
+                                                startWorkflow();
+                                            },
+                                        );
+                                    });
+                                },
+                            );
+                        },
+                    );
+                });
+            }
+
+            function startWorkflow() {
+                showView("workflow-view");
+                addActivityLog("Workflow started", "info");
+
+                wait(800, () => runClarify());
+            }
+
+            function runClarify() {
+                setStepActive(1);
+                showContent("clarify-content");
+                updateProgress(10);
+
+                wait(800, () => {
+                    const authBtn = document.querySelector(
+                        '#auth-options [data-value="oauth"]',
+                    );
+                    const authRect = authBtn.getBoundingClientRect();
+                    clickAt(
+                        authRect.left + authRect.width / 2,
+                        authRect.top + authRect.height / 2,
+                        () => {
+                            selectOption(
+                                "auth-options",
+                                "oauth",
+                                "auth-answer",
+                                "OAuth providers (Google, GitHub)",
+                            );
+                            completeCheckItem(1);
+                            addActivityLog(
+                                "Auth method selected: OAuth",
+                                "success",
+                            );
+
+                            wait(600, () => {
+                                const resetBtn = document.querySelector(
+                                    '#reset-options [data-value="yes"]',
+                                );
+                                const resetRect =
+                                    resetBtn.getBoundingClientRect();
+                                clickAt(
+                                    resetRect.left + resetRect.width / 2,
+                                    resetRect.top + resetBtn.height / 2,
+                                    () => {
+                                        selectOption(
+                                            "reset-options",
+                                            "yes",
+                                            "reset-answer",
+                                            "Yes, via email",
+                                        );
+                                        completeCheckItem(2);
+                                        addActivityLog(
+                                            "Password reset enabled",
+                                            "success",
+                                        );
+
+                                        wait(600, () => {
+                                            const sessionBtn =
+                                                document.querySelector(
+                                                    '#session-options [data-value="24h"]',
+                                                );
+                                            const sessionRect =
+                                                sessionBtn.getBoundingClientRect();
+                                            clickAt(
+                                                sessionRect.left +
+                                                    sessionRect.width / 2,
+                                                sessionRect.top +
+                                                    sessionBtn.height / 2,
+                                                () => {
+                                                    selectOption(
+                                                        "session-options",
+                                                        "24h",
+                                                        "session-answer",
+                                                        "24-hour sessions",
+                                                    );
+                                                    completeCheckItem(3);
+                                                    addActivityLog(
+                                                        "Session duration: 24 hours",
+                                                        "success",
+                                                    );
+
+                                                    wait(600, () => {
+                                                        const rateBtn =
+                                                            document.querySelector(
+                                                                '#rate-options [data-value="yes"]',
+                                                            );
+                                                        const rateRect =
+                                                            rateBtn.getBoundingClientRect();
+                                                        clickAt(
+                                                            rateRect.left +
+                                                                rateRect.width /
+                                                                    2,
+                                                            rateRect.top +
+                                                                rateBtn.height /
+                                                                    2,
+                                                            () => {
+                                                                selectOption(
+                                                                    "rate-options",
+                                                                    "yes",
+                                                                    "rate-answer",
+                                                                    "5 attempts max",
+                                                                );
+                                                                completeCheckItem(
+                                                                    4,
+                                                                );
+                                                                addActivityLog(
+                                                                    "Rate limiting: 5 attempts",
+                                                                    "success",
+                                                                );
+
+                                                                wait(
+                                                                    800,
+                                                                    () => {
+                                                                        const completeBtn =
+                                                                            document.getElementById(
+                                                                                "complete-clarify-btn",
+                                                                            );
+                                                                        completeBtn.disabled = false;
+                                                                        completeBtn.classList.remove(
+                                                                            "opacity-50",
+                                                                            "cursor-not-allowed",
+                                                                        );
+                                                                        const btnRect =
+                                                                            completeBtn.getBoundingClientRect();
+                                                                        clickAt(
+                                                                            btnRect.left +
+                                                                                btnRect.width /
+                                                                                    2,
+                                                                            btnRect.top +
+                                                                                btnRect.height /
+                                                                                    2,
+                                                                            () => {
+                                                                                runStore();
+                                                                            },
+                                                                        );
+                                                                    },
+                                                                );
+                                                            },
+                                                        );
+                                                    });
+                                                },
+                                            );
+                                        });
+                                    },
+                                );
+                            });
+                        },
+                    );
+                });
+            }
+
+            function runStore() {
+                setStepActive(2);
+                showContent("store-content");
+                updateProgress(25);
+                addActivityLog("Spec document created", "success");
+
+                const specContent = `# Add User Authentication
+
+## Status: In Progress
+
+## Requirements
+- OAuth authentication (Google, GitHub)
+- Password reset via email
+- 24-hour session duration
+- Rate limiting (5 attempts)
+
+## Acceptance Criteria
+- [ ] User can login with OAuth
+- [ ] User can reset password
+- [ ] Sessions expire after 24h
+- [ ] Login rate limited
+
+## Implementation Notes
+- Use JWT for session management
+- Store refresh tokens securely
+- Implement rate limiting middleware`;
+
+                const specContentEl = document.getElementById("spec-content");
+                specContentEl.innerHTML = "";
+
+                let i = 0;
+                function typeSpec() {
+                    if (i < specContent.length) {
+                        specContentEl.textContent += specContent.charAt(i);
+                        i++;
+                        animationTimeout = setTimeout(typeSpec, 2 / speed);
+                    } else {
+                        wait(1000, () => runExecute());
+                    }
+                }
+                typeSpec();
+            }
+
+            function runExecute() {
+                setStepActive(3);
+                showContent("execute-content");
+                updateProgress(40);
+
+                const codeEditor = document.getElementById("code-editor");
+                const testOutput = document.getElementById("test-output");
+                const tddPhases = document.querySelectorAll(".tdd-phase");
+
+                addActivityLog("TDD cycle started", "info");
+
+                wait(500, () => {
+                    tddPhases[0].classList.add("active");
+
+                    const testCode = `<span class="text-purple-400">describe</span>(<span class="text-green-400">'AuthService'</span>, () => {
+  <span class="text-purple-400">it</span>(<span class="text-green-400">'should authenticate user'</span>, async () => {
+    <span class="text-blue-400">const</span> result = <span class="text-purple-400">await</span> auth.login(email, password);
+    <span class="text-yellow-400">expect</span>(result.success).<span class="text-purple-400">toBe</span>(<span class="text-orange-400">true</span>);
+  });
+});`;
+
+                    codeEditor.innerHTML = "";
+                    let j = 0;
+                    function typeCode() {
+                        if (j < testCode.length) {
+                            codeEditor.innerHTML += testCode.charAt(j);
+                            j++;
+                            animationTimeout = setTimeout(typeCode, 6 / speed);
+                        } else {
+                            wait(500, () => {
+                                testOutput.innerHTML = `
+                                    <div class="space-y-3">
+                                        <div class="flex items-center gap-2 text-red-600">
+                                            <span class="iconify text-lg" data-icon="mdi:close-circle"></span>
+                                            <span class="font-medium">4 tests failed</span>
+                                        </div>
+                                        <div class="text-xs text-zinc-500 font-mono p-3 bg-red-50 rounded-lg">Expected: true, Received: undefined</div>
+                                    </div>
+                                `;
+                                addActivityLog(
+                                    "Tests written (RED phase)",
+                                    "warning",
+                                );
+                                updateProgress(55);
+
+                                wait(800, () => {
+                                    tddPhases[0].classList.remove("active");
+                                    tddPhases[1].classList.add("active");
+
+                                    codeEditor.innerHTML = `<span class="text-purple-400">class</span> <span class="text-yellow-400">AuthService</span> {
+  <span class="text-purple-400">async</span> <span class="text-blue-400">login</span>(email, password) {
+    <span class="text-gray-500">// Validate credentials</span>
+    <span class="text-purple-400">const</span> user = <span class="text-purple-400">await</span> db.findUser(email);
+    <span class="text-purple-400">return</span> { success: <span class="text-orange-400">true</span>, token };
+  }
+}`;
+
+                                    wait(500, () => {
+                                        testOutput.innerHTML = `
+                                            <div class="space-y-3">
+                                                <div class="flex items-center gap-2 text-green-600">
+                                                    <span class="iconify text-lg" data-icon="mdi:check-circle"></span>
+                                                    <span class="font-medium">4 tests passed</span>
+                                                </div>
+                                                <div class="text-xs text-zinc-500">All tests completed successfully</div>
+                                            </div>
+                                        `;
+                                        addActivityLog(
+                                            "Tests passing (GREEN)",
+                                            "success",
+                                        );
+                                        updateProgress(70);
+
+                                        wait(800, () => {
+                                            tddPhases[1].classList.remove(
+                                                "active",
+                                            );
+                                            tddPhases[2].classList.add(
+                                                "active",
+                                            );
+
+                                            codeEditor.innerHTML += `\n<div class="mt-3 text-gray-500">// Refactored for clarity</div>`;
+                                            addActivityLog(
+                                                "Code refactored",
+                                                "info",
+                                            );
+
+                                            wait(800, () => runCommit());
+                                        });
+                                    });
+                                });
+                            });
+                        }
+                    }
+                    typeCode();
+                });
+            }
+
+            function runCommit() {
+                setStepActive(4);
+                showContent("commit-content");
+                updateProgress(75);
+
+                const statuses = [
+                    "branch-status",
+                    "commit-status",
+                    "push-status",
+                ];
+                const labels = [
+                    "Creating branch...",
+                    "Committing changes...",
+                    "Pushing to remote...",
+                ];
+
+                let i = 0;
+                function processStep() {
+                    if (i >= statuses.length) {
+                        wait(800, () => runPRCreate());
+                        return;
+                    }
+
+                    const statusEl = document.getElementById(statuses[i]);
+                    statusEl.textContent = labels[i];
+                    statusEl.classList.remove("bg-zinc-100", "text-zinc-500");
+                    statusEl.classList.add("bg-amber-100", "text-amber-700");
+
+                    wait(800, () => {
+                        statusEl.innerHTML =
+                            '<span class="flex items-center gap-1"><span class="iconify text-green-500" data-icon="mdi:check"></span> Done</span>';
+                        statusEl.classList.remove(
+                            "bg-amber-100",
+                            "text-amber-700",
+                        );
+                        statusEl.classList.add(
+                            "bg-green-100",
+                            "text-green-700",
+                        );
+                        addActivityLog(labels[i].replace("...", ""), "success");
+                        i++;
+                        wait(600, processStep);
+                    });
+                }
+
+                processStep();
+            }
+
+            function runPRCreate() {
+                setStepActive(5);
+                showContent("pr-content");
+                updateProgress(85);
+                addActivityLog("Pull request created", "success");
+
+                wait(1000, () => {
+                    const reviewersList =
+                        document.getElementById("reviewers-list");
+                    reviewersList.innerHTML = `
+                        <div class="flex items-center gap-2 px-4 py-2 bg-zinc-100 rounded-xl">
+                            <div class="w-6 h-6 bg-zinc-300 rounded-full"></div>
+                            <span class="text-xs font-medium">@senior-dev</span>
+                        </div>
+                        <div class="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl">
+                            <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="iconify text-xs text-green-600" data-icon="mdi:check"></span>
+                            </div>
+                            <span class="text-xs font-medium text-green-700">Approved</span>
+                        </div>
+                    `;
+                    addActivityLog("Reviewer assigned and approved", "success");
+
+                    wait(800, () => runReview());
+                });
+            }
+
+            function runReview() {
+                setStepActive(6);
+                showContent("review-content");
+                updateProgress(90);
+
+                const checks = [
+                    { id: "lint", name: "Lint Checks" },
+                    { id: "unit", name: "Unit Tests" },
+                    { id: "integration", name: "Integration Tests" },
+                ];
+
+                let i = 0;
+                function runCheck() {
+                    if (i >= checks.length) {
+                        wait(800, () => {
+                            document
+                                .getElementById("merge-section")
+                                .classList.remove("hidden");
+                            document
+                                .getElementById("merge-section")
+                                .classList.add("fade-in");
+
+                            wait(1000, () => {
+                                const mergeBtn =
+                                    document.getElementById("merge-btn");
+                                const btnRect =
+                                    mergeBtn.getBoundingClientRect();
+                                clickAt(
+                                    btnRect.left + btnRect.width / 2,
+                                    btnRect.top + btnRect.height / 2,
+                                    () => {
+                                        addActivityLog(
+                                            "Merged successfully!",
+                                            "success",
+                                        );
+                                        updateProgress(100);
+
+                                        wait(800, () => {
+                                            document.getElementById(
+                                                "spec-status",
+                                            ).textContent = "Completed";
+                                            document.getElementById(
+                                                "spec-status",
+                                            ).className =
+                                                "px-4 py-2 bg-green-100 text-green-700 rounded-xl text-xs font-medium";
+
+                                            wait(500, () => {
+                                                showView("complete-view");
+                                                moveCursor(
+                                                    window.innerWidth / 2,
+                                                    window.innerHeight / 2,
+                                                );
+                                            });
+                                        });
+                                    },
+                                );
+                            });
+                        });
+                        return;
+                    }
+
+                    const checkEl = document.querySelector(
+                        `[data-check="${checks[i].id}"]`,
+                    );
+                    const circle = checkEl.querySelector(".w-6");
+                    const status = checkEl.querySelector(".status");
+
+                    status.textContent = "Running...";
+                    status.classList.remove("text-zinc-400");
+                    status.classList.add("text-amber-600");
+
+                    wait(1000, () => {
+                        circle.classList.remove("border-zinc-300");
+                        circle.classList.add(
+                            "bg-green-500",
+                            "border-green-500",
+                        );
+                        status.textContent = "Passed";
+                        status.classList.remove("text-amber-600");
+                        status.classList.add("text-green-600");
+                        addActivityLog(`${checks[i].name} passed`, "success");
+                        i++;
+                        wait(500, runCheck);
+                    });
+                }
+
+                runCheck();
+            }
+
+            restartBtn.addEventListener("click", () => {
+                if (animationTimeout) clearTimeout(animationTimeout);
+                isPaused = false;
+                pauseText.textContent = "Pause";
+                runDemo();
+            });
+
+            pauseBtn.addEventListener("click", () => {
+                isPaused = !isPaused;
+                pauseText.textContent = isPaused ? "Resume" : "Pause";
+            });
+
+            speedSelect.addEventListener("change", (e) => {
+                speed = parseFloat(e.target.value);
+            });
+
+            document
+                .getElementById("new-spec-btn")
+                ?.addEventListener("click", () => {
+                    runDemo();
+                });
+
+            runDemo();
+        </script>
+    </body>
+</html>

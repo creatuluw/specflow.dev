@@ -1,0 +1,2920 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>TE9-OS — Neural Development Architecture v1.1</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --paper: #f4ede4;
+                --paper-dark: #e8dfd3;
+                --paper-warm: #ede5d8;
+                --ink: #2c2825;
+                --ink-medium: #4a4540;
+                --ink-light: #6b665f;
+                --ink-faint: #9a9590;
+                --accent: #8b6b4c;
+                --accent-light: #a68b6a;
+                --sage: #7a8b7a;
+                --indigo: #5c6b8a;
+                --terracotta: #b87a5c;
+                --border: rgba(44, 40, 37, 0.12);
+                --border-strong: rgba(44, 40, 37, 0.2);
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                html {
+                    scroll-behavior: auto;
+                }
+                *,
+                *::before,
+                *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+
+            body {
+                font-family: "Noto Sans", sans-serif;
+                background: var(--paper);
+                color: var(--ink);
+                line-height: 1.7;
+                overflow-x: hidden;
+                position: relative;
+            }
+
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+                opacity: 0.03;
+                pointer-events: none;
+                z-index: 1000;
+            }
+
+            .font-display {
+                font-family: "Cormorant Garamond", serif;
+            }
+
+            .font-mono {
+                font-family: "Fira Code", monospace;
+            }
+
+            #neural-canvas {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            .content-layer {
+                position: relative;
+                z-index: 10;
+            }
+
+            .rice-panel {
+                background: rgba(244, 237, 228, 0.85);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid var(--border);
+                box-shadow: 0 1px 3px rgba(44, 40, 37, 0.04);
+            }
+
+            .ink-text {
+                color: var(--ink-medium);
+            }
+
+            .reveal {
+                opacity: 0;
+                transform: translateY(40px);
+                transition:
+                    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .reveal.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .reveal-delay-1 {
+                transition-delay: 0.1s;
+            }
+            .reveal-delay-2 {
+                transition-delay: 0.2s;
+            }
+            .reveal-delay-3 {
+                transition-delay: 0.3s;
+            }
+            .reveal-delay-4 {
+                transition-delay: 0.4s;
+            }
+
+            @keyframes breathe {
+                0%,
+                100% {
+                    transform: scale(1);
+                    opacity: 0.7;
+                }
+                50% {
+                    transform: scale(1.02);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes float {
+                0%,
+                100% {
+                    transform: translateY(0) rotate(0deg);
+                }
+                50% {
+                    transform: translateY(-8px) rotate(0.5deg);
+                }
+            }
+
+            @keyframes brush-stroke {
+                0% {
+                    stroke-dashoffset: 1000;
+                }
+                100% {
+                    stroke-dashoffset: 0;
+                }
+            }
+
+            @keyframes ink-drop {
+                0% {
+                    transform: scale(0);
+                    opacity: 0;
+                }
+                50% {
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0.6;
+                }
+            }
+
+            .animate-breathe {
+                animation: breathe 5s ease-in-out infinite;
+            }
+            .animate-float {
+                animation: float 10s ease-in-out infinite;
+            }
+
+            .ink-stroke {
+                position: relative;
+            }
+
+            .ink-stroke::after {
+                content: "";
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                background: var(--ink);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .ink-stroke:hover::after {
+                transform: scaleX(1);
+            }
+
+            .card-rice {
+                position: relative;
+                background: linear-gradient(
+                    145deg,
+                    rgba(244, 237, 228, 0.9),
+                    rgba(232, 223, 211, 0.7)
+                );
+                border: 1px solid var(--border);
+                transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .card-rice::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                    rgba(139, 107, 76, 0.08),
+                    transparent 50%
+                );
+                opacity: 0;
+                transition: opacity 0.4s ease;
+                border-radius: inherit;
+            }
+
+            .card-rice:hover::before {
+                opacity: 1;
+            }
+
+            .card-rice:hover {
+                transform: translateY(-4px);
+                box-shadow:
+                    0 12px 40px -10px rgba(44, 40, 37, 0.12),
+                    0 4px 12px -4px rgba(44, 40, 37, 0.08);
+            }
+
+            .btn-primary {
+                position: relative;
+                background: var(--ink);
+                color: var(--paper);
+                padding: 16px 40px;
+                font-weight: 500;
+                letter-spacing: 0.03em;
+                border: none;
+                cursor: pointer;
+                overflow: hidden;
+                transition: all 0.4s ease;
+            }
+
+            .btn-primary:hover {
+                background: var(--ink-medium);
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px -6px rgba(44, 40, 37, 0.3);
+            }
+
+            .btn-primary span {
+                position: relative;
+                z-index: 1;
+            }
+
+            .btn-outline {
+                position: relative;
+                background: transparent;
+                color: var(--ink);
+                padding: 16px 40px;
+                font-weight: 500;
+                border: 1.5px solid var(--border-strong);
+                cursor: pointer;
+                overflow: hidden;
+                transition: all 0.4s ease;
+            }
+
+            .btn-outline:hover {
+                border-color: var(--ink);
+                background: var(--ink);
+                color: var(--paper);
+            }
+
+            .btn-outline span {
+                position: relative;
+                z-index: 1;
+            }
+
+            .nav-link {
+                position: relative;
+                color: var(--ink-medium);
+                font-weight: 500;
+                transition: color 0.3s ease;
+            }
+
+            .nav-link::after {
+                content: "";
+                position: absolute;
+                bottom: -6px;
+                left: 50%;
+                transform: translateX(-50%) scaleX(0);
+                width: 24px;
+                height: 2px;
+                background: var(--accent);
+                transition: transform 0.3s ease;
+            }
+
+            .nav-link:hover {
+                color: var(--ink);
+            }
+
+            .nav-link:hover::after {
+                transform: translateX(-50%) scaleX(1);
+            }
+
+            .terminal-window {
+                background: var(--paper-dark);
+                border: 1px solid var(--border-strong);
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 8px 32px -8px rgba(44, 40, 37, 0.15);
+            }
+
+            .terminal-header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 16px 20px;
+                background: var(--paper-warm);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .terminal-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                border: 1px solid var(--border-strong);
+            }
+
+            .terminal-body {
+                padding: 24px;
+                font-family: "Fira Code", monospace;
+                font-size: 13px;
+                line-height: 2;
+            }
+
+            .terminal-line {
+                display: flex;
+                gap: 12px;
+            }
+
+            .terminal-prompt {
+                color: var(--accent);
+            }
+            .terminal-command {
+                color: var(--ink);
+            }
+            .terminal-output {
+                color: var(--ink-light);
+                padding-left: 24px;
+            }
+            .terminal-success {
+                color: var(--sage);
+            }
+            .terminal-accent {
+                color: var(--indigo);
+            }
+
+            .stat-node {
+                position: relative;
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background: var(--paper-warm);
+                border: 2px solid var(--border-strong);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .flow-connector {
+                position: relative;
+                padding-left: 36px;
+            }
+
+            .flow-connector::before {
+                content: "";
+                position: absolute;
+                left: 9px;
+                top: 24px;
+                bottom: -16px;
+                width: 1px;
+                background: var(--border-strong);
+            }
+
+            .flow-connector:last-child::before {
+                display: none;
+            }
+
+            .flow-dot {
+                position: absolute;
+                left: 0;
+                top: 6px;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--paper);
+                border: 1.5px solid var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .flow-dot::after {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--accent);
+            }
+
+            .agent-card {
+                position: relative;
+                transition: all 0.4s ease;
+                border: 1px solid var(--border);
+            }
+
+            .agent-card:hover {
+                transform: translateY(-4px);
+                border-color: var(--border-strong);
+                box-shadow: 0 12px 32px -8px rgba(44, 40, 37, 0.1);
+            }
+
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--paper);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--ink-faint);
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--ink-light);
+            }
+
+            a:focus-visible,
+            button:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 4px;
+            }
+
+            .section-line {
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--border-strong) 15%,
+                    var(--accent) 50%,
+                    var(--border-strong) 85%,
+                    transparent
+                );
+            }
+
+            .ink-blob {
+                position: absolute;
+                border-radius: 50%;
+                background: radial-gradient(
+                    circle,
+                    rgba(44, 40, 37, 0.04),
+                    transparent 70%
+                );
+                filter: blur(40px);
+                pointer-events: none;
+            }
+
+            .brush-border {
+                position: relative;
+            }
+
+            .brush-border::before {
+                content: "";
+                position: absolute;
+                inset: -1px;
+                background: linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--sage),
+                    var(--indigo)
+                );
+                opacity: 0;
+                transition: opacity 0.4s ease;
+                z-index: -1;
+                border-radius: inherit;
+            }
+
+            .brush-border:hover::before {
+                opacity: 0.15;
+            }
+
+            .paper-texture {
+                position: relative;
+            }
+
+            .paper-texture::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+                opacity: 0.02;
+                pointer-events: none;
+                border-radius: inherit;
+            }
+
+            /* Knowledge Graph Styles */
+            .node-label {
+                position: absolute;
+                color: var(--ink);
+                padding: 6px 10px;
+                background: rgba(244, 237, 228, 0.95);
+                border-radius: 4px;
+                font-size: 11px;
+                font-weight: 500;
+                pointer-events: none;
+                white-space: nowrap;
+                transform: translate(-50%, -100%);
+                margin-top: -15px;
+                border: 1px solid rgba(139, 107, 76, 0.3);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                opacity: 0;
+                transition: opacity 0.2s ease;
+                z-index: 1000;
+            }
+
+            .node-label.visible {
+                opacity: 1;
+            }
+
+            #info-panel {
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                width: 350px;
+                max-height: calc(100vh - 120px);
+                background: rgba(244, 237, 228, 0.98);
+                border-radius: 8px;
+                padding: 20px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+                border: 1px solid var(--border);
+                overflow-y: auto;
+                display: none;
+                z-index: 2000;
+            }
+
+            #info-panel.visible {
+                display: block;
+            }
+
+            #info-panel h2 {
+                color: var(--accent);
+                font-family: "Cormorant Garamond", serif;
+                font-size: 18px;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid var(--border);
+            }
+
+            #info-panel .close-btn {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: none;
+                border: none;
+                font-size: 24px;
+                color: var(--ink-light);
+                cursor: pointer;
+                width: 30px;
+                height: 30px;
+                border-radius: 4px;
+            }
+
+            #info-panel .close-btn:hover {
+                background: rgba(139, 107, 76, 0.1);
+                color: var(--accent);
+            }
+
+            #info-panel .property {
+                margin-bottom: 12px;
+            }
+
+            #info-panel .property-label {
+                font-weight: 600;
+                color: var(--ink-light);
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 4px;
+            }
+
+            #info-panel .property-value {
+                color: var(--ink);
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            #info-panel .property-value ul {
+                margin-left: 20px;
+                margin-top: 5px;
+            }
+
+            #info-panel .property-value code {
+                background: rgba(139, 107, 76, 0.1);
+                padding: 2px 6px;
+                border-radius: 3px;
+                font-size: 12px;
+                font-family: "Fira Code", monospace;
+            }
+
+            #info-panel .node-type {
+                display: inline-block;
+                background: var(--accent);
+                color: var(--paper);
+                padding: 4px 10px;
+                border-radius: 12px;
+                font-size: 10px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 15px;
+            }
+
+            #graph-controls {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                display: none;
+                gap: 10px;
+                z-index: 1500;
+            }
+
+            #graph-controls.visible {
+                display: flex;
+            }
+
+            #graph-controls button {
+                background: rgba(244, 237, 228, 0.95);
+                border: 1px solid var(--border);
+                padding: 10px 20px;
+                border-radius: 6px;
+                color: var(--ink);
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+            #graph-controls button:hover {
+                background: rgba(139, 107, 76, 0.1);
+                border-color: var(--accent);
+            }
+
+            #graph-controls button.active {
+                background: var(--accent);
+                color: var(--paper);
+                border-color: var(--accent);
+            }
+
+            #legend {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: rgba(244, 237, 228, 0.95);
+                padding: 15px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+                z-index: 1500;
+                display: none;
+            }
+
+            #legend.visible {
+                display: block;
+            }
+
+            #legend h3 {
+                font-size: 11px;
+                color: var(--ink-light);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 10px;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 6px;
+                font-size: 11px;
+                color: var(--ink);
+            }
+
+            .legend-color {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+            }
+
+            #stats {
+                position: fixed;
+                top: 80px;
+                left: 20px;
+                background: rgba(244, 237, 228, 0.95);
+                padding: 12px 16px;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+                font-size: 11px;
+                color: var(--ink-light);
+                z-index: 1500;
+                display: none;
+            }
+
+            #stats.visible {
+                display: block;
+            }
+
+            #close-graph-view {
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--ink);
+                color: var(--paper);
+                border: none;
+                padding: 12px 32px;
+                border-radius: 6px;
+                font-family: inherit;
+                font-size: 14px;
+                font-weight: 500;
+                cursor: pointer;
+                z-index: 2000;
+                display: none;
+                transition: all 0.3s ease;
+            }
+
+            #close-graph-view:hover {
+                background: var(--ink-medium);
+            }
+
+            #close-graph-view.visible {
+                display: block;
+            }
+
+            body.graph-interactive .content-layer {
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.4s ease;
+            }
+
+            body.graph-interactive #neural-canvas {
+                pointer-events: auto;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="neural-canvas"></canvas>
+
+        <div id="stats">
+            <div>Nodes: <strong id="node-count">0</strong></div>
+            <div>Relationships: <strong id="rel-count">0</strong></div>
+        </div>
+
+        <div id="graph-controls">
+            <button id="btn-labels" onclick="toggleLabels()">Show Labels</button>
+            <button id="btn-reset" onclick="resetCamera()">Reset View</button>
+        </div>
+
+        <div id="legend">
+            <h3>Node Types</h3>
+            <div class="legend-item"><div class="legend-color" style="background: #8b6b4c;"></div><span>Agent</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #6b665f;"></div><span>Command</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #2c2825;"></div><span>System</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #9a9590;"></div><span>Directory</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #7a7570;"></div><span>File</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #5c6b8a;"></div><span>Workflow Step</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #b87a5c;"></div><span>Other</span></div>
+        </div>
+
+        <button id="close-graph-view" onclick="exitGraphMode()">← Back</button>
+
+        <div id="info-panel">
+            <button class="close-btn" onclick="closeInfoPanel()">&times;</button>
+            <div class="node-type" id="info-node-type"></div>
+            <h2 id="info-title"></h2>
+            <div id="info-content"></div>
+        </div>
+
+        <div class="content-layer">
+            <nav class="fixed top-0 left-0 right-0 z-50 rice-panel">
+                <div
+                    class="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between"
+                >
+                    <a href="#" class="flex items-center gap-4 group">
+                        <div class="relative">
+                            <div
+                                class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] border border-[var(--border-strong)] flex items-center justify-center group-hover:border-[var(--accent)] transition-all duration-300"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    class="text-[var(--ink)]"
+                                >
+                                    <path
+                                        d="M12 2L2 7l10 5 10-5-10-5z"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M2 17l10 5 10-5"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="M2 12l10 5 10-5"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <span
+                                class="font-display text-xl font-semibold tracking-tight"
+                                >TE9-OS</span
+                            >
+                            <span
+                                class="block text-[10px] text-[var(--ink-light)] uppercase tracking-[0.25em] font-mono"
+                                >v1.1 Neural</span
+                            >
+                        </div>
+                    </a>
+
+                    <div class="hidden md:flex items-center gap-10">
+                        <a href="#features" class="nav-link text-sm"
+                            >Features</a
+                        >
+                        <a href="#agents" class="nav-link text-sm">Agents</a>
+                        <a href="#process" class="nav-link text-sm">Process</a>
+                        <a href="#" class="nav-link text-sm" onclick="enterGraphMode(event)">Docs</a>
+                        <button
+                            class="btn-primary text-sm"
+                            onclick="scrollToSection('quickstart')"
+                        >
+                            <span>Initialize</span>
+                        </button>
+                    </div>
+
+                    <button
+                        class="md:hidden p-2 text-[var(--ink-medium)]"
+                        onclick="toggleMobileMenu()"
+                        aria-label="Menu"
+                    >
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div
+                    id="mobileMenu"
+                    class="hidden md:hidden border-t border-[var(--border)] bg-[var(--paper)]"
+                >
+                    <div class="px-8 py-6 flex flex-col gap-4">
+                        <a
+                            href="#features"
+                            class="text-sm text-[var(--ink-medium)]"
+                            >Features</a
+                        >
+                        <a
+                            href="#agents"
+                            class="text-sm text-[var(--ink-medium)]"
+                            >Agents</a
+                        >
+                        <a
+                            href="#process"
+                            class="text-sm text-[var(--ink-medium)]"
+                            >Process</a
+                        >
+                        <a
+                            href="#"
+                            onclick="enterGraphMode(event)"
+                            class="text-sm text-[var(--ink-medium)]"
+                            >Docs</a
+                        >
+                        <button
+                            class="btn-primary text-sm mt-2"
+                            onclick="scrollToSection('quickstart')"
+                        >
+                            <span>Initialize</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <header
+                class="min-h-screen flex items-center pt-24 relative overflow-hidden"
+            >
+                <div
+                    class="ink-blob w-[500px] h-[500px] -top-20 -right-20 opacity-60"
+                ></div>
+                <div
+                    class="ink-blob w-[400px] h-[400px] bottom-20 -left-20 opacity-40"
+                ></div>
+
+                <div class="max-w-7xl mx-auto px-8 py-20 w-full">
+                    <div class="grid lg:grid-cols-2 gap-20 items-center">
+                        <div>
+                            <div class="reveal">
+                                <div
+                                    class="inline-flex items-center gap-3 mb-8"
+                                >
+                                    <div
+                                        class="w-2 h-2 rounded-full bg-[var(--sage)]"
+                                    ></div>
+                                    <span
+                                        class="font-mono text-xs text-[var(--sage)] uppercase tracking-[0.2em]"
+                                        >System Online</span
+                                    >
+                                </div>
+                            </div>
+
+                            <h1
+                                class="reveal reveal-delay-1 font-display text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.05] mb-8 tracking-tight"
+                            >
+                                <span class="block text-[var(--ink-light)]"
+                                    >Development</span
+                                >
+                                <span class="block text-[var(--ink)]"
+                                    >reimagined</span
+                                >
+                            </h1>
+
+                            <p
+                                class="reveal reveal-delay-2 text-lg text-[var(--ink-medium)] max-w-lg mb-12 leading-relaxed"
+                            >
+                                An intelligent agent architecture orchestrating
+                                your development process. Six specialized minds
+                                working in harmony — capturing knowledge,
+                                enforcing quality, never losing context.
+                            </p>
+
+                            <div
+                                class="reveal reveal-delay-3 flex flex-wrap gap-4"
+                            >
+                                <button
+                                    class="btn-primary"
+                                    onclick="scrollToSection('quickstart')"
+                                >
+                                    <span>Enter System</span>
+                                </button>
+                                <button
+                                    class="btn-outline"
+                                    onclick="enterGraphMode(event)"
+                                >
+                                    <span>Documentation</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="reveal reveal-delay-2 hidden lg:block">
+                            <div class="terminal-window animate-float">
+                                <div class="terminal-header">
+                                    <div
+                                        class="terminal-dot bg-[var(--paper)]"
+                                    ></div>
+                                    <div
+                                        class="terminal-dot bg-[var(--paper)]"
+                                    ></div>
+                                    <div
+                                        class="terminal-dot bg-[var(--paper)]"
+                                    ></div>
+                                    <span
+                                        class="ml-auto text-xs text-[var(--ink-light)] font-mono"
+                                        >te9-os://v1.1</span
+                                    >
+                                </div>
+                                <div class="terminal-body">
+                                    <div class="terminal-line mb-2">
+                                        <span class="terminal-prompt">-></span>
+                                        <span class="terminal-command"
+                                            >te9-os init</span
+                                        >
+                                    </div>
+                                    <div class="terminal-output mb-4">
+                                        <div class="terminal-success">
+                                            * System initialized
+                                        </div>
+                                        <div class="terminal-success">
+                                            * 6 agents configured
+                                        </div>
+                                        <div class="terminal-success">
+                                            * Neural memory active
+                                        </div>
+                                    </div>
+                                    <div class="terminal-line mb-2">
+                                        <span class="terminal-prompt">-></span>
+                                        <span class="terminal-command"
+                                            >request: "Add auth"</span
+                                        >
+                                    </div>
+                                    <div class="terminal-output mb-2">
+                                        <div>
+                                            <span class="terminal-accent"
+                                                >analyzing</span
+                                            >
+                                            neural pathways...
+                                        </div>
+                                        <div class="text-[var(--terracotta)]">
+                                            complexity: 6/10
+                                        </div>
+                                        <div>generating spec matrix...</div>
+                                        <div>initiating TDD sequence...</div>
+                                    </div>
+                                    <div class="terminal-line">
+                                        <span class="terminal-prompt">-></span>
+                                        <span class="opacity-40 animate-pulse"
+                                            >_</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="reveal reveal-delay-4 mt-24 grid grid-cols-2 md:grid-cols-4 gap-8"
+                    >
+                        <div class="text-center">
+                            <div class="stat-node mx-auto mb-4">
+                                <span
+                                    class="font-display text-3xl font-bold text-[var(--accent)]"
+                                    >6</span
+                                >
+                            </div>
+                            <div class="text-sm text-[var(--ink-light)]">
+                                Neural Agents
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="stat-node mx-auto mb-4">
+                                <span
+                                    class="font-display text-3xl font-bold text-[var(--accent)]"
+                                    >14</span
+                                >
+                            </div>
+                            <div class="text-sm text-[var(--ink-light)]">
+                                Process Steps
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="stat-node mx-auto mb-4">
+                                <span
+                                    class="font-display text-3xl font-bold text-[var(--accent)]"
+                                    >80%</span
+                                >
+                            </div>
+                            <div class="text-sm text-[var(--ink-light)]">
+                                Context Retained
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="stat-node mx-auto mb-4">
+                                <span
+                                    class="font-mono text-sm text-[var(--sage)]"
+                                    >TDD</span
+                                >
+                            </div>
+                            <div class="text-sm text-[var(--ink-light)]">
+                                Enforced
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="section-line"></div>
+
+            <section id="features" class="py-28 relative">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="reveal text-center mb-16">
+                        <span
+                            class="font-mono text-xs text-[var(--accent)] uppercase tracking-[0.2em] mb-4 block"
+                            >Core Capabilities</span
+                        >
+                        <h2
+                            class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                        >
+                            Architecture of intelligence
+                        </h2>
+                        <p
+                            class="text-[var(--ink-medium)] max-w-2xl mx-auto text-lg"
+                        >
+                            Built to solve the fundamental problems of
+                            development: context loss, inconsistent quality, and
+                            knowledge fragmentation.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <article
+                            class="reveal reveal-delay-1 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--terracotta)"
+                                    stroke-width="1.5"
+                                >
+                                    <polygon
+                                        points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Multi-Agent Orchestration
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                Six specialized neural agents — each with
+                                distinct responsibilities. Core orchestrates
+                                while specialists handle logging, validation,
+                                documentation, and git operations.
+                            </p>
+                        </article>
+
+                        <article
+                            class="reveal reveal-delay-2 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--sage)"
+                                    stroke-width="1.5"
+                                >
+                                    <path d="M9 11l3 3L22 4" />
+                                    <path
+                                        d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Mandatory TDD
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                Test-driven development woven into the fabric of
+                                the system. Write failing tests, implement
+                                minimum code, refactor. This isn't optional —
+                                it's architectural.
+                            </p>
+                        </article>
+
+                        <article
+                            class="reveal reveal-delay-3 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--indigo)"
+                                    stroke-width="1.5"
+                                >
+                                    <circle cx="12" cy="12" r="10" />
+                                    <circle cx="12" cy="12" r="6" />
+                                    <circle cx="12" cy="12" r="2" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Neural Memory System
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                Automatic knowledge capture. Every decision,
+                                issue, and learning is recorded without manual
+                                effort. Your knowledge base grows organically
+                                with every session.
+                            </p>
+                        </article>
+
+                        <article
+                            class="reveal reveal-delay-1 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--terracotta)"
+                                    stroke-width="1.5"
+                                >
+                                    <path
+                                        d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"
+                                    />
+                                    <rect
+                                        x="8"
+                                        y="2"
+                                        width="8"
+                                        height="4"
+                                        rx="1"
+                                    />
+                                    <line x1="12" y1="11" x2="12" y2="17" />
+                                    <line x1="9" y1="14" x2="15" y2="14" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Parallel Worktrees
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                True parallel development through git worktrees.
+                                Each feature gets its own working directory with
+                                isolated TE9-OS context. No conflicts, no
+                                context switching.
+                            </p>
+                        </article>
+
+                        <article
+                            class="reveal reveal-delay-2 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--sage)"
+                                    stroke-width="1.5"
+                                >
+                                    <path
+                                        d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                    />
+                                    <path d="M9 12l2 2 4-4" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Dev-Logic Validation
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                Define your rules, patterns, and conventions.
+                                The validation agent ensures every line of code
+                                aligns with your established dev-logic before
+                                merge.
+                            </p>
+                        </article>
+
+                        <article
+                            class="reveal reveal-delay-3 card-rice rounded-2xl p-7"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-12 h-12 rounded-xl bg-[var(--paper-warm)] flex items-center justify-center mb-5 border border-[var(--border)]"
+                            >
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--indigo)"
+                                    stroke-width="1.5"
+                                >
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path
+                                        d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-xl font-semibold mb-3">
+                                Progressive Disclosure
+                            </h3>
+                            <p
+                                class="text-[var(--ink-medium)] text-sm leading-relaxed"
+                            >
+                                Information revealed based on context and need.
+                                No overwhelming dumps. Token-efficient, focused,
+                                and always relevant to the current task.
+                            </p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-line"></div>
+
+            <section id="agents" class="py-28 relative">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="reveal text-center mb-16">
+                        <span
+                            class="font-mono text-xs text-[var(--accent)] uppercase tracking-[0.2em] mb-4 block"
+                            >Neural Agents</span
+                        >
+                        <h2
+                            class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                        >
+                            Six minds, one system
+                        </h2>
+                        <p
+                            class="text-[var(--ink-medium)] max-w-2xl mx-auto text-lg"
+                        >
+                            Each agent is a specialist. Together, they form a
+                            complete development intelligence that handles
+                            complexity without overwhelming any single
+                            component.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div
+                            class="reveal reveal-delay-1 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--terracotta)"
+                                        stroke-width="1.5"
+                                    >
+                                        <polygon
+                                            points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Core-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Orchestrator</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Analyzes complexity, conducts interviews, writes
+                                specs, guides TDD. The primary development
+                                consciousness.
+                            </p>
+                        </div>
+
+                        <div
+                            class="reveal reveal-delay-2 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--sage)"
+                                        stroke-width="1.5"
+                                    >
+                                        <path d="M9 11l3 3L22 4" />
+                                        <path
+                                            d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Task-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Tracker</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Manages task lifecycle, tracks progress,
+                                identifies blockers. Ensures nothing falls
+                                through the cracks.
+                            </p>
+                        </div>
+
+                        <div
+                            class="reveal reveal-delay-3 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--indigo)"
+                                        stroke-width="1.5"
+                                    >
+                                        <path
+                                            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                                        />
+                                        <polyline points="14,2 14,8 20,8" />
+                                        <line x1="16" y1="13" x2="8" y2="13" />
+                                        <line x1="16" y1="17" x2="8" y2="17" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Log-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Recorder</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Silently captures decisions, issues, learnings.
+                                Updates memory and generates documentation
+                                automatically.
+                            </p>
+                        </div>
+
+                        <div
+                            class="reveal reveal-delay-1 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--accent)"
+                                        stroke-width="1.5"
+                                    >
+                                        <path
+                                            d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Validation-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Quality</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Checks code against specs and dev-logic.
+                                Verifies patterns, conventions, test coverage
+                                before merge.
+                            </p>
+                        </div>
+
+                        <div
+                            class="reveal reveal-delay-2 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--sage)"
+                                        stroke-width="1.5"
+                                    >
+                                        <path
+                                            d="M4 19.5A2.5 2.5 0 016.5 17H20"
+                                        />
+                                        <path
+                                            d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Docs-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Documentation</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Identifies documentation needs, creates and
+                                updates docs. Ensures API references stay
+                                synchronized.
+                            </p>
+                        </div>
+
+                        <div
+                            class="reveal reveal-delay-3 agent-card card-rice rounded-xl p-6"
+                        >
+                            <div class="relative flex items-center gap-4 mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center border border-[var(--border)]"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="var(--terracotta)"
+                                        stroke-width="1.5"
+                                    >
+                                        <circle cx="18" cy="18" r="3" />
+                                        <circle cx="6" cy="6" r="3" />
+                                        <path d="M6 21V9a9 9 0 009 9" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3
+                                        class="font-display font-semibold text-lg"
+                                    >
+                                        Git-Agent
+                                    </h3>
+                                    <span
+                                        class="text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-wider"
+                                        >Version Control</span
+                                    >
+                                </div>
+                            </div>
+                            <p
+                                class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                            >
+                                Handles commits, creates meaningful PRs, manages
+                                worktrees. Delivers review-ready pull requests.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-line"></div>
+
+            <section id="process" class="py-28 relative">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="grid lg:grid-cols-2 gap-20 items-center">
+                        <div class="reveal">
+                            <span
+                                class="font-mono text-xs text-[var(--accent)] uppercase tracking-[0.2em] mb-4 block"
+                                >The Neural Pathway</span
+                            >
+                            <h2
+                                class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                            >
+                                14 steps to quality
+                            </h2>
+                            <p
+                                class="text-[var(--ink-medium)] max-w-lg mb-12 text-lg"
+                            >
+                                From request to validated pull request — a
+                                systematic approach where every step is guided,
+                                tracked, and logged.
+                            </p>
+
+                            <div class="space-y-8">
+                                <div class="flow-connector">
+                                    <div class="flow-dot"></div>
+                                    <h4
+                                        class="font-display font-semibold text-lg mb-1"
+                                    >
+                                        Request Analysis
+                                    </h4>
+                                    <p class="text-sm text-[var(--ink-medium)]">
+                                        Core-agent analyzes complexity (1-10)
+                                        and prepares targeted questions
+                                    </p>
+                                </div>
+                                <div class="flow-connector">
+                                    <div class="flow-dot"></div>
+                                    <h4
+                                        class="font-display font-semibold text-lg mb-1"
+                                    >
+                                        Spec Generation
+                                    </h4>
+                                    <p class="text-sm text-[var(--ink-medium)]">
+                                        For medium/high complexity, detailed
+                                        specifications are auto-generated
+                                    </p>
+                                </div>
+                                <div class="flow-connector">
+                                    <div class="flow-dot"></div>
+                                    <h4
+                                        class="font-display font-semibold text-lg mb-1"
+                                    >
+                                        TDD Implementation
+                                    </h4>
+                                    <p class="text-sm text-[var(--ink-medium)]">
+                                        Tests written first, then code. Every
+                                        decision logged in real-time
+                                    </p>
+                                </div>
+                                <div class="flow-connector">
+                                    <div class="flow-dot"></div>
+                                    <h4
+                                        class="font-display font-semibold text-lg mb-1"
+                                    >
+                                        Validation & Documentation
+                                    </h4>
+                                    <p class="text-sm text-[var(--ink-medium)]">
+                                        Code checked against dev-logic,
+                                        documentation synchronized
+                                    </p>
+                                </div>
+                                <div class="flow-connector">
+                                    <div class="flow-dot"></div>
+                                    <h4
+                                        class="font-display font-semibold text-lg mb-1"
+                                    >
+                                        Pull Request
+                                    </h4>
+                                    <p class="text-sm text-[var(--ink-medium)]">
+                                        Git-agent creates commit with full
+                                        context, opens PR for review
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="reveal reveal-delay-2">
+                            <div
+                                class="rice-panel rounded-2xl p-7 relative overflow-hidden paper-texture"
+                            >
+                                <div class="relative font-mono text-sm">
+                                    <div
+                                        class="text-[var(--ink-light)] text-xs mb-6 uppercase tracking-[0.15em]"
+                                    >
+                                        Neural Flow
+                                    </div>
+
+                                    <div class="space-y-4">
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="w-2 h-2 rounded-full bg-[var(--ink)]"
+                                            ></div>
+                                            <span
+                                                class="text-[var(--ink-medium)]"
+                                                >user.request()</span
+                                            >
+                                            <span
+                                                class="text-[var(--indigo)] ml-auto text-xs"
+                                                >-> input</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="flex items-center gap-3 pl-5"
+                                        >
+                                            <div
+                                                class="w-1.5 h-1.5 rounded-full bg-[var(--ink-light)]"
+                                            ></div>
+                                            <span
+                                                class="text-[var(--ink-medium)]"
+                                                >complexity.analyze()</span
+                                            >
+                                            <span
+                                                class="text-[var(--terracotta)] ml-auto text-xs"
+                                                >6/10</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="flex items-center gap-3 pl-5"
+                                        >
+                                            <div
+                                                class="w-1.5 h-1.5 rounded-full bg-[var(--ink-light)]"
+                                            ></div>
+                                            <span
+                                                class="text-[var(--ink-medium)]"
+                                                >spec.generate()</span
+                                            >
+                                            <span
+                                                class="text-[var(--sage)] ml-auto text-xs"
+                                                >done</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="flex items-center gap-3 pl-5"
+                                        >
+                                            <div
+                                                class="w-1.5 h-1.5 rounded-full bg-[var(--ink-light)]"
+                                            ></div>
+                                            <span
+                                                class="text-[var(--ink-medium)]"
+                                                >tdd.cycle()</span
+                                            >
+                                            <span
+                                                class="text-[var(--ink-faint)] ml-auto text-xs"
+                                                >loop</span
+                                            >
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="w-2 h-2 rounded-full bg-[var(--sage)]"
+                                            ></div>
+                                            <span
+                                                class="text-[var(--ink-medium)]"
+                                                >pr.create()</span
+                                            >
+                                            <span
+                                                class="text-[var(--sage)] ml-auto text-xs"
+                                                >-> output</span
+                                            >
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="mt-8 pt-6 border-t border-[var(--border)]"
+                                    >
+                                        <div
+                                            class="text-[var(--ink-light)] text-xs mb-3 uppercase tracking-[0.15em]"
+                                        >
+                                            Active Agents
+                                        </div>
+                                        <div class="flex flex-wrap gap-2">
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >core</span
+                                            >
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >task</span
+                                            >
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >log</span
+                                            >
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >validation</span
+                                            >
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >docs</span
+                                            >
+                                            <span
+                                                class="px-3 py-1 rounded text-xs bg-[var(--paper-dark)] text-[var(--ink-medium)] font-mono border border-[var(--border)]"
+                                                >git</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-line"></div>
+
+            <section id="quickstart" class="py-28 relative">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="reveal text-center mb-16">
+                        <span
+                            class="font-mono text-xs text-[var(--accent)] uppercase tracking-[0.2em] mb-4 block"
+                            >Initialize</span
+                        >
+                        <h2
+                            class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                        >
+                            Enter the system
+                        </h2>
+                        <p
+                            class="text-[var(--ink-medium)] max-w-2xl mx-auto text-lg"
+                        >
+                            Three commands to transform your development
+                            process. Works with any language, any LLM client.
+                        </p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="reveal reveal-delay-1">
+                            <div
+                                class="card-rice rounded-2xl p-7 h-full relative overflow-hidden paper-texture"
+                                onmousemove="handleCardHover(event, this)"
+                            >
+                                <div
+                                    class="absolute top-5 right-5 font-display text-6xl font-bold text-[var(--ink)] opacity-[0.04]"
+                                >
+                                    01
+                                </div>
+                                <div class="relative">
+                                    <h3
+                                        class="font-display text-xl font-semibold mb-4"
+                                    >
+                                        Initialize
+                                    </h3>
+                                    <div class="terminal-window mb-5">
+                                        <div class="p-4 font-mono text-sm">
+                                            <span class="text-[var(--accent)]"
+                                                >$</span
+                                            >
+                                            te9-os init
+                                        </div>
+                                    </div>
+                                    <p
+                                        class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                    >
+                                        Creates the neural architecture —
+                                        agents, dev-logic, memory systems, and
+                                        logging structure.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="reveal reveal-delay-2">
+                            <div
+                                class="card-rice rounded-2xl p-7 h-full relative overflow-hidden paper-texture"
+                                onmousemove="handleCardHover(event, this)"
+                            >
+                                <div
+                                    class="absolute top-5 right-5 font-display text-6xl font-bold text-[var(--ink)] opacity-[0.04]"
+                                >
+                                    02
+                                </div>
+                                <div class="relative">
+                                    <h3
+                                        class="font-display text-xl font-semibold mb-4"
+                                    >
+                                        Onboard
+                                    </h3>
+                                    <div class="terminal-window mb-5">
+                                        <div class="p-4 font-mono text-sm">
+                                            <span class="text-[var(--accent)]"
+                                                >$</span
+                                            >
+                                            te9-os onboarding
+                                        </div>
+                                    </div>
+                                    <p
+                                        class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                    >
+                                        Guided walkthrough of the system, your
+                                        first task, and key concepts. 10-15
+                                        minutes.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="reveal reveal-delay-3">
+                            <div
+                                class="card-rice rounded-2xl p-7 h-full relative overflow-hidden paper-texture"
+                                onmousemove="handleCardHover(event, this)"
+                            >
+                                <div
+                                    class="absolute top-5 right-5 font-display text-6xl font-bold text-[var(--ink)] opacity-[0.04]"
+                                >
+                                    03
+                                </div>
+                                <div class="relative">
+                                    <h3
+                                        class="font-display text-xl font-semibold mb-4"
+                                    >
+                                        Build
+                                    </h3>
+                                    <div class="terminal-window mb-5">
+                                        <div class="p-4 font-mono text-sm">
+                                            <span class="text-[var(--accent)]"
+                                                >-></span
+                                            >
+                                            "I want to add..."
+                                        </div>
+                                    </div>
+                                    <p
+                                        class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                    >
+                                        Just describe what you need. The system
+                                        handles complexity, specs, TDD, and PRs.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-line"></div>
+
+            <section id="docs" class="py-28 relative">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="reveal text-center mb-16">
+                        <span
+                            class="font-mono text-xs text-[var(--accent)] uppercase tracking-[0.2em] mb-4 block"
+                            >Documentation</span
+                        >
+                        <h2
+                            class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                        >
+                            Complete reference
+                        </h2>
+                        <p
+                            class="text-[var(--ink-medium)] max-w-2xl mx-auto text-lg"
+                        >
+                            Everything you need to understand, use, and
+                            customize TE9-OS.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+                        <a
+                            href="#"
+                            class="reveal reveal-delay-1 card-rice rounded-xl p-5 group"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center mb-4 border border-[var(--border)] group-hover:border-[var(--accent)] transition-colors"
+                            >
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--accent)"
+                                    stroke-width="1.5"
+                                >
+                                    <path
+                                        d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"
+                                    />
+                                    <polyline points="9,22 9,12 15,12 15,22" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display font-semibold mb-1">
+                                README
+                            </h3>
+                            <p class="text-sm text-[var(--ink-medium)]">
+                                Overview and quick start guide
+                            </p>
+                        </a>
+
+                        <a
+                            href="#"
+                            class="reveal reveal-delay-2 card-rice rounded-xl p-5 group"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center mb-4 border border-[var(--border)] group-hover:border-[var(--sage)] transition-colors"
+                            >
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--sage)"
+                                    stroke-width="1.5"
+                                >
+                                    <path
+                                        d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+                                    />
+                                    <polyline points="14,2 14,8 20,8" />
+                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display font-semibold mb-1">
+                                Help Manual
+                            </h3>
+                            <p class="text-sm text-[var(--ink-medium)]">
+                                Complete user guide (~9,000 words)
+                            </p>
+                        </a>
+
+                        <a
+                            href="#"
+                            class="reveal reveal-delay-3 card-rice rounded-xl p-5 group"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center mb-4 border border-[var(--border)] group-hover:border-[var(--indigo)] transition-colors"
+                            >
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--indigo)"
+                                    stroke-width="1.5"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="3"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                        ry="2"
+                                    />
+                                    <line x1="3" y1="9" x2="21" y2="9" />
+                                    <line x1="9" y1="21" x2="9" y2="9" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display font-semibold mb-1">
+                                Quick Reference
+                            </h3>
+                            <p class="text-sm text-[var(--ink-medium)]">
+                                Cheat sheet for fast lookups
+                            </p>
+                        </a>
+
+                        <a
+                            href="#"
+                            class="reveal reveal-delay-4 card-rice rounded-xl p-5 group"
+                            onmousemove="handleCardHover(event, this)"
+                        >
+                            <div
+                                class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] flex items-center justify-center mb-4 border border-[var(--border)] group-hover:border-[var(--terracotta)] transition-colors"
+                            >
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="var(--terracotta)"
+                                    stroke-width="1.5"
+                                >
+                                    <path d="M12 20h9" />
+                                    <path
+                                        d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"
+                                    />
+                                </svg>
+                            </div>
+                            <h3 class="font-display font-semibold mb-1">PRD</h3>
+                            <p class="text-sm text-[var(--ink-medium)]">
+                                Full product specification
+                            </p>
+                        </a>
+                    </div>
+
+                    <div
+                        class="reveal rice-panel rounded-2xl p-8 paper-texture"
+                    >
+                        <h3 class="font-display font-semibold text-xl mb-8">
+                            Key Concepts
+                        </h3>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--accent)] mb-2"
+                                >
+                                    Dev-Logic
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Rules, patterns, conventions, and
+                                    preferences that guide development. All code
+                                    validated against your dev-logic.
+                                </p>
+                            </div>
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--sage)] mb-2"
+                                >
+                                    Memory System
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Knowledge base that grows with every
+                                    session. Decisions, relationships, and
+                                    patterns preserved.
+                                </p>
+                            </div>
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--indigo)] mb-2"
+                                >
+                                    Complexity Scoring
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Every request scored 1-10. Higher scores
+                                    trigger more clarification and spec
+                                    creation.
+                                </p>
+                            </div>
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--accent)] mb-2"
+                                >
+                                    Chat Ledger
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Complete history of all development sessions
+                                    with metadata and status tracking.
+                                </p>
+                            </div>
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--sage)] mb-2"
+                                >
+                                    Worktrees
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Git feature for parallel development. Each
+                                    worktree has isolated TE9-OS context.
+                                </p>
+                            </div>
+                            <div>
+                                <h4
+                                    class="font-display font-semibold text-[var(--indigo)] mb-2"
+                                >
+                                    Blog Generation
+                                </h4>
+                                <p
+                                    class="text-sm text-[var(--ink-medium)] leading-relaxed"
+                                >
+                                    Completed tasks auto-generate blog posts
+                                    (500-5000 chars) documenting what was built.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-28 relative overflow-hidden">
+                <div
+                    class="ink-blob w-[600px] h-[600px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-30"
+                ></div>
+                <div class="max-w-4xl mx-auto px-8 text-center relative">
+                    <div class="reveal">
+                        <h2
+                            class="font-display text-4xl md:text-5xl font-semibold mb-5 tracking-tight"
+                        >
+                            Ready to build smarter?
+                        </h2>
+                        <p
+                            class="text-lg text-[var(--ink-medium)] max-w-xl mx-auto mb-10"
+                        >
+                            Stop losing context. Start building with intention.
+                            TE9-OS makes quality inevitable.
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <button
+                                class="btn-primary"
+                                onclick="scrollToSection('quickstart')"
+                            >
+                                <span>Initialize System</span>
+                            </button>
+                            <button
+                                class="btn-outline"
+                                onclick="enterGraphMode(event)"
+                            >
+                                <span>Read Documentation</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="py-12 border-t border-[var(--border)]">
+                <div class="max-w-7xl mx-auto px-8">
+                    <div class="grid md:grid-cols-4 gap-10 mb-10">
+                        <div class="md:col-span-2">
+                            <a href="#" class="flex items-center gap-3 mb-5">
+                                <div
+                                    class="w-11 h-11 rounded-lg bg-[var(--paper-warm)] border border-[var(--border)] flex items-center justify-center"
+                                >
+                                    <svg
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        class="text-[var(--ink)]"
+                                    >
+                                        <path
+                                            d="M12 2L2 7l10 5 10-5-10-5z"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linejoin="round"
+                                        />
+                                        <path
+                                            d="M2 17l10 5 10-5"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linejoin="round"
+                                        />
+                                        <path
+                                            d="M2 12l10 5 10-5"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <span
+                                        class="font-display text-xl font-semibold"
+                                        >TE9-OS</span
+                                    >
+                                    <span
+                                        class="block text-[10px] text-[var(--ink-light)] font-mono uppercase tracking-[0.25em]"
+                                        >v1.1 Neural</span
+                                    >
+                                </div>
+                            </a>
+                            <p
+                                class="text-[var(--ink-medium)] max-w-md leading-relaxed text-sm"
+                            >
+                                An intelligent development process system that
+                                orchestrates quality, captures knowledge, and
+                                never loses context.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h4
+                                class="font-display font-semibold mb-4 text-[var(--accent)]"
+                            >
+                                Documentation
+                            </h4>
+                            <ul
+                                class="space-y-2 text-[var(--ink-medium)] text-sm"
+                            >
+                                <li>
+                                    <a
+                                        href="#quickstart"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Quick Start</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#agents"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Agents</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#process"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Process</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#docs"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Full Docs</a
+                                    >
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4
+                                class="font-display font-semibold mb-4 text-[var(--accent)]"
+                            >
+                                Resources
+                            </h4>
+                            <ul
+                                class="space-y-2 text-[var(--ink-medium)] text-sm"
+                            >
+                                <li>
+                                    <a
+                                        href="#"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >GitHub</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Issues</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Discussions</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#"
+                                        class="hover:text-[var(--ink)] transition-colors"
+                                        >Changelog</a
+                                    >
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div
+                        class="border-t border-[var(--border)] pt-6 flex flex-col md:flex-row items-center justify-between gap-4"
+                    >
+                        <p class="text-[var(--ink-light)] text-sm font-mono">
+                            TE9-OS v1.1 — Neural Development Architecture
+                        </p>
+                        <p class="text-[var(--ink-light)] text-sm">
+                            Built with intention. Designed for quality.
+                        </p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <script>
+            // Knowledge Graph Data
+            var knowledgeGraphData = {"nodes":[{"id":"te9-os","labels":["System"],"properties":{"name":"TE9-OS","version":"1.0","lastUpdated":"2024-01-16","type":"Intelligent Development Process System","description":"Guides software development through structured agent-based workflow"}},{"id":"core-agent","labels":["Agent","Orchestrator"],"properties":{"name":"Core-Agent","role":"Orchestrates development","whenActive":"Throughout","keyOutput":"Specs, code, prompts","responsibilities":["Complexity analysis","Spec creation","Prompt generation","TDD guidance"]}},{"id":"task-agent","labels":["Agent","TaskTracker"],"properties":{"name":"Task-Agent","role":"Tracks tasks","whenActive":"Start, during, end","keyOutput":"Task status","responsibilities":["Task tracking","Progress monitoring","Feedback requests"]}},{"id":"log-agent","labels":["Agent","Logger"],"properties":{"name":"Log-Agent","role":"Captures information","whenActive":"Silently throughout","keyOutput":"decisions.md, issues.md, learnings.md","responsibilities":["Captures decisions","Records issues","Documents learnings","Updates memory"]}},{"id":"validation-agent","labels":["Agent","Validator"],"properties":{"name":"Validation-Agent","role":"Quality checks","whenActive":"After TDD","keyOutput":"validation.md","responsibilities":["Spec compliance","Dev-logic compliance","Quality checks"]}},{"id":"docs-agent","labels":["Agent","Documenter"],"properties":{"name":"Docs-Agent","role":"Documentation","whenActive":"After validation","keyOutput":"documentation.md","responsibilities":["Updates documentation","Creates guides"]}},{"id":"git-agent","labels":["Agent","VersionController"],"properties":{"name":"Git-Agent","role":"Version control","whenActive":"After docs","keyOutput":"Commits, PRs","responsibilities":["Creates commits","Creates pull requests"]}},{"id":"cmd-init","labels":["Command"],"properties":{"name":"te9-os init","syntax":"te9-os init","description":"Initialize TE9-OS in project","category":"Setup"}},{"id":"cmd-status","labels":["Command"],"properties":{"name":"te9-os status","syntax":"te9-os status","description":"Check system status","category":"Info"}},{"id":"cmd-onboarding","labels":["Command"],"properties":{"name":"te9-os onboarding","syntax":"te9-os onboarding","description":"Start guided onboarding","category":"Setup"}},{"id":"memory-system","labels":["System"],"properties":{"name":"Memory System","type":"Knowledge persistence","location":"te9-os/memory/","description":"Stores decisions, learnings, and context"}},{"id":"dev-logic","labels":["System"],"properties":{"name":"Dev-Logic","type":"Rules engine","location":"te9-os/dev-logic/","description":"Project rules, patterns, and conventions"}},{"id":"spec-clarify","labels":["WorkflowStep"],"properties":{"name":"Clarify","step":1,"priority":"Required","description":"Analyze request complexity, ask clarifying questions"}},{"id":"spec-store","labels":["WorkflowStep"],"properties":{"name":"Store Spec","step":2,"priority":"Required","description":"Generate and store specification"}},{"id":"spec-execute","labels":["WorkflowStep"],"properties":{"name":"Execute","step":3,"priority":"Required","description":"Implement with TDD approach"}},{"id":"spec-validate","labels":["WorkflowStep"],"properties":{"name":"Validate","step":4,"priority":"Required","description":"Check against spec and dev-logic"}},{"id":"spec-commit","labels":["WorkflowStep"],"properties":{"name":"Commit","step":5,"priority":"Required","description":"Create meaningful commit with full context"}},{"id":"spec-pr","labels":["WorkflowStep"],"properties":{"name":"PR Create","step":6,"priority":"Required","description":"Create pull request with summary"}},{"id":"dir-te9","labels":["Directory"],"properties":{"name":"te9-os/","location":"Project root","description":"Main TE9-OS directory"}},{"id":"dir-agents","labels":["Directory"],"properties":{"name":"agents/","location":"te9-os/agents/","description":"Agent configurations"}},{"id":"dir-memory","labels":["Directory"],"properties":{"name":"memory/","location":"te9-os/memory/","description":"Knowledge and memory files"}},{"id":"dir-specs","labels":["Directory"],"properties":{"name":"specs/","location":"te9-os/specs/","description":"Specification files"}},{"id":"dir-logs","labels":["Directory"],"properties":{"name":"logs/","location":"te9-os/logs/","description":"Execution logs"}},{"id":"file-dev-logic","labels":["File"],"properties":{"name":"dev-logic.md","location":"te9-os/dev-logic/","description":"Project rules and patterns"}},{"id":"file-chat-ledger","labels":["File"],"properties":{"name":"chat-ledger.json","location":"te9-os/","description":"Chat history and metadata"}},{"id":"file-config","labels":["File"],"properties":{"name":"config.json","location":"te9-os/","description":"System configuration"}}],"relationships":[{"startId":"te9-os","endId":"core-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"task-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"log-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"validation-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"docs-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"git-agent","type":"HAS_AGENT"},{"startId":"te9-os","endId":"memory-system","type":"USES"},{"startId":"te9-os","endId":"dev-logic","type":"USES"},{"startId":"te9-os","endId":"spec-clarify","type":"HAS_STEP"},{"startId":"spec-clarify","endId":"spec-store","type":"NEXT"},{"startId":"spec-store","endId":"spec-execute","type":"NEXT"},{"startId":"spec-execute","endId":"spec-validate","type":"NEXT"},{"startId":"spec-validate","endId":"spec-commit","type":"NEXT"},{"startId":"spec-commit","endId":"spec-pr","type":"NEXT"},{"startId":"core-agent","endId":"spec-clarify","type":"EXECUTES"},{"startId":"core-agent","endId":"spec-store","type":"EXECUTES"},{"startId":"core-agent","endId":"spec-execute","type":"EXECUTES"},{"startId":"validation-agent","endId":"spec-validate","type":"EXECUTES"},{"startId":"git-agent","endId":"spec-commit","type":"EXECUTES"},{"startId":"git-agent","endId":"spec-pr","type":"EXECUTES"},{"startId":"te9-os","endId":"dir-te9","type":"CREATES"},{"startId":"dir-te9","endId":"dir-agents","type":"CONTAINS"},{"startId":"dir-te9","endId":"dir-memory","type":"CONTAINS"},{"startId":"dir-te9","endId":"dir-specs","type":"CONTAINS"},{"startId":"dir-te9","endId":"dir-logs","type":"CONTAINS"},{"startId":"dir-te9","endId":"file-chat-ledger","type":"CONTAINS"},{"startId":"dir-te9","endId":"file-config","type":"CONTAINS"},{"startId":"dir-memory","endId":"file-dev-logic","type":"CONTAINS"},{"startId":"log-agent","endId":"dir-logs","type":"WRITES_TO"},{"startId":"docs-agent","endId":"dir-memory","type":"UPDATES"}]};
+
+            // Graph state
+            var graphNodes = [];
+            var graphEdges = [];
+            var edgeLabels = [];
+            var nodeLabels = [];
+            var showLabels = false;
+            var raycaster = null;
+            var mouse = null;
+            var hoveredNode = null;
+            var selectedNode = null;
+            var mouseX = 0;
+            var mouseY = 0;
+            var frame = 0;
+            var isGraphInteractive = false;
+            var controls = null;
+
+            // Three.js setup
+            const canvas = document.getElementById("neural-canvas");
+            var scene = new THREE.Scene();
+            var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0xf4ede4, 1);
+
+            camera.position.z = 100;
+
+            // OrbitControls for interactive mode
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = true;
+            controls.minDistance = 20;
+            controls.maxDistance = 300;
+            controls.enabled = false;
+
+            raycaster = new THREE.Raycaster();
+            raycaster.params.Points.threshold = 3;
+            mouse = new THREE.Vector2();
+
+            // Initialize knowledge graph
+            function initializeGraph() {
+                var nodes = knowledgeGraphData.nodes;
+                var relationships = knowledgeGraphData.relationships;
+
+                document.getElementById('node-count').textContent = nodes.length;
+                document.getElementById('rel-count').textContent = relationships.length;
+
+                var nodePositions = {};
+                var nodeCount = nodes.length;
+
+                nodes.forEach(function(node, i) {
+                    var phi = Math.acos(-1 + (2 * i) / nodeCount);
+                    var theta = Math.sqrt(nodeCount * Math.PI) * phi;
+                    var radius = 60 + Math.random() * 30;
+
+                    nodePositions[node.id] = {
+                        x: radius * Math.cos(theta) * Math.sin(phi),
+                        y: radius * Math.sin(theta) * Math.sin(phi),
+                        z: radius * Math.cos(phi)
+                    };
+                });
+
+                nodes.forEach(function(nodeData, i) {
+                    var pos = nodePositions[nodeData.id];
+
+                    var geometry = new THREE.BoxGeometry(3, 3, 3);
+                    var material = new THREE.MeshBasicMaterial({
+                        color: getNodeColor(nodeData.labels),
+                        transparent: true,
+                        opacity: 0.12
+                    });
+                    var node = new THREE.Mesh(geometry, material);
+                    node.position.set(pos.x, pos.y, pos.z);
+                    node.userData = {
+                        id: nodeData.id,
+                        labels: nodeData.labels,
+                        properties: nodeData.properties,
+                        velocity: {
+                            x: (Math.random() - 0.5) * 0.01,
+                            y: (Math.random() - 0.5) * 0.01,
+                            z: (Math.random() - 0.5) * 0.01
+                        },
+                        originalPosition: { x: pos.x, y: pos.y, z: pos.z }
+                    };
+
+                    scene.add(node);
+                    graphNodes.push(node);
+
+                    var label = document.createElement('div');
+                    label.className = 'node-label';
+                    label.textContent = nodeData.properties.name || nodeData.id;
+                    document.body.appendChild(label);
+                    nodeLabels.push(label);
+                });
+
+                relationships.forEach(function(rel, i) {
+                    var startPos = nodePositions[rel.startId];
+                    var endPos = nodePositions[rel.endId];
+
+                    if (startPos && endPos) {
+                        var points = [
+                            new THREE.Vector3(startPos.x, startPos.y, startPos.z),
+                            new THREE.Vector3(endPos.x, endPos.y, endPos.z)
+                        ];
+                        var geometry = new THREE.BufferGeometry().setFromPoints(points);
+                        var material = new THREE.LineBasicMaterial({
+                            color: 0x6b665f,
+                            transparent: true,
+                            opacity: 0.03
+                        });
+                        var line = new THREE.Line(geometry, material);
+                        line.userData = { 
+                            relationship: rel,
+                            startId: rel.startId,
+                            endId: rel.endId
+                        };
+                        scene.add(line);
+                        graphEdges.push(line);
+
+                        var edgeLabel = document.createElement('div');
+                        edgeLabel.className = 'edge-label';
+                        edgeLabel.textContent = rel.type;
+                        edgeLabel.style.cssText = 'position:absolute;color:var(--accent);padding:3px 8px;background:rgba(244,237,228,0.95);border-radius:3px;font-size:10px;font-weight:500;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);border:1px solid rgba(139,107,76,0.2);opacity:0;transition:opacity 0.2s ease;z-index:999;';
+                        document.body.appendChild(edgeLabel);
+                        edgeLabels.push({ element: edgeLabel, edge: line, startId: rel.startId, endId: rel.endId });
+                    }
+                });
+            }
+
+            function getNodeColor(labels) {
+                if (labels.includes('Agent')) return 0x8b6b4c;
+                if (labels.includes('Command')) return 0x6b665f;
+                if (labels.includes('System')) return 0x2c2825;
+                if (labels.includes('Directory')) return 0x9a9590;
+                if (labels.includes('File')) return 0x7a7570;
+                if (labels.includes('WorkflowStep') || labels.includes('Step')) return 0x5c6b8a;
+                if (labels.includes('Concept') || labels.includes('Principle')) return 0xb87a5c;
+                return 0xb87a5c;
+            }
+
+            function handleNodeClick(node) {
+                if (!isGraphInteractive) return;
+                selectedNode = node;
+                var props = node.userData.properties;
+                var title = props.name || node.userData.id;
+                var nodeType = node.userData.labels[0] || 'Unknown';
+
+                document.getElementById('info-node-type').textContent = nodeType;
+                document.getElementById('info-title').textContent = title;
+
+                var content = '';
+
+                if (props.description) {
+                    content += '<div class="property"><div class="property-label">Description</div><div class="property-value">' + props.description + '</div></div>';
+                }
+
+                if (props.role) {
+                    content += '<div class="property"><div class="property-label">Role</div><div class="property-value">' + props.role + '</div></div>';
+                }
+
+                if (props.whenActive) {
+                    content += '<div class="property"><div class="property-label">When Active</div><div class="property-value">' + props.whenActive + '</div></div>';
+                }
+
+                if (props.keyOutput) {
+                    content += '<div class="property"><div class="property-label">Key Output</div><div class="property-value">' + props.keyOutput + '</div></div>';
+                }
+
+                if (props.responsibilities && props.responsibilities.length > 0) {
+                    content += '<div class="property"><div class="property-label">Responsibilities</div><div class="property-value"><ul>';
+                    props.responsibilities.forEach(function(r) {
+                        content += '<li>' + r + '</li>';
+                    });
+                    content += '</ul></div></div>';
+                }
+
+                if (props.syntax) {
+                    content += '<div class="property"><div class="property-label">Syntax</div><div class="property-value"><code>' + props.syntax + '</code></div></div>';
+                }
+
+                if (props.location) {
+                    content += '<div class="property"><div class="property-label">Location</div><div class="property-value">' + props.location + '</div></div>';
+                }
+
+                if (props.priority) {
+                    content += '<div class="property"><div class="property-label">Priority</div><div class="property-value">' + props.priority + '</div></div>';
+                }
+
+                document.getElementById('info-content').innerHTML = content || '<div class="property"><div class="property-value">No additional information available.</div></div>';
+                document.getElementById('info-panel').classList.add('visible');
+
+                highlightConnectedNodes(node.userData.id);
+            }
+
+            function highlightConnectedNodes(nodeId) {
+                var connectedNodeIds = [];
+                
+                graphEdges.forEach(function(edge) {
+                    var rel = edge.userData.relationship;
+                    if (rel.startId === nodeId || rel.endId === nodeId) {
+                        edge.material.opacity = 0.7;
+                        edge.material.color.setHex(0x8b6b4c);
+                        var otherId = rel.startId === nodeId ? rel.endId : rel.startId;
+                        if (!connectedNodeIds.includes(otherId)) {
+                            connectedNodeIds.push(otherId);
+                        }
+                    } else {
+                        edge.material.opacity = 0.15;
+                        edge.material.color.setHex(0x6b665f);
+                    }
+                });
+
+                var clickedNodeIndex = graphNodes.findIndex(function(n) { return n.userData.id === nodeId; });
+                if (clickedNodeIndex >= 0) {
+                    nodeLabels[clickedNodeIndex].classList.add('visible');
+                }
+
+                connectedNodeIds.forEach(function(connectedId) {
+                    var nodeIndex = graphNodes.findIndex(function(n) { return n.userData.id === connectedId; });
+                    if (nodeIndex >= 0) {
+                        nodeLabels[nodeIndex].classList.add('visible');
+                    }
+                });
+
+                edgeLabels.forEach(function(edgeLabelData) {
+                    if (edgeLabelData.startId === nodeId || edgeLabelData.endId === nodeId) {
+                        edgeLabelData.element.style.opacity = '1';
+                    } else {
+                        edgeLabelData.element.style.opacity = '0';
+                    }
+                });
+            }
+
+            function closeInfoPanel() {
+                document.getElementById('info-panel').classList.remove('visible');
+                selectedNode = null;
+
+                graphEdges.forEach(function(edge) {
+                    edge.material.opacity = 0.3;
+                    edge.material.color.setHex(0x6b665f);
+                });
+
+                edgeLabels.forEach(function(edgeLabelData) {
+                    edgeLabelData.element.style.opacity = '0';
+                });
+
+                if (!showLabels) {
+                    nodeLabels.forEach(function(label) {
+                        label.classList.remove('visible');
+                    });
+                }
+            }
+
+            function toggleLabels() {
+                showLabels = !showLabels;
+                var btn = document.getElementById('btn-labels');
+                btn.textContent = showLabels ? 'Hide Labels' : 'Show Labels';
+                btn.classList.toggle('active', showLabels);
+
+                nodeLabels.forEach(function(label) {
+                    if (showLabels) {
+                        label.classList.add('visible');
+                    } else {
+                        label.classList.remove('visible');
+                    }
+                });
+            }
+
+            function resetCamera() {
+                camera.position.set(0, 0, 100);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            }
+
+            function enterGraphMode(e) {
+                if (e) e.preventDefault();
+                isGraphInteractive = true;
+                controls.enabled = true;
+                document.body.classList.add('graph-interactive');
+                document.getElementById('graph-controls').classList.add('visible');
+                document.getElementById('legend').classList.add('visible');
+                document.getElementById('stats').classList.add('visible');
+                document.getElementById('close-graph-view').classList.add('visible');
+                document.getElementById('mobileMenu').classList.add('hidden');
+
+                graphNodes.forEach(function(node) {
+                    node.material.opacity = 0.8;
+                });
+                graphEdges.forEach(function(edge) {
+                    edge.material.opacity = 0.3;
+                });
+            }
+
+            function exitGraphMode() {
+                isGraphInteractive = false;
+                controls.enabled = false;
+                document.body.classList.remove('graph-interactive');
+                document.getElementById('graph-controls').classList.remove('visible');
+                document.getElementById('legend').classList.remove('visible');
+                document.getElementById('stats').classList.remove('visible');
+                document.getElementById('close-graph-view').classList.remove('visible');
+                closeInfoPanel();
+
+                graphNodes.forEach(function(node) {
+                    node.material.opacity = 0.12;
+                    node.scale.set(1, 1, 1);
+                });
+                graphEdges.forEach(function(edge) {
+                    edge.material.opacity = 0.03;
+                    edge.material.color.setHex(0x6b665f);
+                });
+
+                if (!showLabels) {
+                    nodeLabels.forEach(function(label) {
+                        label.classList.remove('visible');
+                    });
+                }
+            }
+
+            document.addEventListener('mousemove', function(e) {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+                if (!isGraphInteractive) {
+                    camera.position.x += (mouseX * 10 - camera.position.x) * 0.01;
+                    camera.position.y += (mouseY * 10 - camera.position.y) * 0.01;
+                    camera.lookAt(scene.position);
+                    return;
+                }
+
+                mouse.x = mouseX;
+                mouse.y = mouseY;
+
+                if (graphNodes.length > 0) {
+                    raycaster.setFromCamera(mouse, camera);
+                    var intersects = raycaster.intersectObjects(graphNodes);
+
+                    if (intersects.length > 0) {
+                        var intersected = intersects[0].object;
+                        if (hoveredNode !== intersected) {
+                            if (hoveredNode) {
+                                hoveredNode.material.opacity = 0.8;
+                                hoveredNode.scale.set(1, 1, 1);
+                                var prevIndex = graphNodes.indexOf(hoveredNode);
+                                if (prevIndex >= 0 && !showLabels) {
+                                    nodeLabels[prevIndex].classList.remove('visible');
+                                }
+                            }
+                            hoveredNode = intersected;
+                            hoveredNode.material.opacity = 1;
+                            hoveredNode.scale.set(1.5, 1.5, 1.5);
+                            canvas.style.cursor = 'pointer';
+                            var index = graphNodes.indexOf(hoveredNode);
+                            if (index >= 0) {
+                                nodeLabels[index].classList.add('visible');
+                            }
+                        }
+                    } else {
+                        if (hoveredNode) {
+                            hoveredNode.material.opacity = 0.8;
+                            hoveredNode.scale.set(1, 1, 1);
+                            var prevIndex = graphNodes.indexOf(hoveredNode);
+                            if (prevIndex >= 0 && !showLabels) {
+                                nodeLabels[prevIndex].classList.remove('visible');
+                            }
+                            hoveredNode = null;
+                            canvas.style.cursor = 'default';
+                        }
+                    }
+                }
+            });
+
+            canvas.addEventListener('click', function(e) {
+                if (hoveredNode && isGraphInteractive) {
+                    handleNodeClick(hoveredNode);
+                }
+            });
+
+            window.addEventListener('resize', function() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                frame++;
+
+                if (graphNodes.length > 0) {
+                    graphNodes.forEach(function(node, i) {
+                        if (node.userData.velocity) {
+                            var pos = node.position;
+                            var orig = node.userData.originalPosition;
+
+                            var time = frame * 0.002;
+                            pos.x = orig.x + Math.sin(time + i) * 2;
+                            pos.y = orig.y + Math.cos(time + i * 0.7) * 2;
+                            pos.z = orig.z + Math.sin(time * 0.5 + i) * 1;
+                        }
+                    });
+
+                    graphEdges.forEach(function(edge, i) {
+                        var rel = edge.userData.relationship;
+                        var startNode = graphNodes.find(function(n) { return n.userData.id === rel.startId; });
+                        var endNode = graphNodes.find(function(n) { return n.userData.id === rel.endId; });
+
+                        if (startNode && endNode) {
+                            var positions = edge.geometry.attributes.position.array;
+                            positions[0] = startNode.position.x;
+                            positions[1] = startNode.position.y;
+                            positions[2] = startNode.position.z;
+                            positions[3] = endNode.position.x;
+                            positions[4] = endNode.position.y;
+                            positions[5] = endNode.position.z;
+                            edge.geometry.attributes.position.needsUpdate = true;
+                        }
+                    });
+
+                    graphNodes.forEach(function(node, i) {
+                        var label = nodeLabels[i];
+                        if (label) {
+                            var vector = node.position.clone();
+                            vector.project(camera);
+
+                            var x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+                            var y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+                            label.style.left = x + 'px';
+                            label.style.top = y + 'px';
+                        }
+                    });
+
+                    edgeLabels.forEach(function(edgeLabelData) {
+                        var edge = edgeLabelData.edge;
+                        var positions = edge.geometry.attributes.position.array;
+                        
+                        var midX = (positions[0] + positions[3]) / 2;
+                        var midY = (positions[1] + positions[4]) / 2;
+                        var midZ = (positions[2] + positions[5]) / 2;
+
+                        var midVector = new THREE.Vector3(midX, midY, midZ);
+                        midVector.project(camera);
+
+                        var screenX = (midVector.x * 0.5 + 0.5) * window.innerWidth;
+                        var screenY = (-(midVector.y * 0.5) + 0.5) * window.innerHeight;
+
+                        edgeLabelData.element.style.left = screenX + 'px';
+                        edgeLabelData.element.style.top = screenY + 'px';
+                    });
+                }
+
+                if (isGraphInteractive) {
+                    controls.update();
+                }
+                renderer.render(scene, camera);
+            }
+
+            // Initialize
+            initializeGraph();
+            animate();
+
+            // Scroll reveal
+            function initScrollReveal() {
+                const reveals = document.querySelectorAll(".reveal");
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add("visible");
+                            }
+                        });
+                    },
+                    {
+                        threshold: 0.1,
+                        rootMargin: "0px 0px -50px 0px",
+                    },
+                );
+                reveals.forEach((el) => observer.observe(el));
+            }
+
+            // Card hover
+            function handleCardHover(e, card) {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty("--mouse-x", `${x}px`);
+                card.style.setProperty("--mouse-y", `${y}px`);
+            }
+
+            // Mobile menu
+            function toggleMobileMenu() {
+                document
+                    .getElementById("mobileMenu")
+                    .classList.toggle("hidden");
+            }
+
+            // Smooth scroll
+            function scrollToSection(id) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                    });
+                    document
+                        .getElementById("mobileMenu")
+                        .classList.add("hidden");
+                }
+            }
+
+            document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                anchor.addEventListener("click", function (e) {
+                    const href = this.getAttribute("href");
+                    if (href === "#") return;
+                    e.preventDefault();
+                    scrollToSection(href.replace("#", ""));
+                });
+            });
+
+            document.addEventListener("DOMContentLoaded", initScrollReveal);
+        </script>
+    </body>
+</html>

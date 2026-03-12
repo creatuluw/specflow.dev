@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specflow - Spec-Driven Development Workflow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lekton', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+        }
+        ::selection {
+            background: #18181B;
+            color: #FFFFFF;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="bg-white text-zinc-900">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-zinc-100">
+        <nav class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center">
+                    <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                </div>
+                <span class="font-semibold tracking-tight">specflow</span>
+            </a>
+
+            <!-- Nav Links -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#overview" class="text-sm text-zinc-900 font-medium">Overview</a>
+                <a href="how-it-works.html" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">How It Works</a>
+                <a href="video.html" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Video</a>
+                <a href="#workflow" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Workflow</a>
+                <a href="#features" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Features</a>
+                <a href="#references" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">References</a>
+                <a href="#usage" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Usage</a>
+            </div>
+
+            <!-- Mobile Menu -->
+            <button class="md:hidden p-2 hover:bg-zinc-50 rounded-lg transition-colors">
+                <span class="iconify text-xl" data-icon="mdi:menu"></span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+
+        <!-- Hero Section -->
+        <section class="px-6 py-12 md:py-20 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="max-w-3xl">
+                    <span class="text-xs font-medium text-zinc-400 uppercase tracking-widest">Documentation</span>
+                    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-4 mb-6">Specflow - Spec-Driven Development Workflow</h1>
+                    <p class="text-zinc-500 text-lg font-light leading-relaxed">A complete spec-driven development workflow for AI agents, orchestrating requirements gathering, test-driven implementation, version control, and pull request management in a structured 6-step process.</p>
+                    <div class="mt-8 flex items-center gap-4">
+                        <a href="how-it-works.html" class="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-zinc-700 transition-colors">
+                            <span>How It Works</span>
+                            <span class="iconify text-lg" data-icon="mdi:arrow-right"></span>
+                        </a>
+                        <a href="#workflow" class="inline-flex items-center gap-2 px-4 py-2 border border-zinc-200 rounded-lg text-sm font-medium hover:bg-zinc-50 transition-colors">
+                            <span>View Workflow</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overview Section -->
+        <section id="overview" class="px-6 py-12 md:py-16">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-8">Overview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border border-zinc-200">
+
+                    <!-- Card 1 -->
+                    <article class="p-8 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:clipboard-list"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">Requirements Gathering</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Structured clarification with targeted questioning (max 5 questions) to ensure complete understanding before implementation.</p>
+                    </article>
+
+                    <!-- Card 2 -->
+                    <article class="p-8 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:database"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">Spec Storage</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Automatic spec ID generation and organized file management with unique identifiers and structured metadata.</p>
+                    </article>
+
+                    <!-- Card 3 -->
+                    <article class="p-8 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:test-tube"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">Test-Driven Development</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Enforces TDD methodology with RED-GREEN-REFACTOR cycle. Tests must be written before production code.</p>
+                    </article>
+
+                    <!-- Card 4 -->
+                    <article class="p-8 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:source-fork"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">Version Control</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Automated branch creation, commit management, and push operations with proper naming conventions.</p>
+                    </article>
+
+                    <!-- Card 5 -->
+                    <article class="p-8 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:pull-request"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">PR Management</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Comprehensive pull request creation with reviewers, CI/CD integration, and status tracking.</p>
+                    </article>
+
+                    <!-- Card 6 -->
+                    <article class="p-8 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="w-10 h-10 bg-zinc-100 rounded-lg flex items-center justify-center mb-4">
+                            <span class="iconify text-xl" data-icon="mdi:progress-clock"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold tracking-tight mt-2 mb-3">Progress Monitoring</h3>
+                        <p class="text-zinc-500 text-sm font-light leading-relaxed">Real-time status tracking, execution logging, and reporting throughout the workflow.</p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow Steps Section -->
+        <section id="workflow" class="px-6 py-12 md:py-16 border-t border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Workflow Steps</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12 max-w-3xl">The TE9.DEV workflow follows a structured 6-step process from requirements gathering to final review.</p>
+
+                <div class="space-y-0 border border-zinc-200">
+
+                    <!-- Step 1 -->
+                    <div class="p-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">1</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec Clarify - Requirements Gathering</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Gather and clarify requirements through targeted questioning to ensure complete understanding before implementation.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Simple: 0-1 questions</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Medium: 2-3 questions</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Complex: 4-5 questions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="p-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">2</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec Store - Save Specification</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Generate unique spec ID (SPEC-YYYYMMDD-HHMM-slug), create spec directory, write spec.md with all sections, update specs.json, and initialize execution log.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Unique ID generation</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Structured metadata</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Execution logging</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="p-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">3</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec Execute - Implementation</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Implement using test-driven development following the RED-GREEN-REFACTOR cycle. Write failing test first, write minimal production code to pass, then refactor while keeping tests green.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">RED: Write failing test</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">GREEN: Minimal code</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">REFACTOR: Clean up</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="p-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">4</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec Branch Commit - Version Control</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Create feature branch with naming convention `feature/SPEC-<id>-<slug>`, commit changes with spec ID in brackets, ask for user approval before pushing, then push to remote.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Feature branch</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Conventional commits</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Human approval</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="p-8 border-b border-zinc-200 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">5</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec PR Create - Pull Request</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Create pull request against main branch with title `SPEC-<id>: <feature title>`, include spec details, assign reviewers, enable CI/CD checks, and log PR creation.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">PR creation</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Reviewer assignment</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">CI/CD enabled</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="p-8 hover:bg-zinc-50 transition-colors duration-200">
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-semibold">6</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold tracking-tight mb-2">Spec PR Review - Final Review</h3>
+                                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-4">Provide direct GitHub PR link for manual review, give merge instructions, monitor CI/CD status, mark spec as completed after user confirmation, and archive execution log.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Manual review</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">CI/CD monitoring</span>
+                                    <span class="px-3 py-1 bg-zinc-100 rounded-full text-xs font-medium text-zinc-600">Completion archive</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="px-6 py-12 md:py-16 border-t border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Key Features</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12 max-w-3xl">Specflow enforces best practices throughout the development workflow.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Feature 1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:check-circle"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Test-First Development</h3>
+                                <p class="text-zinc-500 text-sm font-light">Tests must be written before production code. No exceptions.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:link"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Spec Traceability</h3>
+                                <p class="text-zinc-500 text-sm font-light">All commits reference spec IDs for complete audit trail.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:account-check"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Human Approval</h3>
+                                <p class="text-zinc-500 text-sm font-light">Requires approval for git operations and critical changes.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:shield-check"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Comprehensive Testing</h3>
+                                <p class="text-zinc-500 text-sm font-light">Verifies all acceptance criteria with automated tests.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:file-document"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Documentation</h3>
+                                <p class="text-zinc-500 text-sm font-light">Maintains execution logs throughout the workflow.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg hover:shadow-sm transition-shadow duration-200">
+                        <div class="flex items-start gap-3">
+                            <span class="iconify text-xl text-zinc-900" data-icon="mdi:eye"></span>
+                            <div>
+                                <h3 class="font-semibold mb-2">Code Review</h3>
+                                <p class="text-zinc-500 text-sm font-light">Facilitates collaborative review process via PRs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- References Section -->
+        <section id="references" class="px-6 py-12 md:py-16 border-t border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Reference Documentation</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12 max-w-3xl">Comprehensive reference docs for each workflow step and methodology.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border border-zinc-200">
+
+                    <!-- Reference 1 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:clipboard-question"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-clarify.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Requirements gathering guidelines and question strategies for different complexity levels.</p>
+                    </a>
+
+                    <!-- Reference 2 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:database-plus"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-store.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Spec file templates and storage structures with unique ID generation.</p>
+                    </a>
+
+                    <!-- Reference 3 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:code-braces"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-execute.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Implementation guidance with TDD methodology and best practices.</p>
+                    </a>
+
+                    <!-- Reference 4 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:source-branch"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-branch-commit.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Git workflow and commit conventions with proper naming patterns.</p>
+                    </a>
+
+                    <!-- Reference 5 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:pull-request"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-pr-create.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Pull request creation and CI/CD integration guidelines.</p>
+                    </a>
+
+                    <!-- Reference 6 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:review"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-pr-review.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Review process and merge procedures for final workflow step.</p>
+                    </a>
+
+                    <!-- Reference 7 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:progress-clock"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">spec-track.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Progress tracking and reporting throughout the workflow.</p>
+                    </a>
+
+                    <!-- Reference 8 -->
+                    <a href="#" class="p-6 border-b md:border-r border-zinc-200 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:test-tube"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">test-driven-development.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Complete TDD methodology and best practices with RED-GREEN-REFACTOR.</p>
+                    </a>
+
+                    <!-- Reference 9 -->
+                    <a href="#" class="p-6 hover:bg-zinc-50 transition-colors duration-200 group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="iconify text-lg" data-icon="mdi:alert-circle"></span>
+                            <h3 class="font-medium group-hover:text-zinc-600 transition-colors">testing-anti-patterns.md</h3>
+                        </div>
+                        <p class="text-zinc-500 text-xs font-light leading-relaxed">Common testing pitfalls to avoid during implementation.</p>
+                    </a>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Usage Section -->
+        <section id="usage" class="px-6 py-12 md:py-16 border-t border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Usage</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12 max-w-3xl">Get started with Specflow in your development workflow.</p>
+
+                <div class="space-y-8">
+
+                    <!-- Installation -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:download"></span>
+                            Installation
+                        </h3>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Install via skills.sh CLI:</p>
+                        <div class="bg-zinc-50 rounded-lg p-4 overflow-x-auto">
+                            <code class="text-sm">npx skills add creatuluw/agent-skills --skill te9-dev</code>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mt-4">Or manually copy the specflow skill directory to your <code class="text-xs bg-zinc-100 px-1 rounded">.agents/skills/</code> folder.</p>
+                    </div>
+
+                    <!-- Starting the Workflow -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:play"></span>
+                            Starting the Workflow
+                        </h3>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Trigger the workflow with:</p>
+                        <div class="bg-zinc-50 rounded-lg p-4 overflow-x-auto">
+                            <code class="text-sm">@te9.md</code>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mt-4">Or say: "start specflow workflow", "begin spec-driven development", or "create a new spec"</p>
+                    </div>
+
+                    <!-- Tracking Progress -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:tracker"></span>
+                            Tracking Progress
+                        </h3>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Check spec status anytime:</p>
+                        <div class="bg-zinc-50 rounded-lg p-4 overflow-x-auto">
+                            <code class="text-sm">@spec-track SPEC-20240115-1430-add-user-auth</code>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mt-4">This shows current workflow step, acceptance criteria status, execution log details, and next steps.</p>
+                    </div>
+
+                    <!-- Reviewing Logs -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:file-document-outline"></span>
+                            Reviewing Execution Logs
+                        </h3>
+                        <p class="text-zinc-500 text-sm font-light mb-4">View detailed execution logs:</p>
+                        <div class="bg-zinc-50 rounded-lg p-4 overflow-x-auto">
+                            <code class="text-sm">cat te9.dev/logs/SPEC-20240115-1430-add-user-auth.log</code>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mt-4">Logs include timestamps, actions taken, test results, and status changes.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- When to Use Section -->
+        <section class="px-6 py-12 md:py-16 border-t border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">When to Use</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12 max-w-3xl">Specflow is ideal for structured, traceable software development.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <div class="p-6 bg-zinc-50 rounded-lg">
+                        <h3 class="font-semibold mb-3">Use Specflow when:</h3>
+                        <ul class="space-y-2 text-zinc-500 text-sm font-light">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>You want to build software with a structured, traceable process</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>You need to implement features following test-driven development</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>You want to manage development workflow from requirements to deployment</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>You need to create pull requests with proper review processes</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>You want to track progress through detailed execution logs</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 bg-zinc-50 rounded-lg">
+                        <h3 class="font-semibold mb-3">Ideal Use Cases:</h3>
+                        <ul class="space-y-2 text-zinc-500 text-sm font-light">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Feature Development:</strong> Building new features with clear requirements</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Bug Fixes:</strong> Systematic fixing with test coverage</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Refactoring:</strong> Improving code quality while maintaining behavior</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>API Development:</strong> Creating endpoints with comprehensive testing</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Security Implementation:</strong> Adding authentication and authorization</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-200 py-8 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-zinc-400">© 2024 Specflow. All rights reserved.</p>
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:github"></span>
+                </a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:twitter"></span>
+                </a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:linkedin"></span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

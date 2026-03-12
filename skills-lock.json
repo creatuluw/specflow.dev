@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "spec-writer": {
+      "source": "jkappers/agent-skills",
+      "sourceType": "github",
+      "computedHash": "f167f43778e9020c8b83a79be0249cb546595a09b14bf14b4fa876cdd83ed638"
+    }
+  }
+}

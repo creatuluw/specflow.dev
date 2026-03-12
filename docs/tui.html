@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specflow - TUI Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #0a0a0f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .tui-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .tui-window {
+            background: rgba(12, 12, 18, 0.95);
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(99, 102, 241, 0.1);
+        }
+        .tui-header {
+            background: linear-gradient(180deg, #1a1a24 0%, #12121a 100%);
+            padding: 12px 16px;
+            border-bottom: 1px solid #2a2a3a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tui-dots {
+            display: flex;
+            gap: 8px;
+        }
+        .tui-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .tui-dot-red { background: #ff5f57; }
+        .tui-dot-yellow { background: #febc2e; }
+        .tui-dot-green { background: #28c840; }
+        .tui-title {
+            flex: 1;
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+        }
+        .tui-body {
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .tui-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        .tui-body::-webkit-scrollbar-track {
+            background: #0d0d12;
+        }
+        .tui-body::-webkit-scrollbar-thumb {
+            background: #2a2a3a;
+            border-radius: 4px;
+        }
+        .tui-body::-webkit-scrollbar-thumb:hover {
+            background: #3a3a4a;
+        }
+        .tui-line {
+            color: #e5e7eb;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInUp 0.4s ease forwards;
+        }
+        .tui-prompt {
+            color: #10b981;
+        }
+        .tui-command {
+            color: #f9fafb;
+        }
+        .tui-output {
+            color: #9ca3af;
+            padding-left: 0;
+        }
+        .tui-success {
+            color: #34d399;
+        }
+        .tui-info {
+            color: #60a5fa;
+        }
+        .tui-warning {
+            color: #fbbf24;
+        }
+        .tui-error {
+            color: #f87171;
+        }
+        .tui-highlight {
+            color: #a78bfa;
+        }
+        .tui-dim {
+            color: #4b5563;
+        }
+        .tui-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: #374151;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .tui-step-active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+        .tui-step-done {
+            background: #10b981;
+            color: white;
+        }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: #6366f1;
+            animation: blink 1s infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .typing-text {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 2s steps(40);
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        .glow-text {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        .progress-bar {
+            height: 4px;
+            background: #1f2937;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+        .tui-code {
+            background: #0d0d12;
+            border: 1px solid #1f2937;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+        .tui-divider {
+            border-top: 1px dashed #2a2a3a;
+            margin: 16px 0;
+        }
+        .status-icon {
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+    
+
+    <div class="tui-container">
+        <div class="py-8 text-center">
+            <h1 class="text-3xl font-bold text-white mb-2 glow-text">Specflow TUI Demo</h1>
+            <p class="text-gray-500">Watch the agent implement a feature step by step</p>
+        </div>
+        
+        <div class="tui-window">
+            <div class="tui-header">
+                <div class="tui-dots">
+                    <div class="tui-dot tui-dot-red"></div>
+                    <div class="tui-dot tui-dot-yellow"></div>
+                    <div class="tui-dot tui-dot-green"></div>
+                </div>
+                <div class="tui-title">specflow --tui --spec SPEC-20240115-add-user-auth</div>
+                <div style="width: 52px;"></div>
+            </div>
+            <div class="tui-body" id="terminal-output">
+            </div>
+        </div>
+        
+        <div class="py-8 flex justify-center gap-4">
+            <button id="restart-btn" class="px-6 py-2 bg-zinc-800 text-white rounded-lg hover:bg-zinc-700 transition-colors text-sm">
+                Restart Demo
+            </button>
+            <button id="speed-btn" class="px-6 py-2 bg-zinc-800 text-white rounded-lg hover:bg-zinc-700 transition-colors text-sm">
+Speed: Slow
+            </button>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        }
+    }
+    </script>
+    
+    <script type="module">
+        import * as THREE from 'three';
+
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const particleCount = 80;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const sizes = new Float32Array(particleCount);
+        const originalY = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 25;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 15;
+            originalY[i] = positions[i * 3 + 1];
+
+            const colorChoice = Math.random();
+            if (colorChoice < 0.5) {
+                colors[i * 3] = 0.39;
+                colors[i * 3 + 1] = 0.4;
+                colors[i * 3 + 2] = 0.95;
+            } else {
+                colors[i * 3] = 0.55;
+                colors[i * 3 + 1] = 0.36;
+                colors[i * 3 + 2] = 0.96;
+            }
+
+            sizes[i] = Math.random() * 1.5 + 0.5;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+        const vertexShader = `
+            attribute float size;
+            varying vec3 vColor;
+            void main() {
+                vColor = color;
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                gl_PointSize = size * (200.0 / -mvPosition.z);
+                gl_Position = projectionMatrix * mvPosition;
+            }
+        `;
+
+        const fragmentShader = `
+            varying vec3 vColor;
+            void main() {
+                float dist = length(gl_PointCoord - vec2(0.5));
+                if (dist > 0.5) discard;
+                float alpha = 1.0 - smoothstep(0.0, 0.5, dist);
+                gl_FragColor = vec4(vColor, alpha * 0.15);
+            }
+        `;
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            transparent: true,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        camera.position.z = 10;
+        camera.position.y = 0;
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const elapsed = clock.getElapsedTime();
+            
+            particles.rotation.y = elapsed * 0.008;
+            
+            const positionArray = particles.geometry.attributes.position.array;
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                positionArray[i3 + 1] = originalY[i] + Math.sin(elapsed * 0.3 + i * 0.5) * 0.15;
+            }
+            particles.geometry.attributes.position.needsUpdate = true;
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+    
+    <script>
+        const terminalOutput = document.getElementById('terminal-output');
+        const restartBtn = document.getElementById('restart-btn');
+        const speedBtn = document.getElementById('speed-btn');
+        
+        let speed = 0.6;
+        let animationTimeout = null;
+        let currentLineIndex = 0;
+
+        const sequence = [
+            { delay: 500, type: 'prompt', content: 'user@specflow:~$' },
+            { delay: 100, type: 'command', content: ' specflow start "Add user authentication feature"' },
+            { delay: 600, type: 'blank' },
+            { delay: 400, type: 'info', content: '╔══════════════════════════════════════════════════════════════════════╗' },
+            { delay: 100, type: 'info', content: '║           SPECFLOW - Spec-Driven Development Workflow                ║' },
+            { delay: 100, type: 'info', content: '╚══════════════════════════════════════════════════════════════════════╝' },
+            { delay: 500, type: 'blank' },
+            { delay: 400, type: 'highlight', content: '🚀 Starting Specflow Workflow...' },
+            { delay: 600, type: 'output', content: '   Spec ID: SPEC-20240115-1430-add-user-auth' },
+            { delay: 200, type: 'output', content: '   Created: 2024-01-15 14:30:00 UTC' },
+            { delay: 200, type: 'output', content: '   Branch: feature/SPEC-20240115-1430-add-user-auth' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 1, status: 'active', content: 'SPEC CLARIFY - Requirements Gathering' },
+            { delay: 300, type: 'output', content: '   Analyzing feature request...' },
+            { delay: 500, type: 'output', content: '   Complexity: MEDIUM (2-3 questions needed)' },
+            { delay: 400, type: 'blank' },
+            { delay: 300, type: 'question', content: '   ❓ Question 1: Should the auth support OAuth providers?' },
+            { delay: 600, type: 'answer', content: '   ✓ User: Yes, support Google and GitHub OAuth' },
+            { delay: 300, type: 'question', content: '   ❓ Question 2: Do you need password reset functionality?' },
+            { delay: 600, type: 'answer', content: '   ✓ User: Yes, via email' },
+            { delay: 300, type: 'question', content: '   ❓ Question 3: Should sessions have expiration?' },
+            { delay: 600, type: 'answer', content: '   ✓ User: Yes, 24-hour sessions with refresh tokens' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'success', content: '   ✅ Requirements gathered successfully' },
+            { delay: 300, type: 'step', step: 1, status: 'done', content: 'SPEC CLARIFY - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 2, status: 'active', content: 'SPEC STORE - Saving Specification' },
+            { delay: 300, type: 'output', content: '   Creating spec directory...' },
+            { delay: 400, type: 'output', content: '   Writing spec.md with acceptance criteria...' },
+            { delay: 300, type: 'code', content: '   📄 te9.dev/specs/SPEC-20240115-1430-add-user-auth/spec.md' },
+            { delay: 400, type: 'progress', percent: 30 },
+            { delay: 300, type: 'output', content: '   Updating specs.json index...' },
+            { delay: 400, type: 'progress', percent: 60 },
+            { delay: 300, type: 'output', content: '   Initializing execution log...' },
+            { delay: 400, type: 'progress', percent: 100 },
+            { delay: 300, type: 'success', content: '   ✅ Spec stored successfully' },
+            { delay: 300, type: 'step', step: 2, status: 'done', content: 'SPEC STORE - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 3, status: 'active', content: 'SPEC EXECUTE - Implementation (TDD)' },
+            { delay: 300, type: 'warning', content: '   🔴 RED Phase: Writing failing tests...' },
+            { delay: 400, type: 'code', content: '   📝 tests/auth.test.ts - Creating test file...' },
+            { delay: 600, type: 'code', content: '      → test: should authenticate user with email/password' },
+            { delay: 400, type: 'code', content: '      → test: should handle OAuth login' },
+            { delay: 400, type: 'code', content: '      → test: should refresh expired tokens' },
+            { delay: 400, type: 'code', content: '      → test: should send password reset email' },
+            { delay: 500, type: 'output', content: '   Running tests... 4 failed, 0 passed' },
+            { delay: 300, type: 'warning', content: '   ⚠️  Tests failing as expected (RED phase complete)' },
+            { delay: 400, type: 'blank' },
+            { delay: 300, type: 'success', content: '   🟢 GREEN Phase: Writing minimal production code...' },
+            { delay: 400, type: 'code', content: '   📄 src/auth/service.ts - Implementing AuthService...' },
+            { delay: 600, type: 'code', content: '      + class AuthService' },
+            { delay: 300, type: 'code', content: '      + async login(email, password)' },
+            { delay: 300, type: 'code', content: '      + async oauthLogin(provider)' },
+            { delay: 300, type: 'code', content: '      + async refreshToken(token)' },
+            { delay: 300, type: 'code', content: '      + async sendPasswordReset(email)' },
+            { delay: 500, type: 'output', content: '   Running tests... 4 passed, 0 failed' },
+            { delay: 300, type: 'success', content: '   ✅ All tests passing (GREEN phase complete)' },
+            { delay: 400, type: 'blank' },
+            { delay: 300, type: 'info', content: '   🔵 REFACTOR Phase: Improving code quality...' },
+            { delay: 400, type: 'output', content: '   → Extracting token validation to separate module' },
+            { delay: 300, type: 'output', content: '   → Adding input sanitization' },
+            { delay: 300, type: 'output', content: '   → Improving error handling' },
+            { delay: 500, type: 'output', content: '   Running tests... 4 passed, 0 failed' },
+            { delay: 300, type: 'success', content: '   ✅ Refactoring complete, tests still green' },
+            { delay: 300, type: 'step', step: 3, status: 'done', content: 'SPEC EXECUTE - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 4, status: 'active', content: 'SPEC BRANCH COMMIT - Version Control' },
+            { delay: 300, type: 'output', content: '   Creating feature branch...' },
+            { delay: 400, type: 'code', content: '   $ git checkout -b feature/SPEC-20240115-1430-add-user-auth' },
+            { delay: 400, type: 'output', content: '   Staging changes...' },
+            { delay: 300, type: 'code', content: '   $ git add src/auth/ tests/auth.test.ts' },
+            { delay: 400, type: 'output', content: '   Creating commit...' },
+            { delay: 300, type: 'code', content: '   $ git commit -m "[SPEC-20240115-1430] feat: add user authentication with OAuth"' },
+            { delay: 500, type: 'warning', content: '   ⏸️  Waiting for user approval to push...' },
+            { delay: 800, type: 'answer', content: '   ✓ User approved push to remote' },
+            { delay: 400, type: 'code', content: '   $ git push -u origin feature/SPEC-20240115-1430-add-user-auth' },
+            { delay: 300, type: 'success', content: '   ✅ Changes pushed to remote' },
+            { delay: 300, type: 'step', step: 4, status: 'done', content: 'SPEC BRANCH COMMIT - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 5, status: 'active', content: 'SPEC PR CREATE - Pull Request' },
+            { delay: 300, type: 'output', content: '   Creating pull request...' },
+            { delay: 400, type: 'code', content: '   $ gh pr create --title "SPEC-20240115-1430: Add user authentication"' },
+            { delay: 600, type: 'output', content: '   → Adding spec details to PR body' },
+            { delay: 300, type: 'output', content: '   → Assigning reviewers: @senior-dev, @tech-lead' },
+            { delay: 300, type: 'output', content: '   → Enabling CI/CD checks' },
+            { delay: 500, type: 'link', content: '   🔗 https://github.com/org/repo/pull/142' },
+            { delay: 300, type: 'success', content: '   ✅ Pull request created successfully' },
+            { delay: 300, type: 'step', step: 5, status: 'done', content: 'SPEC PR CREATE - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 500, type: 'divider' },
+            { delay: 400, type: 'step', step: 6, status: 'active', content: 'SPEC PR REVIEW - Final Review' },
+            { delay: 300, type: 'output', content: '   Monitoring CI/CD status...' },
+            { delay: 500, type: 'progress', percent: 25, label: 'Running lint checks...' },
+            { delay: 400, type: 'progress', percent: 50, label: 'Running unit tests...' },
+            { delay: 400, type: 'progress', percent: 75, label: 'Running integration tests...' },
+            { delay: 400, type: 'progress', percent: 100, label: 'All checks passed!' },
+            { delay: 300, type: 'success', content: '   ✅ CI/CD checks passed' },
+            { delay: 400, type: 'output', content: '   Waiting for code review...' },
+            { delay: 800, type: 'success', content: '   ✅ Approved by @senior-dev' },
+            { delay: 400, type: 'success', content: '   ✅ Approved by @tech-lead' },
+            { delay: 500, type: 'blank' },
+            { delay: 400, type: 'info', content: '   Ready to merge! Use:' },
+            { delay: 300, type: 'code', content: '   $ gh pr merge 142 --squash --delete-branch' },
+            { delay: 500, type: 'success', content: '   ✅ Workflow completed successfully' },
+            { delay: 300, type: 'step', step: 6, status: 'done', content: 'SPEC PR REVIEW - Complete' },
+            { delay: 400, type: 'blank' },
+            { delay: 600, type: 'divider' },
+            { delay: 500, type: 'blank' },
+            { delay: 400, type: 'highlight', content: '   ╔════════════════════════════════════════════════════════╗' },
+            { delay: 100, type: 'highlight', content: '   ║         🎉 SPEC COMPLETED SUCCESSFULLY 🎉               ║' },
+            { delay: 100, type: 'highlight', content: '   ╚════════════════════════════════════════════════════════╝' },
+            { delay: 500, type: 'blank' },
+            { delay: 300, type: 'dim', content: '   Duration: 8 minutes 32 seconds' },
+            { delay: 200, type: 'dim', content: '   Tests: 4 passed, 0 failed' },
+            { delay: 200, type: 'dim', content: '   Coverage: 94.2%' },
+            { delay: 400, type: 'blank' },
+            { delay: 600, type: 'prompt', content: 'user@specflow:~$' },
+            { delay: 100, type: 'cursor' }
+        ];
+
+        function createLine(data) {
+            const line = document.createElement('div');
+            line.className = 'tui-line';
+            
+            if (data.type === 'blank') {
+                line.innerHTML = '&nbsp;';
+                line.style.height = '8px';
+            } else if (data.type === 'divider') {
+                line.innerHTML = '<div class="tui-divider"></div>';
+            } else if (data.type === 'prompt') {
+                line.innerHTML = `<span class="tui-prompt">${data.content}</span>`;
+            } else if (data.type === 'command') {
+                line.innerHTML = `<span class="tui-command">${data.content}</span>`;
+            } else if (data.type === 'cursor') {
+                line.innerHTML = '<span class="cursor"></span>';
+            } else if (data.type === 'success') {
+                line.innerHTML = `<span class="tui-success">${data.content}</span>`;
+            } else if (data.type === 'info') {
+                line.innerHTML = `<span class="tui-info">${data.content}</span>`;
+            } else if (data.type === 'warning') {
+                line.innerHTML = `<span class="tui-warning">${data.content}</span>`;
+            } else if (data.type === 'error') {
+                line.innerHTML = `<span class="tui-error">${data.content}</span>`;
+            } else if (data.type === 'highlight') {
+                line.innerHTML = `<span class="tui-highlight glow-text">${data.content}</span>`;
+            } else if (data.type === 'output') {
+                line.innerHTML = `<span class="tui-output">${data.content}</span>`;
+            } else if (data.type === 'code') {
+                line.innerHTML = `<div class="tui-code">${data.content}</div>`;
+            } else if (data.type === 'dim') {
+                line.innerHTML = `<span class="tui-dim">${data.content}</span>`;
+            } else if (data.type === 'question') {
+                line.innerHTML = `<span class="tui-warning">${data.content}</span>`;
+            } else if (data.type === 'answer') {
+                line.innerHTML = `<span class="tui-success">${data.content}</span>`;
+            } else if (data.type === 'link') {
+                line.innerHTML = `<span class="tui-info" style="text-decoration: underline;">${data.content}</span>`;
+            } else if (data.type === 'step') {
+                const stepClass = data.status === 'done' ? 'tui-step-done' : 'tui-step-active';
+                line.innerHTML = `<span class="tui-step ${stepClass}">${data.step}</span><span class="tui-highlight">${data.content}</span>`;
+            } else if (data.type === 'progress') {
+                const label = data.label || '';
+                line.innerHTML = `
+                    <div style="margin: 4px 0;">
+                        ${label ? `<span class="tui-dim" style="font-size: 12px;">${label}</span><br>` : ''}
+                        <div class="progress-bar" style="width: 300px;">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const fill = line.querySelector('.progress-fill');
+                    if (fill) fill.style.width = data.percent + '%';
+                }, 50);
+            }
+            
+            line.style.animationDelay = '0s';
+            return line;
+        }
+
+        function runSequence() {
+            terminalOutput.innerHTML = '';
+            currentLineIndex = 0;
+            
+            function processNextLine() {
+                if (currentLineIndex >= sequence.length) return;
+                
+                const data = sequence[currentLineIndex];
+                const line = createLine(data);
+                terminalOutput.appendChild(line);
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+                
+                currentLineIndex++;
+                
+                if (currentLineIndex < sequence.length) {
+                    const nextDelay = sequence[currentLineIndex].delay / speed;
+                    animationTimeout = setTimeout(processNextLine, nextDelay);
+                }
+            }
+            
+            processNextLine();
+        }
+
+        restartBtn.addEventListener('click', () => {
+            if (animationTimeout) clearTimeout(animationTimeout);
+            runSequence();
+        });
+
+        speedBtn.addEventListener('click', () => {
+            if (speed === 0.6) {
+                speed = 1;
+                speedBtn.textContent = 'Speed: Normal';
+            } else if (speed === 1) {
+                speed = 2;
+                speedBtn.textContent = 'Speed: Fast';
+            } else {
+                speed = 0.6;
+                speedBtn.textContent = 'Speed: Slow';
+            }
+        });
+
+        runSequence();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - Specflow Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Lekton:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lekton', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+        }
+        ::selection {
+            background: #18181B;
+            color: #FFFFFF;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        .step-connector {
+            position: relative;
+        }
+        .step-connector::after {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 100%;
+            width: 2px;
+            height: 24px;
+            background: #e4e4e7;
+        }
+        .step-connector:last-child::after {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-white text-zinc-900">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-zinc-100">
+        <nav class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center">
+                    <span class="iconify text-white text-lg" data-icon="mdi:code-tags"></span>
+                </div>
+                <span class="font-semibold tracking-tight">specflow</span>
+            </a>
+
+            <!-- Nav Links -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="index.html#overview" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Overview</a>
+                <a href="#" class="text-sm text-zinc-900 font-medium">How It Works</a>
+                <a href="index.html#workflow" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Workflow</a>
+                <a href="index.html#features" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Features</a>
+                <a href="index.html#references" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">References</a>
+                <a href="index.html#usage" class="text-sm text-zinc-500 hover:text-zinc-900 transition-colors duration-200">Usage</a>
+            </div>
+
+            <!-- Mobile Menu -->
+            <button class="md:hidden p-2 hover:bg-zinc-50 rounded-lg transition-colors">
+                <span class="iconify text-xl" data-icon="mdi:menu"></span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+
+        <!-- Hero Section -->
+        <section class="px-6 py-12 md:py-20 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="max-w-3xl">
+                    <a href="index.html" class="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 transition-colors mb-4">
+                        <span class="iconify text-lg" data-icon="mdi:arrow-left"></span>
+                        <span>Back to Documentation</span>
+                    </a>
+                    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-4 mb-6">How Specflow Works</h1>
+                    <p class="text-zinc-500 text-lg font-light leading-relaxed">A deep dive into every micro-step, interaction, and decision point in the spec-driven development workflow.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow Overview -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Workflow Overview</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12">Specflow orchestrates a complete 6-step development process from requirements gathering to pull request review. Each step has specific inputs, outputs, verification checklists, and human interaction points.</p>
+
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <div class="bg-zinc-50 px-6 py-4 border-b border-zinc-200">
+                        <h3 class="font-semibold">Status Transitions</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap items-center gap-2 text-sm">
+                            <span class="px-3 py-1 bg-zinc-900 text-white rounded-full">REQUIREMENTS_GATHERED</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">SPEC_STORED</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">IN_PROGRESS</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">READY_FOR_BRANCH_COMMIT</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">BRANCH_COMMITTED</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">PR_CREATED</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-zinc-100 rounded-full">REVIEWING</span>
+                            <span class="iconify text-zinc-400" data-icon="mdi:arrow-right"></span>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full">COMPLETED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 1: Spec Clarify -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">1</span>
+                    </div>
+                    <div></div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 1: Spec Clarify - Requirements Gathering</h2>
+                        <p class="text-zinc-500 text-sm font-light">Gather and clarify requirements through targeted questioning to ensure complete understanding before implementation.</p>
+                    </div>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="max-w-7xl mx-auto space-y-4">
+
+                    <!-- Micro Step 1.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.1 Read User Request</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Input</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">The agent reads the user's request from context or prompts the user if not provided.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Example:</strong> If user says "Add user authentication with email and password", the agent captures this as the original request.
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 1.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.2 Determine Complexity Level</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Decision</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Assess the request complexity to determine how many clarification questions to ask.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div class="p-4 bg-zinc-50 rounded border border-zinc-200">
+                                <h4 class="font-medium text-sm mb-2">Simple</h4>
+                                <p class="text-zinc-500 text-xs mb-2">1-2 sentences, single feature, no integrations</p>
+                                <span class="text-xs font-medium">0-1 question</span>
+                            </div>
+                            <div class="p-4 bg-zinc-50 rounded border border-zinc-200">
+                                <h4 class="font-medium text-sm mb-2">Medium</h4>
+                                <p class="text-zinc-500 text-xs mb-2">3-5 sentences, multiple concepts, some ambiguity</p>
+                                <span class="text-xs font-medium">2-3 questions</span>
+                            </div>
+                            <div class="p-4 bg-zinc-50 rounded border border-zinc-200">
+                                <h4 class="font-medium text-sm mb-2">Complex</h4>
+                                <p class="text-zinc-500 text-xs mb-2">Multiple integrations, architectural changes, unclear requirements</p>
+                                <span class="text-xs font-medium">4-5 questions</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 1.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.3 Ask Clarification Questions</h3>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">Human Interaction</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Ask questions ONE BY ONE with numbering. Wait for each answer before proceeding to the next question.</p>
+
+                        <div class="bg-zinc-50 rounded p-4 mt-4">
+                            <h4 class="font-medium text-sm mb-3">Question Guidelines:</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-start gap-2">
+                                    <span class="iconify text-green-600" data-icon="mdi:check-circle"></span>
+                                    <span class="text-zinc-500">Be targeted and specific - "Should search support pagination or infinite scroll?"</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="iconify text-red-600" data-icon="mdi:close-circle"></span>
+                                    <span class="text-zinc-500">Don't ask vague questions - "What features do you want?"</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="iconify text-red-600" data-icon="mdi:close-circle"></span>
+                                    <span class="text-zinc-500">Don't ask technical implementation details - "Should we use React or Vue?"</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 1.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.4 Gather All Answers</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Process</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Collect each answer sequentially. The agent waits for user input before asking the next question.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Example:</strong>
+                            <pre class="mt-2 overflow-x-auto"><code>Agent: Question 1/2: Should users log in via social providers?
+User: Just email/password for now
+
+Agent: Question 2/2: Do you need password reset functionality?
+User: Not for now</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 1.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.5 Prepare Requirements Summary</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Output</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Consolidate all gathered information into a structured requirements summary.</p>
+
+                        <div class="border border-zinc-200 rounded p-4 mt-4">
+                            <h4 class="font-medium text-sm mb-3">Requirements Summary Template:</h4>
+                            <pre class="text-xs overflow-x-auto"><code># Requirements Summary
+
+## Original Request
+[User's original request verbatim]
+
+## Complexity Level
+[Simple/Medium/Complex]
+
+## Clarified Requirements
+
+### Functional Requirements
+1. [Requirement 1]
+2. [Requirement 2]
+
+### Non-Functional Requirements
+1. [Performance/Security requirement]
+
+### Constraints & Assumptions
+1. [Constraint]
+2. [Assumption]
+
+### Out of Scope
+1. [Deferred items]
+
+## Acceptance Criteria
+1. [Testable criterion 1]
+2. [Testable criterion 2]</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 1.6 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">1.6 Confirm with User</h3>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">Human Approval</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Present the requirements summary and ask for explicit confirmation before proceeding to Step 2.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Request format:</strong> "Here's the requirements summary: [...] Is this correct? [yes/no]"
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>User request understood</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Complexity level determined</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Questions asked one by one with numbering</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>All answers gathered</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Requirements summary prepared</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>User confirmation received</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Spec Store -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">2</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 2: Spec Store - Save Specification</h2>
+                        <p class="text-zinc-500 text-sm font-light">Generate unique spec ID, create directory structure, write spec.md, update registry, and initialize execution log.</p>
+                    </div>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="max-w-7xl mx-auto space-y-4">
+
+                    <!-- Micro Step 2.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.1 Generate Unique Spec ID</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Process</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Create a unique identifier using timestamp and feature slug.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Format:</strong> <code class="bg-zinc-100 px-1 rounded">SPEC-YYYYMMDD-HHMM-slug</code>
+                            <br>
+                            <strong>Example:</strong> <code class="bg-zinc-100 px-1 rounded">SPEC-20240115-1430-add-user-auth</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 2.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.2 Create Spec Directory</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">File Operation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Create the directory structure for storing the specification.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Path:</strong> <code class="bg-zinc-100 px-1 rounded">te9.dev/specs/&lt;id&gt;/</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 2.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.3 Write spec.md</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">File Operation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Write the specification file with all required sections.</p>
+
+                        <div class="border border-zinc-200 rounded p-4 mt-4">
+                            <h4 class="font-medium text-sm mb-3">spec.md Structure:</h4>
+                            <pre class="text-xs overflow-x-auto"><code>---
+spec_id: SPEC-20240115-1430-add-user-auth
+created: 2024-01-15T14:30:00Z
+status: REQUIREMENTS_GATHERED
+priority: medium
+---
+
+# Specification: Add User Authentication
+
+## Original User Request
+Add user authentication with email and password
+
+## Clarified Requirements
+- Email/password only (no OAuth)
+- No password reset in initial implementation
+
+## Acceptance Criteria
+1. User can register with email and password
+2. User can log in with credentials
+3. Password is hashed before storage
+
+## Technical Considerations
+- Use bcrypt for password hashing
+- Implement JWT for session management
+
+## Implementation Plan
+1. Create User model with email/password fields
+2. Implement registration endpoint
+3. Implement login endpoint
+4. Add password hashing middleware
+
+## Risk Assessment
+- Low risk: Standard authentication pattern
+
+## Success Metrics
+- All acceptance criteria pass
+- Zero security vulnerabilities
+
+## Status History
+- REQUIREMENTS_GATHERED: 2024-01-15T14:30:00Z</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 2.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.4 Update specs.json</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">File Operation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Add the new spec entry to the central registry file.</p>
+
+                        <div class="border border-zinc-200 rounded p-4 mt-4">
+                            <h4 class="font-medium text-sm mb-3">specs.json Structure:</h4>
+                            <pre class="text-xs overflow-x-auto"><code>{
+  "specs": [
+    {
+      "id": "SPEC-20240115-1430-add-user-auth",
+      "title": "Add User Authentication",
+      "timestamp": "2024-01-15T14:30:00Z",
+      "status": "REQUIREMENTS_GATHERED",
+      "priority": "medium"
+    }
+  ]
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 2.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.5 Initialize Execution Log</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">File Operation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Create the execution log file for tracking all workflow activities.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Path:</strong> <code class="bg-zinc-100 px-1 rounded">te9.dev/logs/&lt;id&gt;.log</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 2.6 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">2.6 Store Spec in Memory</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Process</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Cache the specification in memory for quick access across subsequent workflow steps.</p>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Unique spec ID generated</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec directory created</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>spec.md written with all sections</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>specs.json updated</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Execution log initialized</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec stored in memory</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Spec Execute -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">3</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 3: Spec Execute - Implementation</h2>
+                        <p class="text-zinc-500 text-sm font-light">Implement features using test-driven development with the RED-GREEN-REFACTOR cycle.</p>
+                    </div>
+                </div>
+
+                <!-- TDD Cycle Diagram -->
+                <div class="border border-zinc-200 rounded-lg p-6 mb-8 bg-zinc-50">
+                    <h3 class="font-semibold mb-4">The TDD Cycle: RED → GREEN → REFACTOR</h3>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex-1 min-w-48 p-4 bg-red-100 border border-red-200 rounded">
+                            <h4 class="font-medium text-red-800 mb-2">RED</h4>
+                            <p class="text-sm text-red-700">Write a failing test first</p>
+                        </div>
+                        <span class="iconify text-2xl text-zinc-400" data-icon="mdi:arrow-right"></span>
+                        <div class="flex-1 min-w-48 p-4 bg-green-100 border border-green-200 rounded">
+                            <h4 class="font-medium text-green-800 mb-2">GREEN</h4>
+                            <p class="text-sm text-green-700">Write minimal code to pass</p>
+                        </div>
+                        <span class="iconify text-2xl text-zinc-400" data-icon="mdi:arrow-right"></span>
+                        <div class="flex-1 min-w-48 p-4 bg-purple-100 border border-purple-200 rounded">
+                            <h4 class="font-medium text-purple-800 mb-2">REFACTOR</h4>
+                            <p class="text-sm text-purple-700">Clean up while keeping tests green</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-4"><strong>Iron Law:</strong> No production code without a failing test first. If you write code before the test, delete it and start over.</p>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="max-w-7xl mx-auto space-y-4">
+
+                    <!-- Micro Step 3.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.1 Load Spec File</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Process</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Load the specification from memory or filesystem to review requirements and acceptance criteria.</p>
+                    </div>
+
+                    <!-- Micro Step 3.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.2 Plan Implementation Approach</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Decision</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Identify components/modules to modify, design test strategy, and determine implementation order.</p>
+                    </div>
+
+                    <!-- Micro Step 3.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.3 RED: Write Failing Test</h3>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">TDD</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Write one minimal test showing the expected behavior. The test must fail because the feature doesn't exist yet.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div class="p-4 bg-green-50 rounded border border-green-200">
+                                <h4 class="font-medium text-sm mb-2 text-green-800">Good Test</h4>
+                                <pre class="text-xs overflow-x-auto"><code>test('rejects empty email', async () => {
+  const result = await submitForm({ email: '' });
+  expect(result.error).toBe('Email required');
+});</code></pre>
+                                <p class="text-xs text-green-700 mt-2">Clear name, tests real behavior</p>
+                            </div>
+                            <div class="p-4 bg-red-50 rounded border border-red-200">
+                                <h4 class="font-medium text-sm mb-2 text-red-800">Bad Test</h4>
+                                <pre class="text-xs overflow-x-auto"><code>test('validation works', async () => {
+  // vague name, mocks everything
+});</code></pre>
+                                <p class="text-xs text-red-700 mt-2">Vague name, tests implementation</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 3.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.4 Verify RED: Watch It Fail</h3>
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">Mandatory</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Run the test and confirm it fails for the expected reason (feature missing, not typo).</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Command:</strong> <code class="bg-zinc-100 px-1 rounded">npm test path/to/test.test.ts</code>
+                            <br><br>
+                            <strong>Verify:</strong> Test fails (not errors), failure message is expected, fails because feature is missing.
+                        </div>
+                        <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded text-sm">
+                            <strong>Red Flags:</strong> If test passes immediately, you're testing existing behavior. Delete the test and write a proper one.
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 3.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.5 GREEN: Write Minimal Code</h3>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">TDD</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Write the simplest code possible to make the test pass. Don't add features, refactor, or "improve" beyond what the test requires.</p>
+
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Example:</strong>
+                            <pre class="mt-2 overflow-x-auto"><code>function submitForm(data: FormData) {
+  if (!data.email?.trim()) {
+    return { error: 'Email required' };
+  }
+  // ...
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 3.6 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.6 Verify GREEN: Watch It Pass</h3>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium">Mandatory</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Run the test and confirm it passes. Ensure all other tests still pass and output is pristine (no errors, warnings).</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Command:</strong> <code class="bg-zinc-100 px-1 rounded">npm test path/to/test.test.ts</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 3.7 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.7 REFACTOR: Clean Up</h3>
+                            <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs font-medium">TDD</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">After the test is green, refactor to remove duplication, improve names, and extract helpers. Keep tests green—don't add new behavior.</p>
+                    </div>
+
+                    <!-- Micro Step 3.8 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.8 Log ALL Changes</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Documentation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Log all changes to the execution log: files created/modified, tests written, acceptance criteria verification status.</p>
+                    </div>
+
+                    <!-- Micro Step 3.9 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.9 Verify Each Acceptance Criterion</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Verification</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Mark each acceptance criterion as PASSED or FAILED in the spec file. Document evidence for each verification.</p>
+                    </div>
+
+                    <!-- Micro Step 3.10 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.10 Run Comprehensive Tests</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Testing</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Execute all test suites: unit tests, integration tests, and end-to-end tests to ensure nothing is broken.</p>
+                    </div>
+
+                    <!-- Micro Step 3.11 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">3.11 Update Spec Status</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Status Change</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Update the spec status to <code class="bg-zinc-100 px-1 rounded">READY_FOR_BRANCH_COMMIT</code> after all tests pass and acceptance criteria are verified.</p>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec loaded and reviewed</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Implementation approach planned</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>TDD cycle followed for all code</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>All changes logged</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Each acceptance criterion verified</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Comprehensive tests run and passing</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec status updated</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 4: Spec Branch Commit -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">4</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 4: Spec Branch Commit - Version Control</h2>
+                        <p class="text-zinc-500 text-sm font-light">Create feature branch, commit changes with spec ID, request user approval, and push to remote.</p>
+                    </div>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="space-y-4">
+
+                    <!-- Micro Step 4.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.1 Create Feature Branch</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Git Command</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Create a new feature branch using the proper naming convention.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Command:</strong> <code class="bg-zinc-100 px-1 rounded">git checkout -b feature/SPEC-&lt;id&gt;-&lt;slug&gt;</code>
+                            <br>
+                            <strong>Example:</strong> <code class="bg-zinc-100 px-1 rounded">git checkout -b feature/SPEC-20240115-1430-add-user-auth</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 4.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.2 Commit Changes</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Git Command</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Commit all changes with the spec ID in brackets using conventional commits format.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Format:</strong> <code class="bg-zinc-100 px-1 rounded">git commit -m "[SPEC-&lt;id&gt;] feat: commit message"</code>
+                            <br>
+                            <strong>Example:</strong> <code class="bg-zinc-100 px-1 rounded">git commit -m "[SPEC-20240115-1430] feat: add user authentication"</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 4.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.3 Ask for User Approval</h3>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">Human Approval</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Request explicit user approval BEFORE pushing any code to remote.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Request format:</strong>
+                            <pre class="mt-2 overflow-x-auto"><code>I'm about to push code changes which will create a remote branch.
+Spec ID: SPEC-20240115-1430-add-user-auth
+Changes: Added user authentication with email/password
+
+Please confirm: [yes/no]</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 4.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.4 Push Branch to Remote</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Git Command</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">After receiving user approval, push the feature branch to the remote repository.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Command:</strong> <code class="bg-zinc-100 px-1 rounded">git push -u origin feature/SPEC-&lt;id&gt;-&lt;slug&gt;</code>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 4.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.5 Update Spec Status</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Status Change</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Update the spec status to <code class="bg-zinc-100 px-1 rounded">BRANCH_COMMITTED</code> after the branch is pushed.</p>
+                    </div>
+
+                    <!-- Micro Step 4.6 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">4.6 Log Branch Creation</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Documentation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Record the branch creation details in the execution log including branch name, commit hash, and timestamp.</p>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Feature branch created with proper name</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Changes committed with spec ID</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>User approval received</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Branch pushed to remote</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec status updated</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Branch creation logged</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 5: Spec PR Create -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">5</span>
+                    </div>
+                    <div></div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 5: Spec PR Create - Pull Request</h2>
+                        <p class="text-zinc-500 text-sm font-light">Create pull request against main branch with spec details, assign reviewers, and enable CI/CD checks.</p>
+                    </div>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="max-w-7xl mx-auto space-y-4">
+
+                    <!-- Micro Step 5.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">5.1 Create Pull Request</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Git Command</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Create a pull request against the main branch with the spec ID in the title.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Title Format:</strong> <code class="bg-zinc-100 px-1 rounded">SPEC-&lt;id&gt;: &lt;feature title&gt;</code>
+                            <br>
+                            <strong>Body:</strong> Include spec details, changes summary, acceptance criteria status, and implementation notes.
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 5.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">5.2 Assign Reviewers</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Process</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Assign reviewers based on spec requirements or team configuration.</p>
+                    </div>
+
+                    <!-- Micro Step 5.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">5.3 Enable CI/CD Checks</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Automation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Verify that automated tests, linting, and security scans are enabled and running.</p>
+                        <ul class="space-y-2 text-sm mt-3">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>Unit tests run automatically</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>Linting checks pass</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:check"></span>
+                                <span>Security scans complete</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Micro Step 5.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">5.4 Update Spec Status</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Status Change</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Update the spec status to <code class="bg-zinc-100 px-1 rounded">PR_CREATED</code> after the pull request is created.</p>
+                    </div>
+
+                    <!-- Micro Step 5.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">5.5 Log PR Creation</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Documentation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Record the PR URL, reviewers, and CI/CD status in the execution log.</p>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Pull request created against main</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>PR includes spec details</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Reviewers assigned</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>CI/CD checks enabled and passing</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec status updated</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>PR creation logged</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 6: Spec PR Review -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex items-start gap-4 mb-8">
+                    <div class="flex-shrink-0 w-12 h-12 bg-zinc-900 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-semibold">6</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold tracking-tight mb-2">Step 6: Spec PR Review - Final Review</h2>
+                        <p class="text-zinc-500 text-sm font-light">Provide PR link for manual review, monitor CI/CD, and complete the workflow after user confirmation.</p>
+                    </div>
+                </div>
+
+                <!-- Micro Steps -->
+                <div class="max-w-7xl mx-auto space-y-4">
+
+                    <!-- Micro Step 6.1 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">6.1 Provide PR Link</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Output</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Provide the direct GitHub PR link to the user for manual review.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Example:</strong> "Your pull request is ready for review: https://github.com/org/repo/pull/123"
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 6.2 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">6.2 Give Merge Instructions</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Documentation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Provide clear instructions for manual merge including review checklist and requirements.</p>
+                        <div class="border border-zinc-200 rounded p-4 mt-4">
+                            <h4 class="font-medium text-sm mb-3">Merge Instructions Template:</h4>
+                            <pre class="text-xs overflow-x-auto"><code>## Review Checklist
+- [ ] All acceptance criteria are met
+- [ ] Code follows project standards
+- [ ] Tests are comprehensive and passing
+- [ ] Documentation is updated
+
+## Merge Requirements
+- All CI/CD checks must pass
+- At least 1 approval from reviewer
+- No merge conflicts
+
+## Post-Merge Actions
+- Delete the feature branch
+- Tag release if applicable
+- Update project board</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 6.3 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">6.3 Monitor CI/CD Status</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Monitoring</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Watch for CI/CD failures and report them to the user. If failures occur, follow the error handling protocol.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div class="p-4 bg-red-50 rounded border border-red-200">
+                                <h4 class="font-medium text-sm mb-2 text-red-800">CI/CD Failure Handling</h4>
+                                <ul class="space-y-1 text-xs">
+                                    <li>• Linting errors: Fix immediately, push fix</li>
+                                    <li>• Test failures: Investigate, fix, re-run</li>
+                                    <li>• Security warnings: Assess severity</li>
+                                    <li>• Build failures: Check dependencies</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded border border-green-200">
+                                <h4 class="font-medium text-sm mb-2 text-green-800">Success Criteria</h4>
+                                <ul class="space-y-1 text-xs">
+                                    <li>• All tests pass</li>
+                                    <li>• No linting errors</li>
+                                    <li>• Security scan clean</li>
+                                    <li>• Build successful</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Micro Step 6.4 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg step-connector">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">6.4 Mark Spec as Completed</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Status Change</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">After user confirms the merge, update the spec status to <code class="bg-zinc-100 px-1 rounded">COMPLETED</code>.</p>
+                    </div>
+
+                    <!-- Micro Step 6.5 -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="font-semibold">6.5 Archive Execution Log</h3>
+                            <span class="px-2 py-1 bg-zinc-100 rounded text-xs font-medium">Documentation</span>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-3">Move the execution log to the completed logs archive or mark it as finalized.</p>
+                        <div class="bg-zinc-50 rounded p-3 text-sm">
+                            <strong>Archive Path:</strong> <code class="bg-zinc-100 px-1 rounded">te9.dev/logs/completed/&lt;id&gt;.log</code>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="max-w-7xl mx-auto p-6 border border-zinc-200 rounded-lg bg-zinc-50">
+                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                        <span class="iconify text-lg" data-icon="mdi:clipboard-check"></span>
+                        Verification Checklist
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>PR link provided to user</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Manual merge instructions given</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>CI/CD status monitored</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>User confirmation of merge received</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Spec marked as completed</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="iconify text-base mt-0.5" data-icon="mdi:checkbox-blank-outline"></span>
+                            <span>Execution log archived</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Human Interaction Points -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Human Interaction Points</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12">Specflow requires human approval and feedback at specific points throughout the workflow to ensure quality and safety.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                    <!-- Human Approval -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="iconify text-xl text-blue-600" data-icon="mdi:account-check"></span>
+                            <h3 class="font-semibold">Human Approval</h3>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Required before proceeding with critical operations.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Step 4: Before pushing code</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Creating PRs affecting critical systems</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Merging to main branch (always manual)</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Running destructive commands</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Security configuration changes</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Human Advice -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="iconify text-xl text-purple-600" data-icon="mdi:lightbulb"></span>
+                            <h3 class="font-semibold">Human Advice</h3>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Recommended when facing ambiguous decisions.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Ambiguous requirements</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Multiple valid implementation approaches</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Unexpected test failures</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Architecture decisions</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Security considerations</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Human Feedback -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="iconify text-xl text-green-600" data-icon="mdi:comment-processing"></span>
+                            <h3 class="font-semibold">Human Feedback</h3>
+                        </div>
+                        <p class="text-zinc-500 text-sm font-light mb-4">Required after completing key milestones.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Step 1: Requirements confirmation</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Step 3: Implementation review</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Error handling outcomes</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>CI/CD failures</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span>Unexpected results</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Decision Management -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Decision Management</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-12">How Specflow handles errors, conflicts, and edge cases during the workflow.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Retry vs Abort -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:refresh"></span>
+                            When to Retry vs. Abort
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-green-50 rounded border border-green-200">
+                                <h4 class="font-medium text-sm mb-2 text-green-800">Retry 3x</h4>
+                                <ul class="space-y-1 text-xs text-green-700">
+                                    <li>• Network timeouts</li>
+                                    <li>• Temporary Git server errors</li>
+                                    <li>• CI/CD flaky tests</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 bg-red-50 rounded border border-red-200">
+                                <h4 class="font-medium text-sm mb-2 text-red-800">Abort Immediately</h4>
+                                <ul class="space-y-1 text-xs text-red-700">
+                                    <li>• Invalid spec ID</li>
+                                    <li>• Permission errors</li>
+                                    <li>• Conflicting git state</li>
+                                    <li>• User cancellation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Test Failure Handling -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:test-tube"></span>
+                            Handling Test Failures
+                        </h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-green-600" data-icon="mdi:check"></span>
+                                <span><strong>Test fails as expected:</strong> Proceed to GREEN step</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-red-600" data-icon="mdi:close"></span>
+                                <span><strong>Test passes immediately:</strong> Delete test—testing existing behavior</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-orange-600" data-icon="mdi:alert"></span>
+                                <span><strong>Test errors (syntax):</strong> Fix error and re-run RED</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-orange-600" data-icon="mdi:alert"></span>
+                                <span><strong>Test fails for wrong reason:</strong> Analyze and fix test</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Git Conflict Handling -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:source-branch"></span>
+                            Managing Git Conflicts
+                        </h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Branch creation conflict:</strong> Delete existing branch or use alternative name</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-red-600" data-icon="mdi:alert"></span>
+                                <span><strong>Merge conflict:</strong> Notify user immediately, never auto-resolve</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5" data-icon="mdi:arrow-right"></span>
+                                <span><strong>Push conflict:</strong> Fetch latest, rebase, notify if persists</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CI/CD Failure Handling -->
+                    <div class="p-6 border border-zinc-200 rounded-lg">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <span class="iconify text-lg" data-icon="mdi:robot"></span>
+                            CI/CD Failure Handling
+                        </h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-red-600" data-icon="mdi:close"></span>
+                                <span><strong>Linting errors:</strong> Fix immediately, push fix</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-orange-600" data-icon="mdi:alert"></span>
+                                <span><strong>Test failures:</strong> Investigate, fix, re-run</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-orange-600" data-icon="mdi:alert"></span>
+                                <span><strong>Security warnings:</strong> Assess severity, fix or document</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="iconify text-base mt-0.5 text-red-600" data-icon="mdi:close"></span>
+                                <span><strong>Build failures:</strong> Check dependencies, logs, infrastructure</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Recovery from Failures -->
+        <section class="px-6 py-12 md:py-16 border-b border-zinc-200">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-semibold tracking-tight mb-4">Recovery from Failures</h2>
+                <p class="text-zinc-500 text-sm font-light leading-relaxed mb-8">If the workflow fails at any step, follow this recovery protocol:</p>
+
+                <div class="border border-zinc-200 rounded-lg overflow-hidden">
+                    <div class="bg-zinc-50 px-6 py-4 border-b border-zinc-200">
+                        <h3 class="font-semibold">Recovery Steps</h3>
+                    </div>
+                    <div class="p-6">
+                        <ol class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-6 h-6 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xs font-semibold">1</span>
+                                <span class="text-sm">Log error to execution log with timestamp and error details</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-6 h-6 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xs font-semibold">2</span>
+                                <span class="text-sm">Update spec status with failure reason</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-6 h-6 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xs font-semibold">3</span>
+                                <span class="text-sm">Notify human with full context and recovery options</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-6 h-6 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xs font-semibold">4</span>
+                                <span class="text-sm">Wait for human direction</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex-shrink-0 w-6 h-6 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xs font-semibold">5</span>
+                                <span class="text-sm">Resume from appropriate step based on decision</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Back to Home -->
+        <section class="px-6 py-12 md:py-16">
+            <div class="max-w-7xl mx-auto">
+                <a href="index.html" class="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:arrow-left"></span>
+                    <span>Back to Documentation Home</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-200 py-8 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-zinc-400">© 2024 Specflow. All rights reserved.</p>
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:github"></span>
+                </a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:twitter"></span>
+                </a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors">
+                    <span class="iconify text-lg" data-icon="mdi:linkedin"></span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

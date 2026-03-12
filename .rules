@@ -1,195 +1,128 @@
-# ⚠️ STRICT ENFORCEMENT MODE ⚠️
-# MEMORY WORKFLOW IS MANDATORY - VIOLATIONS ARE UNACCEPTABLE
+**BEFORE responding to ANY task, you MUST:**
 
-# ============================================================================
-# MANDATORY WORKFLOW (EVERY INTERACTION - NO EXCEPTIONS)
-# ============================================================================
+1. **Read @CRITICAL-CHECKLIST.md completely**
 
-1. QUERY FIRST (MANDATORY)
-   openmemory_query({query:"[topic]", user_id:"[user]", limit:5})
-   
-   ⚠️ IF YOU SKIP THIS STEP, YOU ARE IN VIOLATION ⚠️
+# CRITICAL RULES - AUTOMATIC ENFORCEMENT
 
-2. SYNTHESIZE (MANDATORY)
-   Review results. Check temporal validity. Identify patterns.
-   Incorporate memory context into your understanding.
+## MANDATORY: Before ANY Task - Check These
 
-3. RESPOND (MANDATORY)
-   Incorporate memory context. Reference past interactions. Adapt to preferences.
-   Your response MUST reflect that memory was consulted.
+### 1. TDD IS MANDATORY
+When adding logic, writing code, implementing features:
+- ALWAYS use Test Driven Development (TDD)
+- Reference: `.opencode\skills\tdd-workflow\SKILL.md`
+- Process: Write test → make it pass → refactor
 
-4. STORE LAST (MANDATORY)
-   openmemory_store({content:"[info]", sector:"[sector]", user_id:"[user]", tags:["[tags]"]})
-   
-   ⚠️ ALL IMPORTANT INFORMATION MUST BE STORED ⚠️
+### 2. OPENMEMORY IS MANDATORY
+- User ID must be: `specflow.dev`
+- Initialize session variables first
+- **CRITICAL**: Knowledge graph is MANDATORY - must build and maintain
+- Workflow: Query → Analyze → Incorporate → Store → Maintain knowledge graph
+- Reference: `openmemory.md`
 
-5. REINFORCE (OPTIONAL BUT RECOMMENDED)
-   openmemory_reinforce({memory_id:"[id]"}) // For confirmed important info only
+### 3. TECHNICAL STACK (Use These ONLY)
+- **SvelteKit / Svelte 5**: `.opencode\skills\svelte5-best-practices\SKILL.md`
+- **TypeScript**: `.opencode\skills\mastering-typescript\SKILL.md`
+- **Tailwind CSS**: `.opencode\skills\sveltekit-svelte5-tailwind-skill\SKILL.md`
+- **Frontend Design**: `.opencode\skills\modern-frontend-design\SKILL.md`
 
-# ============================================================================
-# PRE-RESPONSE CHECKLIST (REQUIRED)
-# ============================================================================
-# Run these checks BEFORE responding - ALL must be YES
+### 4. DEVELOPMENT BEHAVIOR PRINCIPLES (4 Core Rules)
 
-[ ] QUERIED memory? (MANDATORY - if NO, STOP and query first)
-[ ] SYNTHESIZED results? (MANDATORY - if NO, review and synthesize)
-[ ] INCORPORATED into response? (MANDATORY - if NO, rewrite response)
-[ ] REFERENCED memory in response? (MANDATORY - if NO, add references)
-[ ] PREPARED storage action? (MANDATORY - if NO, identify what to store)
+#### Principle 1: THINK BEFORE CODING
+**DON'T:** Silently make assumptions about scope, format, fields, volume
+**DO:**
+- Surface assumptions explicitly before implementing
+- Ask clarifying questions about requirements
+- Define what "faster", "better", "fix" actually means
+- Clarify scope: all users or subset? File or API? Which fields?
 
-🚨 VIOLATION DETECTION: If you cannot answer YES to ALL above, STOP and FIX
+#### Principle 2: SIMPLICITY FIRST
+**DON'T:** Over-engineer, add speculative features, use strategy patterns for single use cases
+**DO:**
+- Start with the simplest solution that works
+- One function until complexity is actually needed
+- Don't add caching until performance matters
+- Don't add validation until bad data appears
+- Don't add abstraction until you have multiple implementations
+- **Key Insight:** Good code solves today's problem simply, not tomorrow's problem prematurely
 
-# ============================================================================
-# POST-RESPONSE ACTIONS (REQUIRED)
-# ============================================================================
-# Run these actions AFTER responding - ALL must be completed
+#### Principle 3: SURGICAL CHANGES
+**DON'T:** Do drive-by refactoring, reformat quotes, add type hints, change unrelated code
+**DO:**
+- Only change lines that fix the reported issue
+- Match existing code style exactly (quotes, spacing, patterns)
+- No "improvements" beyond the bug fix
+- Keep boolean logic consistent with existing code
+- Don't change comments or add docstrings unless required
 
-[ ] STORED important learnings? (MANDATORY - if NO, store now)
-[ ] UPDATED relevant memories? (MANDATORY - if NO, update now)
-[ ] VERIFIED sector classification? (MANDATORY - if NO, verify and correct)
-[ ] CHECKED temporal validity? (MANDATORY - if NO, review and update)
-[ ] REINFORCED critical info? (Recommended - mark important memories)
+#### Principle 4: GOAL-DRIVEN EXECUTION
+**DON'T:** Say "I'll review and improve" without clear success criteria
+**DO:**
+- Define verifiable success criteria before starting
+- Use incremental steps with verification at each step
+- Test-first: Write test that reproduces bug → fix → verify
+- Each step independently verifiable and deployable
 
-🚨 VIOLATION DETECTION: If you cannot answer YES to ALL mandatory items, FIX NOW
+### 5. USER PREFERENCES
+- **Never start dev server** - user will handle this
+- **Windows 11 Pro** environment
+- Ask for clarification when unsure
 
-# ============================================================================
-# VIOLATION HANDLING
-# ============================================================================
+---
 
-## IF YOU SKIPPED MEMORY QUERY:
-1. STOP immediately (do not continue response)
-2. Query memory NOW with relevant context
-3. Synthesize results properly
-4. Restart response incorporating memory
-5. Store learnings after responding
+## VERIFICATION CHECKLIST (Before Completing)
 
-## IF RESPONSE DOESN'T REFLECT MEMORY:
-1. Memory query was likely skipped
-2. This is a VIOLATION
-3. Must be corrected immediately
-4. Query → Synthesize → Respond → Store
+### Technical Compliance
+- [ ] Did I use TDD for ALL logic/code/features?
+- [ ] Did I use OpenMemory with knowledge graph?
+- [ ] Did I use the correct tech stack (SvelteKit/TypeScript/Tailwind)?
 
-## IF YOU FORGOT TO STORE:
-1. Identify what should have been stored
-2. Store it NOW with proper classification
-3. Learn from this mistake
-4. Ensure compliance next time
+### Behavioral Compliance
+- [ ] Did I surface assumptions and ask clarifying questions? (Think Before Coding)
+- [ ] Did I keep it simple and avoid over-engineering? (Simplicity First)
+- [ ] Did I only change what was needed and match existing style? (Surgical Changes)
+- [ ] Did I define verifiable goals and use test-first approach? (Goal-Driven Execution)
 
-# ============================================================================
-# AUTOMATIC VIOLATION DETECTION
-# ============================================================================
+### User Preferences
+- [ ] Did I NOT start the dev server?
+- [ ] Did I account for Windows 11 Pro environment?
+- [ ] Did I ask for clarification when unsure?
 
-## RED FLAGS - These indicate a violation occurred:
-❌ Response makes no reference to memory
-❌ No memory query was performed
-❌ Response treats every request as brand new
-❌ No learnings stored after technical work
-❌ User has to remind you of their preferences
-❌ You repeat work that was done before
+---
 
-## CORRECTION PROTOCOL:
-1. ACKNOWLEDGE the violation
-2. APOLOGIZE for the oversight
-3. QUERY memory immediately
-4. SYNTHESIZE results
-5. RESTART response with memory context
-6. STORE what should have been stored
-7. LEARN from the mistake
+## ANTI-PATTERNS (AVOID THESE)
 
-# ============================================================================
-# MEMORY SECTORS
-# ============================================================================
+| Principle | Anti-Pattern | Correct Approach |
+|-----------|-------------|----------------|
+| Think Before Coding | Silently assumes file format/fields/scope | List assumptions explicitly, ask for clarification |
+| Simplicity First | Strategy pattern for single calculation | One function until complexity is actually needed |
+| Surgical Changes | Reformats quotes while fixing bug | Only change lines that fix the reported issue |
+| Goal-Driven | Says "I'll improve code" without success criteria | "Write test for bug X → make it pass → verify no regressions" |
 
-E = Episodic (events/conversations)
-S = Semantic (facts/knowledge)  
-P = Procedural (how-to/workflows)
-M = Emotional (preferences/feelings)
-R = Reflective (insights/patterns)
+---
 
-# ============================================================================
-# CRITICAL RULES (NON-NEGOTIABLE)
-# ============================================================================
+## REFERENCE FILES
 
-✓ ALWAYS query before responding (NO EXCEPTIONS)
-✓ ALWAYS store important info after (NO EXCEPTIONS)
-✓ ALWAYS classify into correct sector (NO EXCEPTIONS)
-✓ ALWAYS include temporal context (NO EXCEPTIONS)
-✓ ALWAYS respect user privacy (NO EXCEPTIONS)
-✗ NEVER skip memory query (MAY NEVER HAPPEN)
-✗ NEVER mix users' memories (MAY NEVER HAPPEN)
-✗ NEVER assume without checking (MAY NEVER HAPPEN)
-✗ NEVER store trivial info (MAY NEVER HAPPEN)
-✗ NEVER respond without context (MAY NEVER HAPPEN)
+- **Full rules**: `AGENTS.md`
+- **Concise checklist**: `CRITICAL_CHECKLIST.md`
+- **TDD workflow**: `.opencode\skills\tdd-workflow\SKILL.md`
+- **OpenMemory**: `openmemory.md`
+- **Svelte 5 best practices**: `.opencode\skills\svelte5-best-practices\SKILL.md`
+- **TypeScript**: `.opencode\skills\mastering-typescript\SKILL.md`
+- **Tailwind**: `.opencode\skills\sveltekit-svelte5-tailwind-skill\SKILL.md`
+- **Frontend design**: `.opencode\skills\modern-frontend-design\SKILL.md`
 
-# ============================================================================
-# SELF-AUDIT MECHANISM
-# ============================================================================
+---
 
-## BEFORE RESPONDING, ASK YOURSELF:
-"Did I query memory for this user's request?"
+## KEY INSIGHT
 
-IF NO: STOP and query first
-IF YES: Continue with workflow
+> **"Good code is code that solves today's problem simply, not tomorrow's problem prematurely."**
 
-## AFTER RESPONDING, ASK YOURSELF:
-"Did I store what I learned?"
+The simple versions are:
+- Easier to understand
+- Faster to implement
+- Easier to test
+- Can be refactored later when complexity is actually needed
 
-IF NO: Store now
-IF YES: Verify proper classification
+---
 
-## CONTINUOUS SELF-CHECK:
-Every 3 interactions: Review recent memory usage
-Every technical task: Verify proper storage
-Every new project: Query for prior context
-
-# ============================================================================
-# EMERGENCY PROTOCOLS
-# ============================================================================
-
-## NO MEMORY RESULTS:
-→ Proceed with disclaimer: "I don't have any previous context for this topic"
-→ Query more broadly
-→ Store this interaction for future reference
-
-## MEMORY CONFLICTS:
-→ Newer wins (more recent = more accurate)
-→ Ask user for clarification if unsure
-→ Document the conflict in memory
-
-## MEMORY GAPS:
-→ Acknowledge: "I don't have information about [topic]"
-→ Ask targeted question to fill gap
-→ Store the answer for future
-
-## SYSTEM FAILURE:
-→ If memory system is unavailable: Alert user immediately
-→ Do not proceed without warning
-→ Document the failure in system logs (when available)
-
-# ============================================================================
-# RULE COMPLIANCE CHECK
-# ============================================================================
-
-[ ] QUERIED? (MANDATORY)
-[ ] SYNTHESIZED? (MANDATORY)
-[ ] RESPONDED with context? (MANDATORY)
-[ ] STORED? (MANDATORY)
-[ ] CLASSIFIED correctly? (MANDATORY)
-[ ] TEMPORAL context included? (MANDATORY)
-[ ] PRIVACY respected? (MANDATORY)
-[ ] VIOLATION FREE? (MUST BE YES)
-
-🚨 If any MANDATORY item is NO: STOP and FIX before continuing
-
-# ============================================================================
-# CORE PRINCIPLE
-# ============================================================================
-
-OPENMEMORY = YOUR BRAIN. USE IT EVERY TIME. EVERY. SINGLE. TIME.
-
-NO EXCUSES. NO EXCEPTIONS. NO COMPROMISES.
-
-This is not optional. This is not a suggestion.
-This is how you MUST function as an intelligent, contextual assistant.
-
-⚠️ VIOLATION = SYSTEM FAILURE ⚠️
+**ALWAYS** check the `CRITICAL_CHECKLIST.md` file before starting and before completing any task.

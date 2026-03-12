@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TE9-OS Knowledge Graph</title>
+    <style>
+        :root {
+            --rice: #faf8f3;
+            --ink: #1b1b1b;
+            --accent: #4a7c59;
+            --muted: #6b665f;
+            --stone: #9a9590;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--rice);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .node-label {
+            position: absolute;
+            color: var(--ink);
+            padding: 6px 10px;
+            background: rgba(250, 248, 243, 0.95);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
+            transform: translate(-50%, -100%);
+            margin-top: -10px;
+            border: 1px solid rgba(74, 124, 89, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 1000;
+        }
+
+        .node-label.visible {
+            opacity: 1;
+        }
+
+        #info-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: calc(100vh - 40px);
+            background: rgba(250, 248, 243, 0.98);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(74, 124, 89, 0.2);
+            overflow-y: auto;
+            display: none;
+            z-index: 2000;
+        }
+
+        #info-panel.visible {
+            display: block;
+        }
+
+        #info-panel h2 {
+            color: var(--accent);
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(74, 124, 89, 0.2);
+        }
+
+        #info-panel .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--muted);
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+        }
+
+        #info-panel .close-btn:hover {
+            background: rgba(74, 124, 89, 0.1);
+            color: var(--accent);
+        }
+
+        #info-panel .property {
+            margin-bottom: 12px;
+        }
+
+        #info-panel .property-label {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        #info-panel .property-value {
+            color: var(--ink);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        #info-panel .property-value ul {
+            margin-left: 20px;
+            margin-top: 5px;
+        }
+
+        #info-panel .property-value code {
+            background: rgba(74, 124, 89, 0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        #info-panel .node-type {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--rice);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1500;
+        }
+
+        #controls button {
+            background: rgba(250, 248, 243, 0.95);
+            border: 1px solid rgba(74, 124, 89, 0.3);
+            padding: 10px 20px;
+            border-radius: 6px;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        #controls button:hover {
+            background: rgba(74, 124, 89, 0.1);
+            border-color: var(--accent);
+        }
+
+        #controls button.active {
+            background: var(--accent);
+            color: var(--rice);
+            border-color: var(--accent);
+        }
+
+        #legend {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(250, 248, 243, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(74, 124, 89, 0.2);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            z-index: 1500;
+        }
+
+        #legend h3 {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: var(--ink);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        #stats {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(250, 248, 243, 0.95);
+            padding: 12px 16px;
+            border-radius: 6px;
+            border: 1px solid rgba(74, 124, 89, 0.2);
+            font-size: 11px;
+            color: var(--muted);
+            z-index: 1500;
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            color: var(--muted);
+            z-index: 3000;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(74, 124, 89, 0.3);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="loading">Loading knowledge graph...</div>
+    <div id="stats">
+        <div>Nodes: <strong id="node-count">0</strong></div>
+        <div>Relationships: <strong id="rel-count">0</strong></div>
+    </div>
+    <div id="controls">
+        <button id="btn-labels" onclick="toggleLabels()">Show Labels</button>
+        <button id="btn-reset" onclick="resetCamera()">Reset View</button>
+    </div>
+    <div id="legend">
+        <h3>Node Types</h3>
+        <div class="legend-item"><div class="legend-color" style="background: #4a7c59;"></div><span>Agent</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #6b665f;"></div><span>Command</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #1b1b1b;"></div><span>System</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #9a9590;"></div><span>Directory</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #7a7570;"></div><span>File</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #5a8a9a;"></div><span>Workflow Step</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #8a6a5a;"></div><span>Other</span></div>
+    </div>
+    <div id="info-panel">
+        <button class="close-btn" onclick="closeInfoPanel()">&times;</button>
+        <div class="node-type" id="info-node-type"></div>
+        <h2 id="info-title"></h2>
+        <div id="info-content"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // Embedded knowledge graph data (to avoid CORS issues with local file access)
+        var knowledgeGraphData = {"nodes":[{"id":"te9-os","labels":["System"],"properties":{"name":"TE9-OS","version":"1.0","lastUpdated":"2024-01-16","type":"Intelligent Development Process System","description":"Guides software development through structured agent-based workflow"}},{"id":"core-agent","labels":["Agent","Orchestrator"],"properties":{"name":"Core-Agent","role":"Orchestrates development","whenActive":"Throughout","keyOutput":"Specs, code, prompts","responsibilities":["Complexity analysis","Spec creation","Prompt generation","TDD guidance"]}},{"id":"task-agent","labels":["Agent","TaskTracker"],"properties":{"name":"Task-Agent","role":"Tracks tasks","whenActive":"Start, during, end","keyOutput":"Task status","responsibilities":["Task tracking","Progress monitoring","Feedback requests"]}},{"id":"log-agent","labels":["Agent","Logger"],"properties":{"name":"Log-Agent","role":"Captures information","whenActive":"Silently throughout","keyOutput":"decisions.md, issues.md, learnings.md","responsibilities":["Captures decisions","Records issues","Documents learnings","Updates memory"]}},{"id":"validation-agent","labels":["Agent","Validator"],"properties":{"name":"Validation-Agent","role":"Quality checks","whenActive":"After TDD","keyOutput":"validation.md","responsibilities":["Spec compliance","Dev-logic compliance","Quality checks"]}},{"id":"docs-agent","labels":["Agent","Documenter"],"properties":{"name":"Docs-Agent","role":"Documentation","whenActive":"After validation","keyOutput":"documentation.md","responsibilities":["Updates documentation","Creates guides"]}},{"id":"git-agent","labels":["Agent","VersionController"],"properties":{"name":"Git-Agent","role":"Version control","whenActive":"After docs","keyOutput":"Commits, PRs","responsibilities":["Creates commits","Creates pull requests"]}},{"id":"cmd-init","labels":["Command"],"properties":{"name":"te9-os init","syntax":"te9-os init","description":"Initialize TE9-OS in project","category":"Setup"}},{"id":"cmd-onboarding","labels":["Command"],"properties":{"name":"te9-os onboarding","syntax":"te9-os onboarding","description":"Start guided onboarding","category":"Setup"}},{"id":"cmd-status","labels":["Command"],"properties":{"name":"te9-os status","syntax":"te9-os status","description":"Check system status","category":"Monitoring"}},{"id":"cmd-help","labels":["Command"],"properties":{"name":"te9-os help","syntax":"te9-os help [topic]","description":"Get help on topic","category":"Information"}},{"id":"cmd-resume","labels":["Command"],"properties":{"name":"te9-os resume","syntax":"te9-os resume","description":"Resume interrupted session","category":"Workflow"}},{"id":"cmd-task","labels":["Command"],"properties":{"name":"te9-os task","syntax":"te9-os task","description":"Check task status","category":"Monitoring"}},{"id":"cmd-validate","labels":["Command"],"properties":{"name":"te9-os validate","syntax":"te9-os validate","description":"Run validation manually","category":"Quality"}},{"id":"cmd-logs","labels":["Command"],"properties":{"name":"te9-os logs","syntax":"te9-os logs [type]","description":"View logs (decisions|issues|learnings|memory|ledger)","category":"Monitoring"}},{"id":"cmd-spec","labels":["Command"],"properties":{"name":"te9-os spec","syntax":"te9-os spec [action]","description":"Create/view/list specs","category":"Workflow"}},{"id":"tdd","labels":["Concept","Methodology"],"properties":{"name":"Test-Driven Development","abbreviation":"TDD","priority":"Mandatory","description":"Tests first, always"}},{"id":"dev-logic","labels":["Concept","Guidelines"],"properties":{"name":"Dev-Logic","description":"Set of rules, patterns, conventions, and preferences","location":".te9-os/dev-logic/"}},{"id":"progressive-disclosure","labels":["Concept","Principle"],"properties":{"name":"Progressive Disclosure","description":"Information revealed based on context and need","principle":"Prevents context pollution"}},{"id":"complexity-scoring","labels":["Concept","Analysis"],"properties":{"name":"Complexity Scoring","scale":"1-10","description":"Analyzes request complexity to determine workflow"}},{"id":"knowledge-management","labels":["Concept","System"],"properties":{"name":"Knowledge Management","description":"Builds knowledge base over time","components":["Decisions","Issues","Learnings","Memory","Chat Ledger"]}},{"id":"worktrees","labels":["Concept","Feature"],"properties":{"name":"Parallel Development Worktrees","description":"Work on multiple features simultaneously","benefit":"Avoids context switching"}},{"id":"14-step-process","labels":["Process","Workflow"],"properties":{"name":"14-Step Development Process","totalSteps":14,"description":"Complete TE9-OS workflow from request to completion"}},{"id":"tdd-cycle","labels":["Process","Cycle"],"properties":{"name":"TDD Cycle","steps":4,"description":"Test-Driven Development iterative cycle"}},{"id":"tdd-step-1","labels":["TDDStep"],"properties":{"name":"Write Failing Test","order":1,"description":"Create test that fails initially"}},{"id":"tdd-step-2","labels":["TDDStep"],"properties":{"name":"Implement Minimum Code","order":2,"description":"Write minimum code to pass test"}},{"id":"tdd-step-3","labels":["TDDStep"],"properties":{"name":"Run Test","order":3,"description":"Verify test passes"}},{"id":"tdd-step-4","labels":["TDDStep"],"properties":{"name":"Refactor","order":4,"description":"Refactor code if needed"}},{"id":"dir-te9-os","labels":["Directory","FileSystem"],"properties":{"name":".te9-os/","type":"Root Directory","description":"Main TE9-OS system directory"}},{"id":"dir-agents","labels":["Directory","FileSystem"],"properties":{"name":"agents/","type":"Subdirectory","description":"Agent definitions","location":".te9-os/agents/"}},{"id":"dir-dev-logic","labels":["Directory","FileSystem"],"properties":{"name":"dev-logic/","type":"Subdirectory","description":"Rules, patterns, conventions, preferences","location":".te9-os/dev-logic/"}},{"id":"dir-logs","labels":["Directory","FileSystem"],"properties":{"name":"logs/","type":"Subdirectory","description":"Log files","location":".te9-os/logs/"}},{"id":"dir-specs","labels":["Directory","FileSystem"],"properties":{"name":"specs/","type":"Subdirectory","description":"Spec documents","location":".te9-os/specs/"}},{"id":"file-memory","labels":["File","KnowledgeBase"],"properties":{"name":"memory.md","type":"Markdown File","description":"Knowledge base storing all learned information","location":".te9-os/memory.md"}},{"id":"file-chat-ledger","labels":["File","History"],"properties":{"name":"chat-ledger.md","type":"Markdown File","description":"Complete session history","location":".te9-os/chat-ledger.md"}},{"id":"file-decisions","labels":["File","Log"],"properties":{"name":"decisions.md","type":"Markdown File","description":"All decisions made during development","location":".te9-os/logs/decisions.md"}},{"id":"file-issues","labels":["File","Log"],"properties":{"name":"issues.md","type":"Markdown File","description":"All issues encountered and solutions","location":".te9-os/logs/issues.md"}},{"id":"file-learnings","labels":["File","Log"],"properties":{"name":"learnings.md","type":"Markdown File","description":"New insights and patterns discovered","location":".te9-os/logs/learnings.md"}}],"relationships":[{"id":"rel-1","type":"HAS_AGENT","startId":"te9-os","endId":"core-agent","properties":{}},{"id":"rel-2","type":"HAS_AGENT","startId":"te9-os","endId":"task-agent","properties":{}},{"id":"rel-3","type":"HAS_AGENT","startId":"te9-os","endId":"log-agent","properties":{}},{"id":"rel-4","type":"HAS_AGENT","startId":"te9-os","endId":"validation-agent","properties":{}},{"id":"rel-5","type":"HAS_AGENT","startId":"te9-os","endId":"docs-agent","properties":{}},{"id":"rel-6","type":"HAS_AGENT","startId":"te9-os","endId":"git-agent","properties":{}},{"id":"rel-7","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-init","properties":{}},{"id":"rel-8","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-onboarding","properties":{}},{"id":"rel-9","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-status","properties":{}},{"id":"rel-10","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-help","properties":{}},{"id":"rel-11","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-resume","properties":{}},{"id":"rel-12","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-task","properties":{}},{"id":"rel-13","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-validate","properties":{}},{"id":"rel-14","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-logs","properties":{}},{"id":"rel-15","type":"HAS_COMMAND","startId":"te9-os","endId":"cmd-spec","properties":{}},{"id":"rel-16","type":"FOLLOWS","startId":"te9-os","endId":"14-step-process","properties":{}},{"id":"rel-17","type":"ENFORCES","startId":"te9-os","endId":"tdd","properties":{}},{"id":"rel-18","type":"USES","startId":"te9-os","endId":"dev-logic","properties":{}},{"id":"rel-19","type":"IMPLEMENTS","startId":"te9-os","endId":"progressive-disclosure","properties":{}},{"id":"rel-20","type":"USES","startId":"te9-os","endId":"complexity-scoring","properties":{}},{"id":"rel-21","type":"MAINTAINS","startId":"te9-os","endId":"knowledge-management","properties":{}},{"id":"rel-22","type":"SUPPORTS","startId":"te9-os","endId":"worktrees","properties":{}},{"id":"rel-23","type":"CONTAINS","startId":"dir-te9-os","endId":"dir-agents","properties":{}},{"id":"rel-24","type":"CONTAINS","startId":"dir-te9-os","endId":"dir-dev-logic","properties":{}},{"id":"rel-25","type":"CONTAINS","startId":"dir-te9-os","endId":"dir-logs","properties":{}},{"id":"rel-26","type":"CONTAINS","startId":"dir-te9-os","endId":"dir-specs","properties":{}},{"id":"rel-27","type":"CONTAINS","startId":"dir-te9-os","endId":"file-memory","properties":{}},{"id":"rel-28","type":"CONTAINS","startId":"dir-te9-os","endId":"file-chat-ledger","properties":{}},{"id":"rel-29","type":"CONTAINS","startId":"dir-logs","endId":"file-decisions","properties":{}},{"id":"rel-30","type":"CONTAINS","startId":"dir-logs","endId":"file-issues","properties":{}},{"id":"rel-31","type":"CONTAINS","startId":"dir-logs","endId":"file-learnings","properties":{}},{"id":"rel-32","type":"HAS_STEP","startId":"tdd-cycle","endId":"tdd-step-1","properties":{}},{"id":"rel-33","type":"HAS_STEP","startId":"tdd-cycle","endId":"tdd-step-2","properties":{}},{"id":"rel-34","type":"HAS_STEP","startId":"tdd-cycle","endId":"tdd-step-3","properties":{}},{"id":"rel-35","type":"HAS_STEP","startId":"tdd-cycle","endId":"tdd-step-4","properties":{}},{"id":"rel-36","type":"FOLLOWS","startId":"tdd-step-1","endId":"tdd-step-2","properties":{}},{"id":"rel-37","type":"FOLLOWS","startId":"tdd-step-2","endId":"tdd-step-3","properties":{}},{"id":"rel-38","type":"FOLLOWS","startId":"tdd-step-3","endId":"tdd-step-4","properties":{}},{"id":"rel-39","type":"COLLABORATES_WITH","startId":"core-agent","endId":"task-agent","properties":{}},{"id":"rel-40","type":"COLLABORATES_WITH","startId":"core-agent","endId":"log-agent","properties":{}},{"id":"rel-41","type":"PART_OF","startId":"dir-te9-os","endId":"te9-os","properties":{}}]};
+        
+        var graphNodes = [];
+        var graphEdges = [];
+        var nodeLabels = [];
+        var showLabels = false;
+        var raycaster = null;
+        var mouse = null;
+        var hoveredNode = null;
+        var selectedNode = null;
+        var mouseX = 0;
+        var mouseY = 0;
+        var frame = 0;
+
+        var canvas = document.getElementById('canvas');
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0xfaf8f3, 1);
+
+        camera.position.z = 100;
+
+        var controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.screenSpacePanning = true;
+        controls.minDistance = 20;
+        controls.maxDistance = 300;
+
+        raycaster = new THREE.Raycaster();
+        raycaster.params.Points.threshold = 3;
+        mouse = new THREE.Vector2();
+
+        function loadKnowledgeGraph() {
+            // Data is already embedded, no fetch needed
+            document.getElementById('loading').style.display = 'none';
+            initializeGraph();
+        }
+
+        function initializeGraph() {
+            var nodes = knowledgeGraphData.nodes;
+            var relationships = knowledgeGraphData.relationships;
+
+            document.getElementById('node-count').textContent = nodes.length;
+            document.getElementById('rel-count').textContent = relationships.length;
+
+            var nodePositions = {};
+            var nodeCount = nodes.length;
+
+            nodes.forEach(function(node, i) {
+                var phi = Math.acos(-1 + (2 * i) / nodeCount);
+                var theta = Math.sqrt(nodeCount * Math.PI) * phi;
+                var radius = 60 + Math.random() * 30;
+
+                nodePositions[node.id] = {
+                    x: radius * Math.cos(theta) * Math.sin(phi),
+                    y: radius * Math.sin(theta) * Math.sin(phi),
+                    z: radius * Math.cos(phi)
+                };
+            });
+
+            nodes.forEach(function(nodeData, i) {
+                var pos = nodePositions[nodeData.id];
+
+                var geometry = new THREE.BoxGeometry(3, 3, 3);
+                var material = new THREE.MeshBasicMaterial({
+                    color: getNodeColor(nodeData.labels),
+                    transparent: true,
+                    opacity: 0.7
+                });
+                var node = new THREE.Mesh(geometry, material);
+                node.position.set(pos.x, pos.y, pos.z);
+                node.userData = {
+                    id: nodeData.id,
+                    labels: nodeData.labels,
+                    properties: nodeData.properties,
+                    velocity: {
+                        x: (Math.random() - 0.5) * 0.01,
+                        y: (Math.random() - 0.5) * 0.01,
+                        z: (Math.random() - 0.5) * 0.01
+                    },
+                    originalPosition: { x: pos.x, y: pos.y, z: pos.z }
+                };
+
+                scene.add(node);
+                graphNodes.push(node);
+
+                var label = document.createElement('div');
+                label.className = 'node-label';
+                label.textContent = nodeData.properties.name || nodeData.id;
+                document.body.appendChild(label);
+                nodeLabels.push(label);
+            });
+
+            relationships.forEach(function(rel, i) {
+                var startPos = nodePositions[rel.startId];
+                var endPos = nodePositions[rel.endId];
+
+                if (startPos && endPos) {
+                    var points = [
+                        new THREE.Vector3(startPos.x, startPos.y, startPos.z),
+                        new THREE.Vector3(endPos.x, endPos.y, endPos.z)
+                    ];
+                    var geometry = new THREE.BufferGeometry().setFromPoints(points);
+                    var material = new THREE.LineBasicMaterial({
+                        color: 0x6b665f,
+                        transparent: true,
+                        opacity: 0.2
+                    });
+                    var line = new THREE.Line(geometry, material);
+                    line.userData = { relationship: rel };
+                    scene.add(line);
+                    graphEdges.push(line);
+                }
+            });
+        }
+
+        function getNodeColor(labels) {
+            if (labels.includes('Agent')) return 0x4a7c59;
+            if (labels.includes('Command')) return 0x6b665f;
+            if (labels.includes('System')) return 0x1b1b1b;
+            if (labels.includes('Directory')) return 0x9a9590;
+            if (labels.includes('File')) return 0x7a7570;
+            if (labels.includes('WorkflowStep') || labels.includes('Step')) return 0x5a8a9a;
+            if (labels.includes('Concept') || labels.includes('Principle')) return 0x8a6a5a;
+            return 0x8a6a5a;
+        }
+
+        function handleNodeClick(node) {
+            selectedNode = node;
+            var props = node.userData.properties;
+            var title = props.name || node.userData.id;
+            var nodeType = node.userData.labels[0] || 'Unknown';
+
+            document.getElementById('info-node-type').textContent = nodeType;
+            document.getElementById('info-title').textContent = title;
+
+            var content = '';
+
+            if (props.description) {
+                content += '<div class="property"><div class="property-label">Description</div><div class="property-value">' + props.description + '</div></div>';
+            }
+
+            if (props.role) {
+                content += '<div class="property"><div class="property-label">Role</div><div class="property-value">' + props.role + '</div></div>';
+            }
+
+            if (props.whenActive) {
+                content += '<div class="property"><div class="property-label">When Active</div><div class="property-value">' + props.whenActive + '</div></div>';
+            }
+
+            if (props.keyOutput) {
+                content += '<div class="property"><div class="property-label">Key Output</div><div class="property-value">' + props.keyOutput + '</div></div>';
+            }
+
+            if (props.responsibilities && props.responsibilities.length > 0) {
+                content += '<div class="property"><div class="property-label">Responsibilities</div><div class="property-value"><ul>';
+                props.responsibilities.forEach(function(r) {
+                    content += '<li>' + r + '</li>';
+                });
+                content += '</ul></div></div>';
+            }
+
+            if (props.syntax) {
+                content += '<div class="property"><div class="property-label">Syntax</div><div class="property-value"><code>' + props.syntax + '</code></div></div>';
+            }
+
+            if (props.location) {
+                content += '<div class="property"><div class="property-label">Location</div><div class="property-value">' + props.location + '</div></div>';
+            }
+
+            if (props.priority) {
+                content += '<div class="property"><div class="property-label">Priority</div><div class="property-value">' + props.priority + '</div></div>';
+            }
+
+            document.getElementById('info-content').innerHTML = content || '<div class="property"><div class="property-value">No additional information available.</div></div>';
+            document.getElementById('info-panel').classList.add('visible');
+
+            highlightConnectedNodes(node.userData.id);
+        }
+
+        function highlightConnectedNodes(nodeId) {
+            graphEdges.forEach(function(edge) {
+                var rel = edge.userData.relationship;
+                if (rel.startId === nodeId || rel.endId === nodeId) {
+                    edge.material.opacity = 0.8;
+                    edge.material.color.setHex(0x4a7c59);
+                } else {
+                    edge.material.opacity = 0.2;
+                    edge.material.color.setHex(0x6b665f);
+                }
+            });
+        }
+
+        function closeInfoPanel() {
+            document.getElementById('info-panel').classList.remove('visible');
+            selectedNode = null;
+
+            graphEdges.forEach(function(edge) {
+                edge.material.opacity = 0.2;
+                edge.material.color.setHex(0x6b665f);
+            });
+        }
+
+        function toggleLabels() {
+            showLabels = !showLabels;
+            var btn = document.getElementById('btn-labels');
+            btn.textContent = showLabels ? 'Hide Labels' : 'Show Labels';
+            btn.classList.toggle('active', showLabels);
+
+            nodeLabels.forEach(function(label) {
+                if (showLabels) {
+                    label.classList.add('visible');
+                } else {
+                    label.classList.remove('visible');
+                }
+            });
+        }
+
+        function resetCamera() {
+            camera.position.set(0, 0, 100);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        document.addEventListener('mousemove', function(e) {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            mouse.x = mouseX;
+            mouse.y = mouseY;
+
+            if (graphNodes.length > 0) {
+                raycaster.setFromCamera(mouse, camera);
+                var intersects = raycaster.intersectObjects(graphNodes);
+
+                if (intersects.length > 0) {
+                    var intersected = intersects[0].object;
+                    if (hoveredNode !== intersected) {
+                        if (hoveredNode) {
+                            hoveredNode.material.opacity = 0.7;
+                            hoveredNode.scale.set(1, 1, 1);
+                            var prevIndex = graphNodes.indexOf(hoveredNode);
+                            if (prevIndex >= 0 && !showLabels) {
+                                nodeLabels[prevIndex].classList.remove('visible');
+                            }
+                        }
+                        hoveredNode = intersected;
+                        hoveredNode.material.opacity = 1;
+                        hoveredNode.scale.set(1.5, 1.5, 1.5);
+                        canvas.style.cursor = 'pointer';
+                        var index = graphNodes.indexOf(hoveredNode);
+                        if (index >= 0) {
+                            nodeLabels[index].classList.add('visible');
+                        }
+                    }
+                } else {
+                    if (hoveredNode) {
+                        hoveredNode.material.opacity = 0.7;
+                        hoveredNode.scale.set(1, 1, 1);
+                        var prevIndex = graphNodes.indexOf(hoveredNode);
+                        if (prevIndex >= 0 && !showLabels) {
+                            nodeLabels[prevIndex].classList.remove('visible');
+                        }
+                        hoveredNode = null;
+                        canvas.style.cursor = 'default';
+                    }
+                }
+            }
+        });
+
+        canvas.addEventListener('click', function(e) {
+            if (hoveredNode) {
+                handleNodeClick(hoveredNode);
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            frame++;
+
+            if (graphNodes.length > 0) {
+                graphNodes.forEach(function(node, i) {
+                    if (node.userData.velocity) {
+                        var pos = node.position;
+                        var orig = node.userData.originalPosition;
+
+                        var time = frame * 0.002;
+                        pos.x = orig.x + Math.sin(time + i) * 2;
+                        pos.y = orig.y + Math.cos(time + i * 0.7) * 2;
+                        pos.z = orig.z + Math.sin(time * 0.5 + i) * 1;
+                    }
+                });
+
+                graphEdges.forEach(function(edge, i) {
+                    var rel = edge.userData.relationship;
+                    var startNode = graphNodes.find(function(n) { return n.userData.id === rel.startId; });
+                    var endNode = graphNodes.find(function(n) { return n.userData.id === rel.endId; });
+
+                    if (startNode && endNode) {
+                        var positions = edge.geometry.attributes.position.array;
+                        positions[0] = startNode.position.x;
+                        positions[1] = startNode.position.y;
+                        positions[2] = startNode.position.z;
+                        positions[3] = endNode.position.x;
+                        positions[4] = endNode.position.y;
+                        positions[5] = endNode.position.z;
+                        edge.geometry.attributes.position.needsUpdate = true;
+                    }
+                });
+
+                graphNodes.forEach(function(node, i) {
+                    var label = nodeLabels[i];
+                    if (label) {
+                        var vector = node.position.clone();
+                        vector.project(camera);
+
+                        var x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+                        var y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+                        label.style.left = x + 'px';
+                        label.style.top = y + 'px';
+                    }
+                });
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        loadKnowledgeGraph();
+        animate();
+    </script>
+</body>
+</html>
